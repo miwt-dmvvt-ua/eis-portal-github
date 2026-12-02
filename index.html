@@ -3,31 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:,">
     <title>ЄІС ДМВВТ — Єдина Інформаційна Система</title>
 
     <link rel="stylesheet" href="./dist/output.css">
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        gov: {
-                            navy: '#002B49',
-                            blue: '#0052CC',
-                            gold: '#D97706',
-                            amber: '#FFC72C',
-                            bgLight: '#F4F7FA',
-                            bgDark: '#0B132B'
-                        }
-                    },
-                    fontFamily: {
-                        sans: ['Segoe UI', 'Inter', 'system-ui', 'sans-serif']
-                    }
-                }
-            }
-        }
-    </script>
 
     <!-- Icons, Charts, Maps, Animations -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -163,7 +142,7 @@
                 </span>
             </div>
         </div>
-        <button onclick="renderTicker()" title="Оновити стрічку" class="ml-2 hover:opacity-80 text-slate-900 text-xs shrink-0 p-1">
+        <button type="button" onclick="renderTicker()" title="Оновити стрічку" class="ml-2 hover:opacity-80 text-slate-900 text-xs shrink-0 p-1">
             <i class="fa-solid fa-rotate"></i>
         </button>
     </div>
@@ -193,7 +172,7 @@
 
             <!-- Header Actions -->
             <div class="flex flex-wrap items-center gap-2.5 w-full md:w-auto justify-end">
-                <!-- Live Search (FIXED: calls handleSearch) -->
+                <!-- Live Search -->
                 <div class="relative flex-grow sm:flex-grow-0">
                     <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
                     <input type="text" id="searchInput" oninput="handleSearch()"
@@ -247,7 +226,7 @@
     <!-- MAIN CONTENT AREA -->
     <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 flex-grow">
 
-        <!-- ADMIN TOOLBAR (with Export / Sync projects_config.json buttons) -->
+        <!-- ADMIN TOOLBAR -->
         <section id="adminToolbar" class="hidden bg-blue-900/15 border-2 border-blue-500/30 rounded-2xl p-4 shadow-lg space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-2">
@@ -261,12 +240,10 @@
                         <i class="fa-solid fa-plus"></i> Додати проєкт
                     </button>
 
-                    <!-- NEW: Export projects_config.json -->
                     <button type="button" onclick="exportProjectsConfigJson()" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 shadow-sm" title="Завантажити оновлений projects_config.json для публікації">
                         <i class="fa-solid fa-file-export"></i> Експорт projects_config.json
                     </button>
 
-                    <!-- NEW: Import / Sync from server JSON -->
                     <button type="button" onclick="triggerImportJson()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-sm" title="Імпортувати конфігурацію з файлу JSON">
                         <i class="fa-solid fa-file-import"></i> Імпорт JSON
                     </button>
@@ -836,7 +813,7 @@
                 .replace(/</g, '<')
                 .replace(/>/g, '>')
                 .replace(/"/g, '"')
-                .replace(/'/g, ''')
+                .replace(/'/g, ''');
         }
 
         function showToast(msg) {
@@ -886,7 +863,7 @@
             }
         }
 
-        // Export & Import JSON (NEW)
+        // Export & Import JSON
         function exportProjectsConfigJson() {
             const payload = {
                 categories: categories,
@@ -1644,7 +1621,6 @@
             `).join('');
         }
 
-        // FIXED: Re-renders main cards immediately + reorders within visible scope
         function moveProjectOrder(id, delta) {
             projects.sort((a, b) => (a.order || 0) - (b.order || 0));
             const scope = (currentCategory === 'all')
