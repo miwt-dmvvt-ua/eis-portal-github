@@ -129,13 +129,13 @@
     },
     {
       "id": 6,
-      "title": "PALNE",
-      "url": "https://script.google.com/macros/s/AKfycbyCrHgio8ddOS_4s1iLneVZQKetAcUlmqFfuSWnUkdeFodSJ48PeN9QeEbp5mI3IH_-/exec",
-      "desc": "Система обліку запасів пального",
+      "title": "Google Apps Script Exec",
+      "url": "https://script.google.com/macros/exec",
+      "desc": "Виконавчий сервіс автоматизованих функцій та скриптів",
       "category": "dept",
       "color": "#7C3AED",
       "icon": "fa-code",
-      "badge": "пальне",
+      "badge": "Active",
       "status": "Працює",
       "tags": [
         "ДМВВТ",
