@@ -3,8 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ЄДИНА ІНФОРМАЦІЙНА СИСТЕМА</title>
-    <title>ДЕПАРТАМЕНТУ МОРСЬКОГО ТА ВНУТРІШНЬОГО ВОДНОГО ТРАНСПОРТУ</title>
+    <title>ЄДИНА ІНФОРМАЦІЙНА СИСТЕМА ДЕПАРТАМЕНТУ МОРСЬКОГО ТА ВНУТРІШНЬОГО ВОДНОГО ТРАНСПОРТУ</title>
     
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -282,6 +281,27 @@
                             <h2 class="text-xs font-black uppercase tracking-widest text-amber-600 flex items-center gap-2">
                                 <i class="fa-solid fa-map-location-dot"></i> AIS Дислокація суден у портах України
                             </h2>
+                            <!-- Wartime Security Notice -->
+                            <div class="p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl text-xs text-amber-800 my-2 space-y-1">
+                                <div class="font-bold flex items-center gap-1.5">
+                                    <i class="fa-solid fa-shield-halved text-amber-600"></i>
+                                    <span>Режим безпеки мореплавства (Воєнний стан)</span>
+                                </div>
+                                <p class="text-[11px] text-amber-900 leading-relaxed">
+                                    Згідно з рішенням ВМС ЗСУ та АМПУ, оперативно-тактичні координати суден у прибережній зоні приховано. Нижче наведено загальну навігаційну мапу акваторій портів та прямі посилання на трекери.
+                                </p>
+                                <div class="flex flex-wrap gap-2 pt-1">
+                                    <a href="https://www.marinetraffic.com/" target="_blank" class="px-2.5 py-1 bg-amber-600 text-white font-bold rounded-lg text-[10px] hover:bg-amber-700 transition">
+                                        <i class="fa-solid fa-ship mr-1"></i> MarineTraffic (Чорне море)
+                                    </a>
+                                    <a href="https://www.vesselfinder.com/" target="_blank" class="px-2 py-1 bg-slate-800 text-white font-bold rounded-lg text-[10px] hover:bg-slate-700 transition">
+                                        <i class="fa-solid fa-water mr-1"></i> VesselFinder (Дунай)
+                                    </a>
+                                    <a href="https://www.marad.gov.ua/" target="_blank" class="px-2 py-1 bg-blue-700 text-white font-bold rounded-lg text-[10px] hover:bg-blue-800 transition">
+                                        <i class="fa-solid fa-building-columns mr-1"></i> АМПУ
+                                    </a>
+                                </div>
+                            </div>
                             <p class="text-[11px] text-muted-custom">Оперативна дислокація та статус руху суден у морських портах</p>
                         </div>
                         <button onclick="refreshAisMap()" class="px-2.5 py-1 bg-amber-500 text-slate-900 text-xs font-bold rounded-lg hover:bg-amber-400 transition">
@@ -728,6 +748,7 @@
             renderTagPills();
             renderCards();
             updateModulesVisibility();
+            fetchWeatherOnline();
             updateRoleUI();
             renderTicker();
             renderAnnouncement();
@@ -754,6 +775,7 @@
 
             renderCards();
             updateModulesVisibility();
+            fetchWeatherOnline();
         }
 
         // Font Adjuster A- A A+
@@ -1216,6 +1238,7 @@
             moduleConfig.showLogs = document.getElementById('modShowLogs').checked;
             localStorage.setItem('eis_module_config_v16', JSON.stringify(moduleConfig));
             updateModulesVisibility();
+            fetchWeatherOnline();
         }
 
         function saveTickerText() {
