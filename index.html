@@ -242,98 +242,118 @@
     </div>
 
     <!-- MAIN CONTENT AREA -->
-    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-8 flex-grow">
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 flex-grow">
 
-        <!-- TAG FILTER PILLS BAR -->
-        <section class="space-y-2">
-            <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-muted-custom">
-                <span><i class="fa-solid fa-tags text-amber-500"></i> Фільтрація за тегами та напрямками:</span>
-                <span id="activeTagLabel" class="text-amber-600 font-extrabold">Усі теги</span>
+        <!-- ADMIN TOOLBAR (visible only for admin) — з v14+ -->
+        <section id="adminToolbar" class="hidden bg-blue-900/15 border-2 border-blue-500/30 rounded-2xl p-4 shadow-lg space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <h2 class="text-xs font-black uppercase tracking-widest text-amber-500">
+                        Панель управління адміністратора
+                    </h2>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="openProjectEditModal(null)" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus"></i> Додати проєкт
+                    </button>
+                    <button onclick="openAdminPanelModal(); setAdminTab('categories')" class="px-3 py-1.5 bg-purple-600 hover:bg-purple-500 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-folder-tree"></i> Розділи
+                    </button>
+                    <button onclick="openAdminPanelModal(); setAdminTab('content')" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-pen-to-square"></i> AIS / Метео
+                    </button>
+                    <button onclick="openAdminPanelModal(); setAdminTab('modules')" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-sliders"></i> Модулі
+                    </button>
+                    <button onclick="openAdminPanelModal()" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-gear"></i> Усі налаштування
+                    </button>
+                </div>
             </div>
-            <div id="tagPillsBar" class="flex flex-wrap gap-2 text-xs font-semibold">
-                <!-- Dynamic Tag Pills -->
-            </div>
+            <p class="text-[11px] text-muted-custom">
+                На кожній плитці доступні кнопки ▲ ▼ 👁️ ✏️ 🗑️. Зміни зберігаються локально. Для постійного зберігання використовуйте експорт / оновлення projects_config.json.
+            </p>
         </section>
 
-        <!-- PORTAL CARDS GRID -->
+        <!-- PORTAL CARDS / LIST -->
         <section class="space-y-3">
             <div class="flex justify-between items-center">
                 <h2 class="text-xs font-black uppercase tracking-widest text-muted-custom flex items-center gap-2">
-                    <i class="fa-solid fa-cubes accent-custom"></i> <span id="sectionTitle">Інформаційні Ресурси та Реєстри</span>
+                    <i class="fa-solid fa-cubes accent-custom"></i> <span id="sectionTitle">Інформаційні ресурси та реєстри</span>
                 </h2>
                 <span id="cardsCount" class="text-xs font-mono font-bold text-muted-custom">...</span>
             </div>
 
-            <!-- Cards Grid -->
-            <div id="cardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- Compact cards grid -->
+            <div id="cardsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
                 <!-- Dynamic Cards -->
             </div>
         </section>
 
         <!-- SECTORIAL MODULES AREA (AIS Map, Weather, Analytics, Logs) -->
-        <div id="systemModulesContainer" class="space-y-6">
+        <div id="systemModulesContainer" class="space-y-5">
 
-            <!-- AIS LIVE MAP & WEATHER GRID -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                
-                <!-- AIS MAP -->
-                <section id="aisMapSection" class="lg:col-span-2 card-custom border rounded-2xl p-5 shadow-xl space-y-3 hidden">
-                    <div class="flex justify-between items-center">
-                        <div>
-                            <h2 class="text-xs font-black uppercase tracking-widest text-amber-600 flex items-center gap-2">
-                                <i class="fa-solid fa-map-location-dot"></i> AIS Дислокація суден у портах України
-                            </h2>
-                            <!-- Wartime Security Notice -->
-                            <div class="p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl text-xs text-amber-800 my-2 space-y-1">
-                                <div class="font-bold flex items-center gap-1.5">
-                                    <i class="fa-solid fa-shield-halved text-amber-600"></i>
-                                    <span>Режим безпеки мореплавства (Воєнний стан)</span>
-                                </div>
-                                <p class="text-[11px] text-amber-900 leading-relaxed">
-                                    Згідно з рішенням ВМС ЗСУ та АМПУ, оперативно-тактичні координати суден у прибережній зоні приховано. Нижче наведено загальну навігаційну мапу акваторій портів та прямі посилання на трекери.
-                                </p>
-                                <div class="flex flex-wrap gap-2 pt-1">
-                                    <a href="https://www.marinetraffic.com/" target="_blank" class="px-2.5 py-1 bg-amber-600 text-white font-bold rounded-lg text-[10px] hover:bg-amber-700 transition">
-                                        <i class="fa-solid fa-ship mr-1"></i> MarineTraffic (Чорне море)
-                                    </a>
-                                    <a href="https://www.vesselfinder.com/" target="_blank" class="px-2 py-1 bg-slate-800 text-white font-bold rounded-lg text-[10px] hover:bg-slate-700 transition">
-                                        <i class="fa-solid fa-water mr-1"></i> VesselFinder (Дунай)
-                                    </a>
-                                    <a href="https://www.uspa.gov.ua/" target="_blank" class="px-2 py-1 bg-blue-700 text-white font-bold rounded-lg text-[10px] hover:bg-blue-800 transition">
-                                        <i class="fa-solid fa-building-columns mr-1"></i> АМПУ
-                                    </a>
-                                </div>
-                            </div>
-                            <p class="text-[11px] text-muted-custom">Оперативна дислокація та статус руху суден у морських портах</p>
+            <!-- AIS + summary of ports (full width, cleaner) -->
+            <section id="aisMapSection" class="card-custom border rounded-2xl p-4 sm:p-5 shadow-xl space-y-3 hidden">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div class="min-w-0 flex-1">
+                        <h2 class="text-xs font-black uppercase tracking-widest text-amber-600 flex items-center gap-2">
+                            <i class="fa-solid fa-map-location-dot"></i> AIS Дислокація суден у портах України
+                        </h2>
+                        <p class="text-[11px] text-muted-custom mt-0.5">Мапа акваторій + зведена таблиця. Оперативні координати приховано (воєнний стан).</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <a href="https://www.marinetraffic.com/" target="_blank" class="px-2.5 py-1 bg-amber-600 text-white font-bold rounded-lg text-[10px] hover:bg-amber-700 transition">
+                            <i class="fa-solid fa-ship mr-1"></i> MarineTraffic
+                        </a>
+                        <a href="https://www.vesselfinder.com/" target="_blank" class="px-2.5 py-1 bg-slate-800 text-white font-bold rounded-lg text-[10px] hover:bg-slate-700 transition">
+                            VesselFinder
+                        </a>
+                        <a href="https://www.marad.gov.ua/" target="_blank" class="px-2.5 py-1 bg-blue-700 text-white font-bold rounded-lg text-[10px] hover:bg-blue-800 transition">
+                            АМПУ
+                        </a>
+                        <button onclick="refreshAisMap()" class="px-2.5 py-1 bg-amber-500 text-slate-900 text-xs font-bold rounded-lg hover:bg-amber-400 transition">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+                    <div class="xl:col-span-2">
+                        <div id="aisMap" class="rounded-xl border border-slate-300 h-[280px] sm:h-[320px]"></div>
+                    </div>
+                    <!-- Compact ports summary table -->
+                    <div class="xl:col-span-1">
+                        <div class="text-[10px] font-bold uppercase text-muted-custom mb-2">Зведення по портах</div>
+                        <div id="aisPortsSummary" class="space-y-1.5 text-xs max-h-[300px] overflow-y-auto pr-1">
+                            <!-- filled by JS -->
                         </div>
-                        <button onclick="refreshAisMap()" class="px-2.5 py-1 bg-amber-500 text-slate-900 text-xs font-bold rounded-lg hover:bg-amber-400 transition" title="Перемалювати маркери">
+                        <div class="mt-2 p-2 bg-amber-500/10 border border-amber-500/25 rounded-lg text-[10px] text-amber-800 leading-snug">
+                            <i class="fa-solid fa-shield-halved"></i> Режим безпеки: детальні координати суден не відображаються.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- WEATHER — horizontal compact cards (more convenient) -->
+            <section id="weatherSection" class="card-custom border rounded-2xl p-4 sm:p-5 shadow-xl hidden">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <h2 class="text-xs font-black uppercase tracking-widest text-sky-600 flex items-center gap-2">
+                        <i class="fa-solid fa-cloud-sun-rain"></i> Гідрометеомоніторинг портів
+                    </h2>
+                    <div class="flex items-center gap-3 text-[10px]">
+                        <span id="weatherUpdatedAt" class="text-muted-custom">Оновлення...</span>
+                        <span id="weatherNavStatus" class="text-emerald-600 font-bold">● Навігація відкрита</span>
+                        <button onclick="refreshWeatherData(true)" class="px-2.5 py-1 bg-sky-500 text-white text-[10px] font-bold rounded-lg hover:bg-sky-600 transition">
                             <i class="fa-solid fa-rotate-right"></i> Оновити
                         </button>
                     </div>
-                    <div id="aisMap" class="rounded-xl border border-slate-300"></div>
-                </section>
-
-                <!-- WEATHER WIDGET (dynamic + admin-controlled) -->
-                <section id="weatherSection" class="card-custom border rounded-2xl p-5 shadow-xl flex flex-col justify-between hidden">
-                    <div>
-                        <div class="flex justify-between items-center mb-3">
-                            <h2 class="text-xs font-black uppercase tracking-widest text-sky-600 flex items-center gap-2">
-                                <i class="fa-solid fa-cloud-sun-rain"></i> Гідрометеомоніторинг портів
-                            </h2>
-                            <button onclick="refreshWeatherData()" class="px-2 py-1 bg-sky-500 text-white text-[10px] font-bold rounded-lg hover:bg-sky-600 transition" title="Оновити з Open-Meteo">
-                                <i class="fa-solid fa-rotate-right"></i>
-                            </button>
-                        </div>
-                        <div id="weatherPortsList" class="space-y-2 text-xs">
-                            <!-- Filled by JS -->
-                        </div>
-                    </div>
-                    <div class="mt-3 pt-2 border-t text-[10px] text-muted-custom flex justify-between items-center">
-                        <span id="weatherUpdatedAt">Оновлення...</span>
-                        <span id="weatherNavStatus" class="text-emerald-600 font-bold">● Навігація відкрита</span>
-                    </div>
-                </section>
-            </div>
+                </div>
+                <div id="weatherPortsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                    <!-- Filled by JS — compact cards -->
+                </div>
+            </section>
 
             <!-- ANALYTICS & AUDIT LOG GRID -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -736,7 +756,6 @@
 
         let isAdmin = localStorage.getItem('eis_is_admin') === 'true';
         let currentCategory = 'all';
-        let currentTagFilter = 'all';
         let fontScale = Number(localStorage.getItem('eis_font_scale')) || 100;
         let mapInited = false;
         let leafletMap = null;
@@ -782,20 +801,18 @@
 
         function initUI() {
             renderTabs();
-            renderTagPills();
             renderCards();
             updateModulesVisibility();
             updateRoleUI();
             renderTicker();
             renderAnnouncement();
-            // Entrance animations
             if (typeof anime !== 'undefined') {
                 anime({
-                    targets: '.card-custom, #systemModulesContainer > div',
+                    targets: '.portal-card, #systemModulesContainer > section',
                     opacity: [0, 1],
-                    translateY: [16, 0],
-                    delay: anime.stagger(80, {start: 100}),
-                    duration: 500,
+                    translateY: [12, 0],
+                    delay: anime.stagger(50, {start: 80}),
+                    duration: 420,
                     easing: 'easeOutCubic'
                 });
             }
@@ -806,18 +823,22 @@
             const adminBadge = document.getElementById('adminBadge');
             const adminFooterAction = document.getElementById('adminFooterAction');
 
+            const adminToolbar = document.getElementById('adminToolbar');
+
             if (isAdmin) {
                 authBtn.innerHTML = `<i class="fa-solid fa-right-from-bracket"></i> <span>Вийти (Адмін)</span>`;
                 authBtn.onclick = logoutAdmin;
                 adminBadge.classList.remove('hidden');
                 adminBadge.classList.add('flex');
-                adminFooterAction.classList.remove('hidden');
+                if (adminFooterAction) adminFooterAction.classList.remove('hidden');
+                if (adminToolbar) adminToolbar.classList.remove('hidden');
             } else {
                 authBtn.innerHTML = `<i class="fa-solid fa-lock"></i> <span>🔑 Вхід Адміністратора</span>`;
                 authBtn.onclick = openLoginModal;
                 adminBadge.classList.add('hidden');
                 adminBadge.classList.remove('flex');
-                adminFooterAction.classList.add('hidden');
+                if (adminFooterAction) adminFooterAction.classList.add('hidden');
+                if (adminToolbar) adminToolbar.classList.add('hidden');
             }
 
             renderCards();
@@ -871,61 +892,24 @@
             renderCards();
         }
 
-        // Tag Pills Bar
-        function renderTagPills() {
-            const container = document.getElementById('tagPillsBar');
-            const tagSet = new Set();
-            projects.forEach(p => (p.tags || []).forEach(t => tagSet.add(t)));
-            
-            const tagsList = Array.from(tagSet);
-            container.innerHTML = `
-                <button onclick="setTagFilter('all')" 
-                        class="px-2.5 py-1 rounded-full border text-xs transition ${currentTagFilter === 'all' ? 'bg-amber-500 text-slate-900 border-amber-500 font-bold' : 'tag-custom border-slate-300 font-medium'}">
-                    Усі теги
-                </button>
-            ` + tagsList.map(t => `
-                <button onclick="setTagFilter('${t}')" 
-                        class="px-2.5 py-1 rounded-full border text-xs transition ${currentTagFilter === t ? 'bg-amber-500 text-slate-900 border-amber-500 font-bold' : 'tag-custom border-slate-300 font-medium'}">
-                    #${t}
-                </button>
-            `).join('');
-        }
-
-        function setTagFilter(tag) {
-            currentTagFilter = tag;
-            document.getElementById('activeTagLabel').innerText = tag === 'all' ? 'Усі теги' : `#${tag}`;
-            renderTagPills();
-            renderCards();
-        }
-
-        // Render Project Cards
+        // Render Project Cards — compact, without tags, admin controls on each card
         function renderCards() {
             const grid = document.getElementById('cardsGrid');
-            const searchQ = document.getElementById('searchInput').value.toLowerCase();
+            if (!grid) return;
+            const searchQ = (document.getElementById('searchInput')?.value || '').toLowerCase();
 
-            let items = projects;
+            let items = projects.slice();
             
-            // Filter by visibility for public users
             if (!isAdmin) {
                 items = items.filter(p => p.visible !== false);
             }
-
-            // Filter by Category
             if (currentCategory !== 'all') {
                 items = items.filter(p => p.category === currentCategory);
             }
-
-            // Filter by Tag
-            if (currentTagFilter !== 'all') {
-                items = items.filter(p => (p.tags || []).includes(currentTagFilter));
-            }
-
-            // Live Search
             if (searchQ) {
                 items = items.filter(p => 
-                    p.title.toLowerCase().includes(searchQ) ||
-                    p.desc.toLowerCase().includes(searchQ) ||
-                    (p.tags || []).some(t => t.toLowerCase().includes(searchQ)) ||
+                    (p.title || '').toLowerCase().includes(searchQ) ||
+                    (p.desc || '').toLowerCase().includes(searchQ) ||
                     (p.contactDept || '').toLowerCase().includes(searchQ)
                 );
             }
@@ -944,66 +928,49 @@
                 return;
             }
 
-            grid.innerHTML = items.map((p, idx) => {
-                const statusColor = p.status === 'Працює' ? 'text-emerald-600 bg-emerald-100 border-emerald-300' :
-                                    p.status === 'Технічні роботи' ? 'text-amber-600 bg-amber-100 border-amber-300' :
-                                    'text-blue-600 bg-blue-100 border-blue-300';
+            grid.innerHTML = items.map(p => {
+                const statusColor = p.status === 'Працює' ? 'text-emerald-700 bg-emerald-50 border-emerald-200' :
+                                    p.status === 'Технічні роботи' ? 'text-amber-700 bg-amber-50 border-amber-200' :
+                                    'text-slate-600 bg-slate-100 border-slate-200';
+                const visible = p.visible !== false;
 
                 return `
-                    <div class="portal-card card-custom border rounded-2xl p-5 flex flex-col justify-between shadow-md relative overflow-hidden">
-                        
-                        <!-- Top Accent Line -->
-                        <div class="absolute top-0 left-0 right-0 h-1.5" style="background-color: ${p.color || '#0052CC'}"></div>
-
-                        <div>
-                            <!-- Header Info -->
-                            <div class="flex justify-between items-start gap-2 mb-3">
-                                <div class="w-9 h-9 rounded-xl flex items-center justify-center text-white text-base shadow" style="background-color: ${p.color || '#0052CC'}">
-                                    <i class="fa-solid ${p.icon || 'fa-globe'}"></i>
-                                </div>
-
-                                <div class="flex items-center gap-1.5 flex-wrap justify-end">
-                                    <span class="text-[10px] px-2 py-0.5 rounded-full border font-bold ${statusColor}">
-                                        ● ${p.status || 'Працює'}
-                                    </span>
-                                    ${isAdmin ? `
-                                        <button onclick="toggleVisibility(${p.id})" title="${p.visible !== false ? 'Приховати від користувачів' : 'Зробити видимим'}" class="p-1 text-xs text-muted-custom hover:text-amber-500">
-                                            <i class="fa-solid ${p.visible !== false ? 'fa-eye text-emerald-600' : 'fa-eye-slash text-rose-500'}"></i>
-                                        </button>
-                                        <button onclick="openProjectEditModal(${p.id})" title="Редагувати" class="p-1 text-xs text-muted-custom hover:text-blue-600">
-                                            <i class="fa-solid fa-pen"></i>
-                                        </button>
-                                    ` : ''}
-                                </div>
+                    <div class="portal-card card-custom border rounded-xl p-4 flex flex-col justify-between shadow-sm relative overflow-hidden group hover:shadow-md transition">
+                        <div class="absolute top-0 left-0 right-0 h-1" style="background-color: ${p.color || '#0052CC'}"></div>
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-lg flex items-center justify-center text-white text-sm shrink-0" style="background-color: ${p.color || '#0052CC'}">
+                                <i class="fa-solid ${p.icon || 'fa-globe'}"></i>
                             </div>
-
-                            <!-- Title & Desc -->
-                            <h3 class="text-base font-extrabold text-title-custom leading-snug">
-                                ${p.title}
-                            </h3>
-                            <p class="text-xs text-desc-custom mt-1.5 line-clamp-3 leading-relaxed">
-                                ${p.desc}
-                            </p>
-
-                            <!-- Tags -->
-                            <div class="flex flex-wrap gap-1 mt-3">
-                                ${(p.tags || []).map(t => `<span class="text-[10px] tag-custom px-2 py-0.5 rounded font-semibold">#${t}</span>`).join('')}
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <h3 class="text-sm font-bold text-title-custom leading-tight truncate">${p.title}</h3>
+                                    <span class="text-[10px] px-1.5 py-0.5 rounded border font-semibold shrink-0 ${statusColor}">${p.status || 'Працює'}</span>
+                                </div>
+                                <p class="text-[11px] text-desc-custom mt-1 line-clamp-2 leading-snug">${p.desc || ''}</p>
                             </div>
                         </div>
-
-                        <!-- Footer Actions -->
-                        <div class="mt-4 pt-3 border-t flex items-center justify-between gap-2 text-xs">
-                            <button onclick="openContactModal(${p.id})" class="text-muted-custom hover:text-amber-600 font-bold flex items-center gap-1 text-[11px]">
+                        ${isAdmin ? `
+                        <div class="flex items-center gap-0.5 mt-3 pt-2 border-t border-slate-200/50 text-xs">
+                            <button onclick="moveProjectOrder(${p.id}, -1)" title="Вгору" class="p-1.5 rounded hover:bg-slate-100/80 text-muted-custom hover:text-amber-600"><i class="fa-solid fa-arrow-up"></i></button>
+                            <button onclick="moveProjectOrder(${p.id}, 1)" title="Вниз" class="p-1.5 rounded hover:bg-slate-100/80 text-muted-custom hover:text-amber-600"><i class="fa-solid fa-arrow-down"></i></button>
+                            <button onclick="toggleVisibility(${p.id})" title="${visible ? 'Приховати' : 'Показати'}" class="p-1.5 rounded hover:bg-slate-100/80 ${visible ? 'text-emerald-600' : 'text-rose-500'}"><i class="fa-solid ${visible ? 'fa-eye' : 'fa-eye-slash'}"></i></button>
+                            <button onclick="openProjectEditModal(${p.id})" title="Редагувати" class="p-1.5 rounded hover:bg-slate-100/80 text-blue-600"><i class="fa-solid fa-pen"></i></button>
+                            <button onclick="deleteProject(${p.id})" title="Видалити" class="p-1.5 rounded hover:bg-slate-100/80 text-rose-500"><i class="fa-solid fa-trash"></i></button>
+                            <span class="flex-1"></span>
+                            <button onclick="openContactModal(${p.id})" class="text-[10px] text-muted-custom hover:text-amber-600 font-semibold px-1">Підтримка</button>
+                            <a href="${p.url}" target="_blank" onclick="logVisit('${p.title}', '${p.url}')" class="px-2.5 py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-bold rounded-md">Відкрити</a>
+                        </div>
+                        ` : `
+                        <div class="flex items-center justify-between mt-3 pt-2 border-t border-slate-200/50 text-xs">
+                            <button onclick="openContactModal(${p.id})" class="text-muted-custom hover:text-amber-600 font-semibold text-[11px] flex items-center gap-1">
                                 <i class="fa-solid fa-headset"></i> Підтримка
                             </button>
-
                             <a href="${p.url}" target="_blank" onclick="logVisit('${p.title}', '${p.url}')" 
-                               class="px-3.5 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-lg transition flex items-center gap-1.5 shadow">
-                                <span>Перейти</span>
-                                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                               class="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-bold rounded-lg flex items-center gap-1.5">
+                                Відкрити <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
                             </a>
                         </div>
-
+                        `}
                     </div>
                 `;
             }).join('');
@@ -1071,28 +1038,46 @@
         }
 
         function renderAisMarkers() {
-            if (!leafletMap) return;
-            // Clear existing markers (simple way: remove all layers except tile)
-            leafletMap.eachLayer(layer => {
-                if (layer instanceof L.CircleMarker || layer instanceof L.Marker) {
-                    leafletMap.removeLayer(layer);
-                }
-            });
-            aisPorts.forEach(p => {
-                const color = p.status && p.status.includes('відкрита') ? '#10B981' : '#D97706';
-                L.circleMarker([p.lat, p.lng], {
-                    radius: 9,
-                    color: color,
-                    fillColor: '#FFC72C',
-                    fillOpacity: 0.95,
-                    weight: 2
-                }).addTo(leafletMap).bindPopup(
-                    `<b>${p.name}</b><br>
-                     🚢 Активних суден: <b>${p.ships}</b><br>
-                     Статус: ${p.status || '—'}<br>
-                     ${p.note ? '<i>' + p.note + '</i>' : ''}`
-                );
-            });
+            if (leafletMap) {
+                leafletMap.eachLayer(layer => {
+                    if (layer instanceof L.CircleMarker || layer instanceof L.Marker) {
+                        leafletMap.removeLayer(layer);
+                    }
+                });
+                aisPorts.forEach(p => {
+                    const color = p.status && p.status.includes('відкрита') ? '#10B981' : '#D97706';
+                    L.circleMarker([p.lat, p.lng], {
+                        radius: 9,
+                        color: color,
+                        fillColor: '#FFC72C',
+                        fillOpacity: 0.95,
+                        weight: 2
+                    }).addTo(leafletMap).bindPopup(
+                        `<b>${p.name}</b><br>
+                         🚢 Активних суден: <b>${p.ships}</b><br>
+                         Статус: ${p.status || '—'}<br>
+                         ${p.note ? '<i>' + p.note + '</i>' : ''}`
+                    );
+                });
+            }
+            // Compact summary list
+            const sum = document.getElementById('aisPortsSummary');
+            if (sum) {
+                sum.innerHTML = aisPorts.map(p => {
+                    const open = p.status && p.status.includes('відкрита');
+                    return `
+                    <div class="flex items-center justify-between gap-2 p-2 rounded-lg border bg-slate-50 dark:bg-slate-800/60">
+                        <div class="min-w-0">
+                            <div class="font-semibold text-title-custom truncate">${p.name}</div>
+                            <div class="text-[10px] text-muted-custom">${p.status || '—'}${p.note ? ' · ' + p.note : ''}</div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <div class="font-mono font-bold text-sm">${p.ships}</div>
+                            <div class="text-[9px] ${open ? 'text-emerald-600' : 'text-amber-600'}">${open ? 'відкрито' : 'обмежено'}</div>
+                        </div>
+                    </div>`;
+                }).join('');
+            }
         }
 
         function refreshAisMap() {
@@ -1158,16 +1143,20 @@
                 const d = weatherCache[p.id];
                 const tempStr = d && d.temp != null ? `${d.temp > 0 ? '+' : ''}${Math.round(d.temp)}°C` : '—';
                 const windStr = d && d.wind != null ? `${d.wind.toFixed(1)} м/с` : '—';
-                const water = p.waterTemp != null ? `Вода: ${p.waterTemp > 0 ? '+' : ''}${p.waterTemp}°C | ` : '';
+                const waterStr = p.waterTemp != null ? `${p.waterTemp > 0 ? '+' : ''}${p.waterTemp}°C` : '—';
                 const note = p.note || '';
                 const tempColor = (d && d.temp != null && d.temp < 5) ? 'text-sky-600' : 'text-emerald-600';
                 return `
-                <div class="p-2.5 bg-slate-100 dark:bg-slate-800 rounded-lg flex justify-between items-center border weather-card">
-                    <div>
-                        <span class="font-bold text-title-custom">${p.name}</span>
-                        <p class="text-[10px] text-muted-custom">${water}Вітер: ${windStr}${note ? ' | ' + note : ''}</p>
+                <div class="weather-card p-3 rounded-xl border bg-slate-50 dark:bg-slate-800/70 flex flex-col gap-1.5">
+                    <div class="font-bold text-title-custom text-[12px] leading-tight">${p.name}</div>
+                    <div class="flex items-end justify-between gap-2">
+                        <div class="text-[10px] text-muted-custom space-y-0.5">
+                            <div>Вітер: <span class="font-semibold text-title-custom">${windStr}</span></div>
+                            <div>Вода: <span class="font-semibold text-title-custom">${waterStr}</span></div>
+                            ${note ? `<div class="text-[9px] opacity-80">${note}</div>` : ''}
+                        </div>
+                        <div class="${tempColor} font-mono font-bold text-xl leading-none">${tempStr}</div>
                     </div>
-                    <span class="${tempColor} font-mono font-bold">${tempStr}</span>
                 </div>`;
             }).join('');
 
@@ -1580,7 +1569,6 @@
             saveProjects();
             closeProjectEditModal();
             renderAdminProjectsList();
-            renderTagPills();
             renderCards();
         }
 
