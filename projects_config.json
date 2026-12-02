@@ -1,0 +1,178 @@
+[
+  {
+    "id": 1,
+    "title": "NeedsList",
+    "url": "https://miwt-dmvvt-ua.github.io/NeedsList/",
+    "desc": "Система обліку та мапінгу потреб департаменту",
+    "category": "dept",
+    "size": "wide",
+    "color": "bg-blue-600",
+    "badge": "3 нових",
+    "badgeColor": "bg-amber-500"
+  },
+  {
+    "id": 2,
+    "title": "PortSecurity",
+    "url": "https://miwt-dmvvt-ua.github.io/PortSecurity/",
+    "desc": "Портова безпека та моніторинг інфраструктурної захищеності",
+    "category": "dept",
+    "size": "wide",
+    "color": "bg-emerald-600",
+    "badge": "Захищено",
+    "badgeColor": "bg-emerald-500"
+  },
+  {
+    "id": 3,
+    "title": "Directory",
+    "url": "https://miwt-dmvvt-ua.github.io/Directory/",
+    "desc": "Довідник підприємств, організацій та підрозділів галузі",
+    "category": "dept",
+    "size": "medium",
+    "color": "bg-cyan-700",
+    "badge": "Довідник",
+    "badgeColor": "bg-cyan-500"
+  },
+  {
+    "id": 4,
+    "title": "Catalog-UA-MIWT-NPA",
+    "url": "https://miwt-dmvvt-ua.github.io/Catalog-UA-MIWT-NPA/",
+    "desc": "Каталог нормативно-правових актів морської галузі України",
+    "category": "dept",
+    "size": "wide",
+    "color": "bg-indigo-700",
+    "badge": "5 актів",
+    "badgeColor": "bg-indigo-500"
+  },
+  {
+    "id": 5,
+    "title": "Ops-Reporting",
+    "url": "https://miwt-dmvvt-ua.github.io/Ops-Reporting/",
+    "desc": "Оперативна звітність та аналітичні зведення підрозділів",
+    "category": "dept",
+    "size": "medium",
+    "color": "bg-purple-700",
+    "badge": "Звітність",
+    "badgeColor": "bg-purple-500"
+  },
+  {
+    "id": 6,
+    "title": "Google Apps Script Exec",
+    "url": "https://script.google.com/macros/s/AKfycbyCrHgio8ddOS_4s1iLneVZQKetAcUlmqFfuSWnUkdeFodSJ48PeN9QeEbp5mI3IH_-/exec",
+    "desc": "Виконавчий сервіс автоматизованих функцій та скриптів",
+    "category": "dept",
+    "size": "wide",
+    "color": "bg-rose-700",
+    "badge": "Активно",
+    "badgeColor": "bg-rose-500"
+  },
+  {
+    "id": 7,
+    "title": "Ponytail",
+    "url": "https://github.com/DietrichGebert/ponytail",
+    "desc": "Запобігання генерації зайвого коду AI-агентами та оптимізація",
+    "category": "devtools",
+    "size": "medium",
+    "color": "bg-slate-700",
+    "badge": "DevTool",
+    "badgeColor": "bg-slate-500"
+  },
+  {
+    "id": 8,
+    "title": "Hallmark",
+    "url": "https://github.com/nutlope/hallmark",
+    "desc": "Створення якісних UI без стандартних AI-шаблонів та штампів",
+    "category": "devtools",
+    "size": "wide",
+    "color": "bg-sky-700",
+    "badge": "UI Tool",
+    "badgeColor": "bg-sky-500"
+  },
+  {
+    "id": 9,
+    "title": "Last30Days",
+    "url": "https://github.com/mvanhorn/last30days-skill",
+    "desc": "Аналітика трендів розробки з Reddit, X та YouTube за 30 днів",
+    "category": "devtools",
+    "size": "medium",
+    "color": "bg-amber-700",
+    "badge": "Аналітика",
+    "badgeColor": "bg-amber-500"
+  },
+  {
+    "id": 10,
+    "title": "Humanizer",
+    "url": "https://github.com/blader/humanizer",
+    "desc": "Очищення текстів та коментарів від штампів штучного інтелекту",
+    "category": "devtools",
+    "size": "medium",
+    "color": "bg-teal-700",
+    "badge": "AI Text",
+    "badgeColor": "bg-teal-500"
+  },
+  {
+    "id": 11,
+    "title": "Impeccable",
+    "url": "https://github.com/pbakaus/impeccable",
+    "desc": "Комплексний UX/UI аудит та виправлення помилок верстки",
+    "category": "devtools",
+    "size": "wide",
+    "color": "bg-blue-800",
+    "badge": "UX Audit",
+    "badgeColor": "bg-blue-600"
+  },
+  {
+    "id": 12,
+    "title": "REA",
+    "url": "https://github.com/morluto/rea",
+    "desc": "Зворотний інжиніринг та аналіз безпеки програмного забезпечення",
+    "category": "devtools",
+    "size": "medium",
+    "color": "bg-red-800",
+    "badge": "Security",
+    "badgeColor": "bg-red-600"
+  },
+  {
+    "id": 13,
+    "title": "Graphify",
+    "url": "https://github.com/Graphify-Labs/graphify",
+    "desc": "Побудова графа знань та системних зв'язків з коду проєкту",
+    "category": "devtools",
+    "size": "medium",
+    "color": "bg-emerald-800",
+    "badge": "Graph",
+    "badgeColor": "bg-emerald-600"
+  },
+  {
+    "id": 14,
+    "title": "Taste",
+    "url": "https://github.com/senlindesign/taste-skill",
+    "desc": "Аналіз веб-дизайну, стилів, сіток та типографіки сайтів",
+    "category": "devtools",
+    "size": "medium",
+    "color": "bg-violet-700",
+    "badge": "Design",
+    "badgeColor": "bg-violet-500"
+  },
+  {
+    "id": 15,
+    "title": "Scrapling",
+    "url": "https://github.com/D4Vinci/Scrapling",
+    "desc": "Потужний фреймворк для автоматизованого веб-скрейпінгу даних",
+    "category": "devtools",
+    "size": "wide",
+    "color": "bg-orange-700",
+    "badge": "Scraper",
+    "badgeColor": "bg-orange-500"
+  },
+  {
+    "id": 16,
+    "title": "Diagram Design",
+    "url": "https://github.com/cathrynlavery/diagram-design",
+    "desc": "Генерація 45 типів системних діаграм, схем та візуалізацій",
+    "category": "devtools",
+    "size": "wide",
+    "color": "bg-cyan-800",
+    "badge": "Diagrams",
+    "badgeColor": "bg-cyan-600"
+  }
+]
