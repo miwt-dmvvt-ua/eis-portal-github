@@ -796,6 +796,38 @@
         let leafletMap = null;
         let analyticsChartInstance = null;
         let searchDebounceTimer = null;
+        let mapInitializing = false;
+
+        function initAisMap() {
+            const mapContainer = document.getElementById('aisMap');
+            if (!mapContainer) return;
+        
+            if (mapInited && leafletMap) {
+                setTimeout(() => leafletMap.invalidateSize(), 200);
+                return;
+            }
+            if (mapInitializing || mapContainer._leaflet_id) return;
+            mapInitializing = true;
+        
+            setTimeout(() => {
+                try {
+                    if (!mapContainer._leaflet_id && !leafletMap) {
+                        leafletMap = L.map('aisMap').setView([46.35, 30.5], 7);
+                        mapInited = true;
+        
+                        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                            maxZoom: 18,
+                            attribution: '© OpenStreetMap'
+                        }).addTo(leafletMap);
+        
+                        renderAisMarkers();
+                    }
+                    if (leafletMap) leafletMap.invalidateSize();
+                } finally {
+                    mapInitializing = false;
+                }
+            }, 250);
+        }
 
 // Helpers
         function loadJson(key, fallback) {
@@ -1359,7 +1391,7 @@
                 return null;
             }
         }
-
+        
         async function refreshWeatherData(force = false) {
             const listEl = document.getElementById('weatherPortsList');
             if (!listEl) return;
