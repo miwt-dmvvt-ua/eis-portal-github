@@ -295,7 +295,8 @@
                     <button onclick="openAdminPanelModal()" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5">
                         <i class="fa-solid fa-gear"></i> Усі налаштування
                     </button>
-                    <button onclick="exportProjectsConfig()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-lg shadow transition flex items-center gap-2">
+                    <button onclick="exportProjectsConfig()" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg shadow-md transition flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-file-export"></i>
                         <span>📥 Експорт projects_config.json</span>
                     </button>
                 </div>
@@ -1848,32 +1849,40 @@
         }
 
 }
-
- function exportProjectsConfig() {
-  // Отримуємо актуальні дані проєктів та категорій
-  // (якщо у вашому коді змінні називаються інакше — підставте їх сюди)
-  const dataToExport = {
-    categories: typeof categories !== 'undefined' ? categories : JSON.parse(localStorage.getItem('eis_categories') || '[]'),
-    projects: typeof projects !== 'undefined' ? projects : JSON.parse(localStorage.getItem('eis_projects') || '[]')
-  };
-
-  // Перетворюємо в гарно відформатований JSON
-  const jsonString = JSON.stringify(dataToExport, null, 2);
-  const blob = new Blob([jsonString], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-
-  // Створюємо тимчасове посилання для завантаження файлу
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'projects_config.json';
-  document.body.appendChild(a);
-  a.click();
-
-  // Очищаємо пам'ять
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-}
-
+        function exportProjectsConfig() {
+            try {
+                const exportCategories = (typeof categories !== 'undefined' && Array.isArray(categories) && categories.length > 0)
+                    ? categories
+                    : JSON.parse(localStorage.getItem('eis_categories_v16') || '[]');
+        
+                const exportProjects = (typeof projects !== 'undefined' && Array.isArray(projects) && projects.length > 0)
+                    ? projects
+                    : JSON.parse(localStorage.getItem('eis_projects_v16') || '[]');
+        
+                const dataToExport = {
+                    categories: exportCategories,
+                    projects: exportProjects
+                };
+        
+                const jsonString = JSON.stringify(dataToExport, null, 2);
+                const blob = new Blob([jsonString], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+        
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'projects_config.json';
+                document.body.appendChild(a);
+                a.click();
+        
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }, 100);
+            } catch (err) {
+                console.error('Error exporting config:', err);
+                alert('Помилка експорту конфігурації: ' + err.message);
+            }
+        }
     </script>
 </body>
 </html>
