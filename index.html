@@ -5,13 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ЄІС ДМВВТ — Єдина Інформаційна Система</title>
 
-    <!--
-      ДЛЯ PRODUCTION (без попередження в консолі):
-      1. Зберіть CSS: npx @tailwindcss/cli -i ./src/input.css -o ./dist/output.css --minify
-      2. Розкоментуйте рядок нижче і видаліть скрипт cdn.tailwindcss.com:
-      <link rel="stylesheet" href="./dist/output.css">
-    -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="./dist/output.css">
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -842,7 +836,7 @@
                 .replace(/</g, '<')
                 .replace(/>/g, '>')
                 .replace(/"/g, '"')
-                .replace(/'/g, ''');
+                .replace(/'/g, ''')
         }
 
         function showToast(msg) {
