@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ЄІС - ДМВВТ</title>
+    <title>ЄІС ДМВВТ</title>
+    
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -205,8 +206,7 @@
                         </span>
                     </div>
                     <h1 class="text-base sm:text-lg font-black tracking-wide text-white uppercase mt-0.5">
-                        Єдина Інформаційна Система
-                        Департаменту морського та внутрішнього водного транспорту
+                        Єдина Інформаційна Система Департаменту морського та внутрішнього водного транспорту
                     </h1>
                 </div>
             </div>
@@ -795,7 +795,7 @@
         let weatherLastFetch = localStorage.getItem('eis_weather_last_v17') || null;
 
         let isAdmin = localStorage.getItem('eis_is_admin') === 'true';
-        let currentCategory = 'all';
+        let currentCategory = 'dept';
         let currentSiteType = 'all';
         let viewMode = localStorage.getItem('eis_view_mode') || 'tiles';
         let fontScale = Number(localStorage.getItem('eis_font_scale')) || 100;
