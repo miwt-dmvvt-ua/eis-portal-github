@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="uk" class="theme-institutional" style="font-size: 100%;">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ЄДИНА ІНФОРМАЦІЙНА СИСТЕМА ДЕПАРТАМЕНТУ МОРСЬКОГО ТА ВНУТРІШНЬОГО ВОДНОГО ТРАНСПОРТУ</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Segoe UI', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- FontAwesome, Chart.js & Leaflet CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <style>
+        /* CSS THEMES & DYNAMIC HIGH CONTRAST PALETTES */
+
+        /* 1. INSTITUTIONAL THEME (mininfra.gov.ua official palette) */
+        html.theme-institutional {
+            --bg-body: #F4F7FA;
+            --bg-header: #002B49;
+            --bg-card: #FFFFFF;
+            --text-main: #0F172A;
+            --text-muted: #475569;
+            --border-color: #E2E8F0;
+            --accent-color: #D97706;
+            --header-text: #FFFFFF;
+            --header-subtext: #93C5FD;
+            --card-shadow: 0 4px 20px -2px rgba(0, 43, 73, 0.08);
+            --card-hover-shadow: 0 12px 30px -4px rgba(0, 43, 73, 0.16);
+            --footer-bg: #002B49;
+            --footer-text: #E2E8F0;
+        }
+
+        /* 2. DARK MINISTRY THEME */
+        html.theme-dark {
+            --bg-body: #0B132B;
+            --bg-header: #1C2541;
+            --bg-card: #131B36;
+            --text-main: #F8FAFC;
+            --text-muted: #94A3B8;
+            --border-color: #2A365C;
+            --accent-color: #FFC72C;
+            --header-text: #FFFFFF;
+            --header-subtext: #FFC72C;
+            --card-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.4);
+            --card-hover-shadow: 0 12px 30px -4px rgba(0, 82, 204, 0.4);
+            --footer-bg: #1C2541;
+            --footer-text: #CBD5E1;
+        }
+
+        /* 3. OCEAN GRAPHITE THEME */
+        html.theme-ocean {
+            --bg-body: #0F172A;
+            --bg-header: #1E293B;
+            --bg-card: #1E293B;
+            --text-main: #F8FAFC;
+            --text-muted: #94A3B8;
+            --border-color: #334155;
+            --accent-color: #38BDF8;
+            --header-text: #FFFFFF;
+            --header-subtext: #7DD3FC;
+            --card-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5);
+            --card-hover-shadow: 0 12px 30px -4px rgba(56, 189, 248, 0.3);
+            --footer-bg: #1E293B;
+            --footer-text: #94A3B8;
+        }
+
+        /* 4. EMERALD NAVIGATION THEME */
+        html.theme-emerald {
+            --bg-body: #022C22;
+            --bg-header: #064E3B;
+            --bg-card: #047857;
+            --text-main: #ECFDF5;
+            --text-muted: #A7F3D0;
+            --border-color: #065F46;
+            --accent-color: #F59E0B;
+            --header-text: #FFFFFF;
+            --header-subtext: #6EE7B7;
+            --card-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.4);
+            --card-hover-shadow: 0 12px 30px -4px rgba(16, 185, 129, 0.4);
+            --footer-bg: #064E3B;
+            --footer-text: #D1FAE5;
+        }
+
+        /* DYNAMIC CLASS APPLIERS */
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .header-bg { background-color: var(--bg-header); color: var(--header-text); }
+        .card-bg { background-color: var(--bg-card); color: var(--text-main); box-shadow: var(--card-shadow); }
+        .text-muted-custom { color: var(--text-muted); }
+        .border-theme { border-color: var(--border-color); }
+        .accent-color { color: var(--accent-color); }
+        .footer-bg { background-color: var(--footer-bg); color: var(--footer-text); }
+
+        .card-hover {
+            transition: all 0.25s cubic-bezier(0.1, 0.9, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--card-hover-shadow);
+        }
+
+        /* Leaflet map custom height and z-index */
+        #aisMap {
+            height: 340px !important;
+            min-height: 340px !important;
+            width: 100% !important;
+            border-radius: 12px;
+            z-index: 1;
+        }
+
+        /* Custom scrollbars */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-color); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-amber-500 selection:text-black">
+
+    <!-- 1. ALERT / TICKER BAR (MARITIME NEWS FROM MININFRA) -->
+    <div id="tickerBarContainer" class="bg-blue-950 text-blue-100 border-b border-blue-900/60 px-4 py-1.5 text-xs flex items-center justify-between backdrop-blur-md sticky top-0 z-50">
+        <div class="flex items-center space-x-3 overflow-hidden w-full">
+            <span class="bg-amber-500 text-black px-2.5 py-0.5 rounded font-black text-[10px] uppercase tracking-wider shrink-0 flex items-center gap-1">
+                <i class="fa-solid fa-satellite-dish animate-pulse"></i> МІНІСТЕРСТВО
+            </span>
+            <marquee id="newsTickerContent" class="font-mono text-[11px] text-slate-200">
+                ⚓ Завантаження оперативно-інформаційних новин галузі морського та внутрішнього водного транспорту...
+            </marquee>
+        </div>
+        <div class="hidden md:flex items-center space-x-2 shrink-0 text-[11px] font-mono pl-3 text-slate-300">
+            <button onclick="fetchMinistryNews()" title="Оновити новини з mininfra.gov.ua" class="hover:text-amber-400 transition">
+                <i class="fa-solid fa-rotate-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- 2. MAIN HEADER & CONTROL PANEL -->
+    <header class="header-bg border-b border-theme shadow-xl relative z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
+            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+                
+                <!-- Branding Header -->
+                <div class="flex items-center space-x-4">
+                    <div class="w-12 h-12 p-2 bg-gradient-to-br from-amber-500 to-blue-900 rounded-xl border border-amber-300/40 shadow-lg flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-anchor text-2xl text-white"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-blue-900/80 text-blue-200 border border-blue-400/30 rounded">
+                                ДМВВТ УКРАЇНИ
+                            </span>
+                            <span id="roleBadge" class="text-xs font-semibold flex items-center gap-1 text-emerald-400">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Публічний режим
+                            </span>
+                        </div>
+                        <h1 class="text-base sm:text-xl font-black tracking-wide text-white uppercase mt-0.5">
+                            Єдина Інформаційна Система Департаменту морського та внутрішнього водного транспорту
+                        </h1>
+                    </div>
+                </div>
+
+                <!-- Controls: Search, Theme Selector, Font Sizing A-/A/A+, Admin Auth -->
+                <div class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto justify-end">
+                    
+                    <!-- Search Input -->
+                    <div class="relative flex-grow sm:flex-grow-0">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text" id="searchInput" oninput="filterTiles()" 
+                               placeholder="Пошук проєктів..." 
+                               class="w-full sm:w-52 pl-9 pr-3 py-1.5 bg-black/20 border border-white/20 rounded-lg text-xs text-white placeholder-slate-300 focus:outline-none focus:border-amber-400 transition">
+                    </div>
+
+                    <!-- Theme Selector -->
+                    <select id="themeSelector" onchange="changeTheme(this.value)" 
+                            class="py-1.5 px-2.5 bg-black/30 border border-white/20 text-white rounded-lg text-xs font-semibold focus:outline-none focus:border-amber-400 transition cursor-pointer">
+                        <option value="theme-institutional">🏛️ Інституційна (mininfra)</option>
+                        <option value="theme-dark">🌊 Темна (Міністерська)</option>
+                        <option value="theme-ocean">🌌 Графітова (Океан)</option>
+                        <option value="theme-emerald">🌿 Смарагдова (Навігація)</option>
+                    </select>
+
+                    <!-- Font Size Scaling Controls: A- / A / A+ -->
+                    <div class="flex items-center bg-black/30 border border-white/20 rounded-lg p-0.5 text-xs font-bold text-white">
+                        <button onclick="adjustFontScale(-5)" title="Зменшити шрифт" class="px-2 py-1 hover:bg-white/20 rounded transition">A-</button>
+                        <button onclick="adjustFontScale('reset')" title="Скинути шрифт" class="px-2 py-1 hover:bg-white/20 rounded border-x border-white/20 transition">A</button>
+                        <button onclick="adjustFontScale(5)" title="Збільшити шрифт" class="px-2 py-1 hover:bg-white/20 rounded transition">A+</button>
+                    </div>
+
+                    <!-- Admin Auth Button -->
+                    <div id="authBtnContainer">
+                        <!-- Dynamically filled by JS -->
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Dynamic Category Pivot Tabs -->
+            <div id="categoryPivotTabs" class="flex items-center space-x-6 mt-4 text-xs font-bold uppercase tracking-widest text-slate-300 border-t border-white/10 pt-3 overflow-x-auto">
+                <!-- Dynamically rendered tabs -->
+            </div>
+        </div>
+    </header>
+
+    <!-- 3. MAIN DASHBOARD CONTAINER -->
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-6">
+
+        <!-- ANNOUNCEMENT BANNER (IF ENABLED) -->
+        <section id="announcementBanner" class="hidden bg-amber-500/10 border-2 border-amber-500/40 rounded-2xl p-4 sm:p-5 shadow-lg relative">
+            <div class="flex items-start gap-4">
+                <div class="w-10 h-10 bg-amber-500 text-black rounded-xl flex items-center justify-center shrink-0 font-bold text-lg shadow">
+                    <i class="fa-solid fa-bullhorn"></i>
+                </div>
+                <div class="flex-grow">
+                    <h3 id="annTitle" class="text-sm font-extrabold uppercase tracking-wide text-amber-500">
+                        Офіційне Повідомлення
+                    </h3>
+                    <p id="annBody" class="text-xs sm:text-sm mt-1 leading-relaxed">
+                        Текст повідомлення...
+                    </p>
+                </div>
+                <button onclick="dismissAnnouncement()" class="text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ADMIN CONTROLS BAR (ONLY SHOWN IN ADMIN MODE) -->
+        <section id="adminToolbar" class="hidden bg-blue-900/20 border-2 border-blue-500/40 rounded-2xl p-4 shadow-xl space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-blue-500/20 pb-3">
+                <div class="flex items-center space-x-2">
+                    <span class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <h2 class="text-xs font-black uppercase tracking-widest text-amber-400">
+                        🛠️ Панель Управління Адміністратора
+                    </h2>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="openAddProjectModal()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow">
+                        <i class="fa-solid fa-plus-circle"></i> Додати проєкт
+                    </button>
+                    <button onclick="openCategoryManagerModal()" class="px-3 py-1.5 bg-purple-600 hover:bg-purple-500 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow">
+                        <i class="fa-solid fa-layer-group"></i> Керування розділами
+                    </button>
+                    <button onclick="openModuleSettingsModal()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow">
+                        <i class="fa-solid fa-sliders"></i> Видимість модулів
+                    </button>
+                    <button onclick="exportConfig()" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-white rounded-lg text-xs font-semibold transition flex items-center gap-1.5 shadow">
+                        <i class="fa-solid fa-download"></i> Експорт JSON
+                    </button>
+                </div>
+            </div>
+            <p class="text-[11px] text-muted-custom leading-tight">
+                💡 За допомогою даної панелі ви можете змінювати порядок плит (кнопки ▲/▼), коригувати колір, текст і видимість кожної плитки для користувачів, а також створювати власні розділи проєкту.
+            </p>
+        </section>
+
+        <!-- TILES GRID SECTION -->
+        <section class="space-y-3">
+            <div class="flex justify-between items-center">
+                <h2 id="sectionTitle" class="text-xs font-extrabold uppercase tracking-widest text-muted-custom flex items-center gap-2">
+                    <i class="fa-solid fa-table-cells-large accent-color"></i> Інформаційні ресурси та реєстри
+                </h2>
+                <span id="tilesCount" class="text-xs font-mono text-muted-custom">Завантаження...</span>
+            </div>
+
+            <!-- Grid Container -->
+            <div id="tilesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Dynamically populated tiles -->
+            </div>
+        </section>
+
+        <!-- MARITIME MODULES SECTION (AIS MAP, WEATHER, PSC CALENDAR) -->
+        <section id="maritimeModulesContainer" class="space-y-6 hidden">
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- AIS LIVE MAP PORT DISLOCATION -->
+                <div id="aisMapSection" class="lg:col-span-2 card-bg border border-theme rounded-2xl p-5 shadow-xl flex flex-col justify-between hidden">
+                    <div class="flex justify-between items-center mb-3">
+                        <div>
+                            <h3 class="text-xs font-black uppercase tracking-widest accent-color flex items-center gap-2">
+                                <i class="fa-solid fa-map-location-dot"></i> AIS Дислокація суден у портах України
+                            </h3>
+                            <p class="text-[11px] text-muted-custom">Інтерактивний моніторинг акваторій портів Одеської області та Дунайського регіону</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] bg-emerald-950 text-emerald-400 border border-emerald-800 px-2.5 py-0.5 rounded-full font-mono font-bold">
+                                🚢 60+ Суден в акваторіях
+                            </span>
+                            <button onclick="renderAisMap()" title="Оновити мапу" class="px-2 py-1 bg-black/10 rounded hover:bg-black/20 text-xs transition">
+                                <i class="fa-solid fa-rotate"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- AIS MAP CONTAINER -->
+                    <div id="aisMap"></div>
+                </div>
+
+                <!-- HYDROMETEOROLOGICAL MONITORING WIDGET -->
+                <div id="weatherSection" class="card-bg border border-theme rounded-2xl p-5 shadow-xl flex flex-col justify-between hidden">
+                    <div>
+                        <h3 class="text-xs font-black uppercase tracking-widest text-cyan-500 mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-cloud-sun-rain"></i> Гідрометеомоніторинг портів
+                        </h3>
+                        <div class="space-y-2.5 text-xs">
+                            <div class="p-2.5 rounded-xl border border-theme flex justify-between items-center">
+                                <div>
+                                    <span class="font-bold">Одеський морський порт</span>
+                                    <p class="text-[11px] text-muted-custom">Вода: +12°C | Вітер: 7 м/с Пд-Зах</p>
+                                </div>
+                                <span class="text-emerald-500 font-mono font-bold text-sm">+14°C</span>
+                            </div>
+                            <div class="p-2.5 rounded-xl border border-theme flex justify-between items-center">
+                                <div>
+                                    <span class="font-bold">Порт Чорноморськ</span>
+                                    <p class="text-[11px] text-muted-custom">Вода: +11°C | Вітер: 8 м/с</p>
+                                </div>
+                                <span class="text-emerald-500 font-mono font-bold text-sm">+13°C</span>
+                            </div>
+                            <div class="p-2.5 rounded-xl border border-theme flex justify-between items-center">
+                                <div>
+                                    <span class="font-bold">Морський порт Південний</span>
+                                    <p class="text-[11px] text-muted-custom">Вода: +12°C | Вітер: 6 м/с</p>
+                                </div>
+                                <span class="text-emerald-500 font-mono font-bold text-sm">+14°C</span>
+                            </div>
+                            <div class="p-2.5 rounded-xl border border-theme flex justify-between items-center">
+                                <div>
+                                    <span class="font-bold">Дунайські порти (Ізмаїл/Рені)</span>
+                                    <p class="text-[11px] text-muted-custom">Рівень води: В межах норми</p>
+                                </div>
+                                <span class="text-amber-500 font-mono font-bold text-sm">+15°C</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-theme text-[11px] text-muted-custom flex justify-between items-center">
+                        <span>Навігація відкрита</span>
+                        <span class="text-emerald-500 font-bold">● Без безпекових обмежень</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PSC INSPECTIONS CALENDAR MODULE -->
+            <div id="pscSection" class="card-bg border border-theme rounded-2xl p-5 shadow-xl hidden">
+                <div class="flex justify-between items-center mb-3">
+                    <h3 class="text-xs font-black uppercase tracking-widest text-indigo-400 flex items-center gap-2">
+                        <i class="fa-solid fa-calendar-check"></i> Графік інспекцій PSC та судноплавних споруд
+                    </h3>
+                    <span class="text-xs font-mono text-muted-custom">Грудень 2026</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                    <div class="p-3 rounded-xl border border-theme">
+                        <div class="flex justify-between items-center font-bold mb-1">
+                            <span>Інспекція порту Ізмаїл</span>
+                            <span class="text-amber-500 font-mono">05.12.2026</span>
+                        </div>
+                        <p class="text-[11px] text-muted-custom">Планова перевірка причальних споруд №3-5</p>
+                    </div>
+                    <div class="p-3 rounded-xl border border-theme">
+                        <div class="flex justify-between items-center font-bold mb-1">
+                            <span>Огляд суден у порті Одеса</span>
+                            <span class="text-emerald-500 font-mono">08.12.2026</span>
+                        </div>
+                        <p class="text-[11px] text-muted-custom">Перевірка відповідності сертифікатів екіпажів</p>
+                    </div>
+                    <div class="p-3 rounded-xl border border-theme">
+                        <div class="flex justify-between items-center font-bold mb-1">
+                            <span>Аудит порту Південний</span>
+                            <span class="text-blue-500 font-mono">12.12.2026</span>
+                        </div>
+                        <p class="text-[11px] text-muted-custom">Перевірка систем інфраструктурної безпеки</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ANALYTICS CHART & AUDIT LOGS (ADMIN CONTROLLED) -->
+        <section id="adminStatsContainer" class="grid grid-cols-1 lg:grid-cols-3 gap-6 hidden">
+            <!-- AREA CHART -->
+            <div id="analyticsSection" class="card-bg border border-theme rounded-2xl p-5 shadow-xl hidden">
+                <h3 class="text-xs font-black uppercase tracking-widest text-blue-400 mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-chart-area"></i> Динаміка активності систем
+                </h3>
+                <div class="h-44 w-full">
+                    <canvas id="analyticsChart"></canvas>
+                </div>
+            </div>
+
+            <!-- AUDIT LOG TABLE -->
+            <div id="auditLogSection" class="lg:col-span-2 card-bg border border-theme rounded-2xl p-5 shadow-xl flex flex-col justify-between hidden">
+                <div>
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="text-xs font-black uppercase tracking-widest accent-color flex items-center gap-2">
+                            <i class="fa-solid fa-clock-rotate-left"></i> Журнал відвідувань & Переходів
+                        </h3>
+                        <button onclick="clearLogs()" class="text-[11px] text-rose-400 hover:text-rose-300 font-semibold transition">
+                            <i class="fa-solid fa-trash-can mr-1"></i> Очистити лог
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto rounded-xl border border-theme">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-black/10 text-muted-custom font-mono text-[10px] uppercase">
+                                <tr>
+                                    <th class="p-2.5">Дата / Час</th>
+                                    <th class="p-2.5">Проєкт</th>
+                                    <th class="p-2.5">URL-Адреса</th>
+                                    <th class="p-2.5">Статус</th>
+                                </tr>
+                            </thead>
+                            <tbody id="logsTableBody" class="divide-y divide-theme font-mono text-[11px]">
+                                <!-- Dynamic logs -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 4. MODALS SECTION -->
+
+    <!-- AUTH MODAL -->
+    <div id="authModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="card-bg border border-theme rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+            <div class="flex justify-between items-center border-b border-theme pb-3">
+                <h3 class="text-sm font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-lock text-amber-500"></i> Авторизація Адміністратора
+                </h3>
+                <button onclick="closeAuthModal()" class="text-muted-custom hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="handleAuth(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-muted-custom mb-1">Пароль адміністратора</label>
+                    <input type="password" id="authPassword" required placeholder="Введіть пароль..." 
+                           class="w-full bg-black/20 border border-theme rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-amber-400">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeAuthModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-black/20">Скасувати</button>
+                    <button type="submit" class="px-4 py-1.5 bg-amber-500 hover:bg-amber-400 text-black font-extrabold rounded-lg text-xs shadow">Увійти</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ADD / EDIT PROJECT MODAL -->
+    <div id="projectModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="card-bg border border-theme rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+            <div class="flex justify-between items-center border-b border-theme pb-3">
+                <h3 id="projectModalTitle" class="text-sm font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square accent-color"></i> Редагування проєкту
+                </h3>
+                <button onclick="closeProjectModal()" class="text-muted-custom hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="saveProject(event)" class="space-y-3">
+                <input type="hidden" id="editProjId">
+                <div>
+                    <label class="block text-xs font-semibold text-muted-custom mb-1">Назва проєкту</label>
+                    <input type="text" id="projTitle" required class="w-full bg-black/20 border border-theme rounded-xl p-2 text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-muted-custom mb-1">URL Адреса</label>
+                    <input type="url" id="projUrl" required class="w-full bg-black/20 border border-theme rounded-xl p-2 text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-muted-custom mb-1">Опис проєкту</label>
+                    <textarea id="projDesc" rows="3" required class="w-full bg-black/20 border border-theme rounded-xl p-2 text-xs"></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-muted-custom mb-1">Розділ (Категорія)</label>
+                        <select id="projCategory" class="w-full bg-black/20 border border-theme rounded-xl p-2 text-xs">
+                            <!-- Dynamic category options -->
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-muted-custom mb-1">Колір карти</label>
+                        <select id="projColor" class="w-full bg-black/20 border border-theme rounded-xl p-2 text-xs">
+                            <option value="#0052CC">Синій (Cobalt)</option>
+                            <option value="#10B981">Зелений (Emerald)</option>
+                            <option value="#D97706">Бурштиновий (Amber)</option>
+                            <option value="#DC2626">Червоний (Crimson)</option>
+                            <option value="#7C3AED">Фіолетовий (Purple)</option>
+                            <option value="#008080">Бірюзовий (Teal)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-muted-custom mb-1">Текст тегу (Бейдж)</label>
+                        <input type="text" id="projBadge" placeholder="Наприклад: Активно" class="w-full bg-black/20 border border-theme rounded-xl p-2 text-xs">
+                    </div>
+                    <div class="flex items-end pb-1">
+                        <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
+                            <input type="checkbox" id="projVisible" class="w-4 h-4 rounded text-amber-500">
+                            <span>Видимий для користувачів</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-theme">
+                    <button type="button" onclick="closeProjectModal()" class="px-3 py-1.5 rounded-lg text-xs bg-black/20">Скасувати</button>
+                    <button type="submit" class="px-4 py-1.5 bg-amber-500 hover:bg-amber-400 text-black font-bold rounded-lg text-xs shadow">Зберегти</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- CATEGORY MANAGER MODAL -->
+    <div id="categoryModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="card-bg border border-theme rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+            <div class="flex justify-between items-center border-b border-theme pb-3">
+                <h3 class="text-sm font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-layer-group text-purple-400"></i> Керування розділами проєкту
+                </h3>
+                <button onclick="closeCategoryModal()" class="text-muted-custom hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- List of existing categories -->
+            <div class="space-y-2">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-muted-custom">Поточні розділи:</h4>
+                <div id="categoriesList" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                    <!-- Dynamic categories list -->
+                </div>
+            </div>
+
+            <!-- Form to add new category -->
+            <form onsubmit="addNewCategory(event)" class="space-y-3 pt-3 border-t border-theme">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-amber-500">+ Додати новий розділ:</h4>
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="text" id="newCatName" required placeholder="Назва розділу..." class="bg-black/20 border border-theme rounded-xl p-2 text-xs">
+                    <input type="text" id="newCatIcon" required placeholder="Іконка (fa-anchor...)" value="fa-folder" class="bg-black/20 border border-theme rounded-xl p-2 text-xs">
+                </div>
+                <button type="submit" class="w-full py-2 bg-purple-600 hover:bg-purple-500 text-white font-bold rounded-xl text-xs transition shadow">
+                    Створити розділ
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODULE SETTINGS & ANNOUNCEMENT MODAL -->
+    <div id="moduleSettingsModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="card-bg border border-theme rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-theme pb-3">
+                <h3 class="text-sm font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-blue-400"></i> Налаштування видимості модулів та банера
+                </h3>
+                <button onclick="closeModuleSettingsModal()" class="text-muted-custom hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <form onsubmit="saveModuleSettings(event)" class="space-y-4">
+                
+                <!-- DEFAULT THEME SETTING -->
+                <div class="p-3 border border-theme rounded-xl space-y-2">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-amber-500">Тема за замовчуванням для користувачів:</label>
+                    <select id="defaultThemeSelect" class="w-full bg-black/20 border border-theme rounded-xl p-2 text-xs font-semibold">
+                        <option value="theme-institutional">🏛️ Інституційна (mininfra.gov.ua)</option>
+                        <option value="theme-dark">🌊 Темна (Міністерська)</option>
+                        <option value="theme-ocean">🌌 Графітова (Океан)</option>
+                        <option value="theme-emerald">🌿 Смарагдова (Навігація)</option>
+                    </select>
+                </div>
+
+                <!-- MODULE VISIBILITY CHECKBOXES -->
+                <div class="p-3 border border-theme rounded-xl space-y-2 text-xs">
+                    <h4 class="font-bold uppercase tracking-wider text-blue-400 mb-2">Видимість модулів для відвідувачів:</h4>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="modShowAis" class="w-4 h-4 text-amber-500 rounded">
+                        <span>🗺️ AIS Дислокація суден у портах</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="modShowWeather" class="w-4 h-4 text-amber-500 rounded">
+                        <span>🌤️ Гідрометеомоніторинг портів</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="modShowPsc" class="w-4 h-4 text-amber-500 rounded">
+                        <span>📅 Календар перевірок PSC</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="modShowAnalytics" class="w-4 h-4 text-amber-500 rounded">
+                        <span>📈 Динаміка активності систем</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="modShowAuditLogs" class="w-4 h-4 text-amber-500 rounded">
+                        <span>📜 Журнал відвідувань & Переходів</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="modShowTicker" class="w-4 h-4 text-amber-500 rounded">
+                        <span>📻 Стрічка новин Міністерства</span>
+                    </label>
+                </div>
+
+                <!-- NEWS TICKER TEXT & AUTO-FETCH -->
+                <div class="p-3 border border-theme rounded-xl space-y-2 text-xs">
+                    <div class="flex justify-between items-center">
+                        <label class="font-bold text-amber-500">Текст бігучої стрічки новин:</label>
+                        <button type="button" onclick="fetchMinistryNews()" class="text-[11px] text-blue-400 font-bold hover:underline">
+                            🔄 Оновити з mininfra.gov.ua
+                        </button>
+                    </div>
+                    <textarea id="modTickerText" rows="2" class="w-full bg-black/20 border border-theme rounded-xl p-2 text-xs"></textarea>
+                </div>
+
+                <!-- ANNOUNCEMENT BANNER EDITOR -->
+                <div class="p-3 border border-theme rounded-xl space-y-2 text-xs">
+                    <label class="flex items-center gap-2 font-bold text-amber-500 cursor-pointer">
+                        <input type="checkbox" id="modAnnActive" class="w-4 h-4 text-amber-500 rounded">
+                        <span>Відображати Офіційне Сповіщення для користувачів</span>
+                    </label>
+                    <div>
+                        <label class="block text-[11px] text-muted-custom mb-1">Заголовок сповіщення</label>
+                        <input type="text" id="modAnnTitle" class="w-full bg-black/20 border border-theme rounded-xl p-2 text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-muted-custom mb-1">Текст сповіщення</label>
+                        <textarea id="modAnnBody" rows="2" class="w-full bg-black/20 border border-theme rounded-xl p-2 text-xs"></textarea>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-3 border-t border-theme">
+                    <button type="button" onclick="closeModuleSettingsModal()" class="px-3 py-1.5 rounded-lg text-xs bg-black/20">Скасувати</button>
+                    <button type="submit" class="px-4 py-1.5 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-lg text-xs shadow">Зберегти налаштування</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 5. STICKY FOOTER WITH EXACT TEXT REQUIREMENT -->
+    <footer class="footer-bg sticky bottom-0 z-30 w-full border-t border-theme shadow-2xl backdrop-blur-md py-3.5 px-4 sm:px-6 text-center text-xs font-medium">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center justify-center md:justify-start gap-2">
+                <span class="font-black tracking-wider uppercase text-amber-400">ЄІС ДМВВТ Enterprise</span>
+                <span class="opacity-40">|</span>
+                <span class="opacity-90">Міністерство з відновлення, інфраструктури та транспорту України</span>
+                <span class="opacity-40">|</span>
+                <span class="opacity-90">Департамент морського та внутрішнього водного транспорту України</span>
+            </div>
+            <div class="opacity-80 font-mono text-[11px] shrink-0">
+                © 2026 Всі права захищено
+            </div>
+        </div>
+    </footer>
+
+    <!-- 6. JAVASCRIPT LOGIC & STATE MANAGEMENT -->
+    <script>
+        const ADMIN_PASS = "46amimop";
+
+        let categories = JSON.parse(localStorage.getItem('eis_categories_v14')) || [
+            { id: 'dept', name: 'Проєкти Департаменту', icon: 'fa-building-columns' },
+            { id: 'devtools', name: 'DevTools Інструменти', icon: 'fa-code' }
+        ];
+
+        let projects = JSON.parse(localStorage.getItem('eis_projects_v14')) || [];
+        let logs = JSON.parse(localStorage.getItem('eis_logs_v14')) || [];
+        
+        let moduleConfig = JSON.parse(localStorage.getItem('eis_module_config_v14')) || {
+            defaultTheme: 'theme-institutional',
+            showAis: true,
+            showWeather: true,
+            showPsc: true,
+            showAnalytics: false,
+            showAuditLogs: false,
+            showTicker: true,
+            tickerText: "⚓ Навігація в портах Одеса, Чорноморськ, Південний відкрита у штатному режимі. | Судноплавство по Дунаю здійснюється за розкладом. | Календар PSC інспекцій оновлено.",
+            annActive: false,
+            annTitle: "Увага! Офіційне повідомлення",
+            annBody: "З 15 грудня впроваджується новий електронний регламент подання звітності."
+        };
+
+        let isAdmin = localStorage.getItem('eis_is_admin') === 'true';
+        let currentCategory = 'all';
+        let fontScale = Number(localStorage.getItem('eis_font_scale')) || 100;
+
+        // Initialize Theme & Scale
+        const userSavedTheme = localStorage.getItem('eis_user_theme') || moduleConfig.defaultTheme || 'theme-institutional';
+        document.documentElement.className = userSavedTheme;
+        document.getElementById('themeSelector').value = userSavedTheme;
+        document.documentElement.style.fontSize = fontScale + '%';
+
+        // Load Initial Config if Empty
+        if (projects.length === 0) {
+            fetch('./projects_config.json')
+                .then(r => r.json())
+                .then(data => {
+                    projects = data;
+                    localStorage.setItem('eis_projects_v14', JSON.stringify(projects));
+                    initDashboard();
+                })
+                .catch(() => {
+                    projects = [
+                        { id: 1, title: "NeedsList", url: "https://miwt-dmvvt-ua.github.io/NeedsList/", desc: "Система обліку та мапінгу потреб департаменту", category: "dept", icon: "fa-list-check", color: "#0052CC", badge: "3 нові", visible: true },
+                        { id: 2, title: "PortSecurity", url: "https://miwt-dmvvt-ua.github.io/PortSecurity/", desc: "Портова безпека та моніторинг інфраструктурної захищеності", category: "dept", icon: "fa-shield-halved", color: "#10B981", badge: "Захищено", visible: true },
+                        { id: 3, title: "Directory", url: "https://miwt-dmvvt-ua.github.io/Directory/", desc: "Довідник підприємств, організацій та підрозділів галузі", category: "dept", icon: "fa-address-book", color: "#008080", badge: "2026", visible: true },
+                        { id: 4, title: "Catalog-UA-MIWT-NPA", url: "https://miwt-dmvvt-ua.github.io/Catalog-UA-MIWT-NPA/", desc: "Каталог нормативно-правових актів морської галузі України", category: "dept", icon: "fa-scale-balanced", color: "#D97706", badge: "5 актів", visible: true },
+                        { id: 5, title: "Ops-Reporting", url: "https://miwt-dmvvt-ua.github.io/Ops-Reporting/", desc: "Оперативна звітність та аналітичні зведення підрозділів", category: "dept", icon: "fa-chart-pie", color: "#DC2626", badge: "Звіт", visible: true },
+                        { id: 6, title: "Google Apps Script Exec", url: "https://script.google.com/macros/exec", desc: "Виконавчий сервіс автоматизованих функцій та скриптів", category: "dept", icon: "fa-code", color: "#7C3AED", badge: "Active", visible: true }
+                    ];
+                    localStorage.setItem('eis_projects_v14', JSON.stringify(projects));
+                    initDashboard();
+                });
+        } else {
+            document.addEventListener("DOMContentLoaded", initDashboard);
+        }
+
+        function initDashboard() {
+            renderAuthUI();
+            renderCategoryTabs();
+            renderTiles();
+            renderModulesVisibility();
+            renderAnnouncement();
+            renderLogs();
+            fetchMinistryNews();
+        }
+
+        // Theme Switcher
+        function changeTheme(themeClass) {
+            document.documentElement.className = themeClass;
+            localStorage.setItem('eis_user_theme', themeClass);
+        }
+
+        // Font Size Adjuster (A- / A / A+)
+        function adjustFontScale(val) {
+            if (val === 'reset') fontScale = 100;
+            else fontScale = Math.min(130, Math.max(85, fontScale + val));
+            document.documentElement.style.fontSize = fontScale + '%';
+            localStorage.setItem('eis_font_scale', fontScale);
+        }
+
+        // Auth UI & Role Toggle
+        function renderAuthUI() {
+            const container = document.getElementById('authBtnContainer');
+            const badge = document.getElementById('roleBadge');
+            const adminToolbar = document.getElementById('adminToolbar');
+
+            if (isAdmin) {
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span> Режим Адміністратора`;
+                badge.className = "text-xs font-bold flex items-center gap-1 text-amber-400";
+                container.innerHTML = `
+                    <button onclick="handleLogout()" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-lg text-xs transition flex items-center gap-1.5 shadow">
+                        <i class="fa-solid fa-right-from-bracket"></i> Вийти (Адмін)
+                    </button>`;
+                adminToolbar.classList.remove('hidden');
+            } else {
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Публічний режим`;
+                badge.className = "text-xs font-semibold flex items-center gap-1 text-emerald-400";
+                container.innerHTML = `
+                    <button onclick="openAuthModal()" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-black font-extrabold rounded-lg text-xs transition flex items-center gap-1.5 shadow">
+                        <i class="fa-solid fa-key"></i> Вхід Адміністратора
+                    </button>`;
+                adminToolbar.classList.add('hidden');
+            }
+        }
+
+        function openAuthModal() { document.getElementById('authModal').classList.remove('hidden'); document.getElementById('authModal').classList.add('flex'); }
+        function closeAuthModal() { document.getElementById('authModal').classList.add('hidden'); document.getElementById('authModal').classList.remove('flex'); }
+        
+        function handleAuth(e) {
+            e.preventDefault();
+            const pass = document.getElementById('authPassword').value;
+            if (pass === ADMIN_PASS) {
+                isAdmin = true;
+                localStorage.setItem('eis_is_admin', 'true');
+                closeAuthModal();
+                initDashboard();
+            } else {
+                alert("Невірний пароль адміністратора!");
+            }
+        }
+
+        function handleLogout() {
+            isAdmin = false;
+            localStorage.setItem('eis_is_admin', 'false');
+            initDashboard();
+        }
+
+        // Render Category Pivot Tabs
+        function renderCategoryTabs() {
+            const tabsContainer = document.getElementById('categoryPivotTabs');
+            let tabsHtml = `
+                <button onclick="setCategory('all')" class="pb-2 transition border-b-2 ${currentCategory === 'all' ? 'border-amber-400 text-amber-400 font-bold' : 'border-transparent text-slate-300 hover:text-white'}">
+                    Усі ресурси
+                </button>`;
+
+            categories.forEach(cat => {
+                tabsHtml += `
+                    <button onclick="setCategory('${cat.id}')" class="pb-2 transition border-b-2 ${currentCategory === cat.id ? 'border-amber-400 text-amber-400 font-bold' : 'border-transparent text-slate-300 hover:text-white'} flex items-center gap-1.5">
+                        <i class="fa-solid ${cat.icon}"></i> ${cat.name}
+                    </button>`;
+            });
+
+            tabsContainer.innerHTML = tabsHtml;
+        }
+
+        function setCategory(catId) {
+            currentCategory = catId;
+            renderCategoryTabs();
+            renderTiles();
+        }
+
+        // Render Cards/Tiles
+        function renderTiles(items = projects) {
+            const grid = document.getElementById('tilesGrid');
+            
+            // Filter by Category
+            let filtered = currentCategory === 'all' ? items : items.filter(p => p.category === currentCategory);
+
+            // Filter by User Visibility if not admin
+            if (!isAdmin) {
+                filtered = filtered.filter(p => p.visible !== false);
+            }
+
+            document.getElementById('tilesCount').innerText = `Відображено проєктів: ${filtered.length}`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-12 text-center card-bg border border-theme rounded-2xl">
+                        <i class="fa-solid fa-folder-open text-3xl mb-2 text-muted-custom"></i>
+                        <p class="text-xs text-muted-custom">Жодного проєкту в цьому розділі не знайдено</p>
+                    </div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map((p, idx) => `
+                <div class="card-bg card-hover rounded-2xl p-5 border border-theme flex flex-col justify-between relative overflow-hidden group">
+                    <div style="background-color: ${p.color || '#0052CC'}" class="absolute top-0 left-0 right-0 h-1.5"></div>
+                    
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-3">
+                            <div class="w-10 h-10 rounded-xl bg-black/10 border border-theme flex items-center justify-center text-lg accent-color shrink-0">
+                                <i class="fa-solid ${p.icon || 'fa-folder'}"></i>
+                            </div>
+
+                            <div class="flex items-center gap-1">
+                                <span class="text-[10px] bg-black/10 font-mono font-bold px-2 py-0.5 rounded border border-theme">
+                                    ${p.badge || 'Проєкт'}
+                                </span>
+                                ${isAdmin ? `
+                                    <button onclick="moveProject(${p.id}, -1)" title="Вгору" class="p-1 text-xs hover:text-amber-400"><i class="fa-solid fa-arrow-up"></i></button>
+                                    <button onclick="moveProject(${p.id}, 1)" title="Униз" class="p-1 text-xs hover:text-amber-400"><i class="fa-solid fa-arrow-down"></i></button>
+                                    <button onclick="toggleVisibility(${p.id})" title="${p.visible ? 'Приховати' : 'Показати'}" class="p-1 text-xs ${p.visible ? 'text-emerald-400' : 'text-rose-400'}">
+                                        <i class="fa-solid ${p.visible ? 'fa-eye' : 'fa-eye-slash'}"></i>
+                                    </button>
+                                    <button onclick="openEditProjectModal(${p.id})" title="Редагувати" class="p-1 text-xs hover:text-blue-400"><i class="fa-solid fa-pen"></i></button>
+                                    <button onclick="deleteProject(${p.id})" title="Видалити" class="p-1 text-xs hover:text-rose-400"><i class="fa-solid fa-trash"></i></button>
+                                ` : ''}
+                            </div>
+                        </div>
+
+                        <h3 class="text-base font-bold tracking-tight mb-1 group-hover:text-amber-500 transition">
+                            ${p.title}
+                        </h3>
+                        <p class="text-xs text-muted-custom leading-relaxed line-clamp-2 mb-4">
+                            ${p.desc}
+                        </p>
+                    </div>
+
+                    <div class="pt-3 border-t border-theme flex items-center justify-between">
+                        <a href="${p.url}" target="_blank" onclick="logVisit('${p.title}', '${p.url}')" 
+                           class="w-full inline-flex items-center justify-between text-xs font-bold text-blue-500 hover:text-amber-500 transition">
+                            <span>Відкрити ресурс</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
+                        </a>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Render Visibility of Maritime & Analytics Modules
+        function renderModulesVisibility() {
+            const container = document.getElementById('maritimeModulesContainer');
+            const aisSec = document.getElementById('aisMapSection');
+            const weatherSec = document.getElementById('weatherSection');
+            const pscSec = document.getElementById('pscSection');
+            
+            const adminStatsContainer = document.getElementById('adminStatsContainer');
+            const analyticsSec = document.getElementById('analyticsSection');
+            const auditSec = document.getElementById('auditLogSection');
+
+            const tickerContainer = document.getElementById('tickerBarContainer');
+
+            // Module visibility conditions (Admin sees all; Regular users see per moduleConfig)
+            const showAis = isAdmin || moduleConfig.showAis;
+            const showWeather = isAdmin || moduleConfig.showWeather;
+            const showPsc = isAdmin || moduleConfig.showPsc;
+
+            if (showAis || showWeather || showPsc) {
+                container.classList.remove('hidden');
+                if (showAis) { aisSec.classList.remove('hidden'); renderAisMap(); } else aisSec.classList.add('hidden');
+                if (showWeather) weatherSec.classList.remove('hidden'); else weatherSec.classList.add('hidden');
+                if (showPsc) pscSec.classList.remove('hidden'); else pscSec.classList.add('hidden');
+            } else {
+                container.classList.add('hidden');
+            }
+
+            const showAnalytics = isAdmin || moduleConfig.showAnalytics;
+            const showAudit = isAdmin || moduleConfig.showAuditLogs;
+
+            if (showAnalytics || showAudit) {
+                adminStatsContainer.classList.remove('hidden');
+                if (showAnalytics) { analyticsSec.classList.remove('hidden'); initChart(); } else analyticsSec.classList.add('hidden');
+                if (showAudit) auditSec.classList.remove('hidden'); else auditSec.classList.add('hidden');
+            } else {
+                adminStatsContainer.classList.add('hidden');
+            }
+
+            if (moduleConfig.showTicker) tickerContainer.classList.remove('hidden'); else tickerContainer.classList.add('hidden');
+        }
+
+        // AIS Leaflet Map Initializer
+        let aisMapInstance = null;
+        function renderAisMap() {
+            const container = document.getElementById('aisMap');
+            if (!container) return;
+
+            if (aisMapInstance) {
+                setTimeout(() => { aisMapInstance.invalidateSize(); }, 200);
+                return;
+            }
+
+            try {
+                aisMapInstance = L.map('aisMap', { zoomControl: true, scrollWheelZoom: false }).setView([46.4825, 30.7233], 8);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 18, attribution: '© OpenStreetMap | ЄІС ДМВВТ'
+                }).addTo(aisMapInstance);
+
+                const portsData = [
+                    { name: "Одеський морський порт", lat: 46.4950, lng: 30.7420, ships: 18, status: "Причал активний", color: "#0052CC" },
+                    { name: "Морський порт Чорноморськ", lat: 46.3015, lng: 30.6570, ships: 14, status: "Обслуговування флоту", color: "#10B981" },
+                    { name: "Морський порт Південний", lat: 46.6210, lng: 31.0110, ships: 12, status: "Термінали працюють", color: "#D97706" },
+                    { name: "Ізмаїльський морський порт", lat: 45.3380, lng: 28.8320, ships: 9, status: "Дунайський коридор", color: "#7C3AED" },
+                    { name: "Ренійський морський порт", lat: 45.4380, lng: 28.2820, ships: 7, status: "Обслуговування барж", color: "#008080" }
+                ];
+
+                portsData.forEach(p => {
+                    const marker = L.circleMarker([p.lat, p.lng], {
+                        radius: 10, fillColor: p.color, color: '#ffffff', weight: 2, opacity: 1, fillOpacity: 0.9
+                    }).addTo(aisMapInstance);
+
+                    marker.bindPopup(`
+                        <div style="font-family: system-ui; padding: 4px;">
+                            <strong style="font-size: 13px; color: #0F172A;">${p.name}</strong><br/>
+                            <span style="font-size: 11px; color: #0284C7; font-weight: 600;">🚢 Суден в акваторії: ${p.ships}</span><br/>
+                            <span style="font-size: 11px; color: #16A34A;">● ${p.status}</span>
+                        </div>
+                    `);
+                });
+
+                setTimeout(() => { aisMapInstance.invalidateSize(); }, 300);
+            } catch (e) {
+                console.error("Leaflet map init error:", e);
+            }
+        }
+
+        // Live News Fetcher from mininfra.gov.ua
+        async function fetchMinistryNews() {
+            const tickerEl = document.getElementById('newsTickerContent');
+            if (!tickerEl) return;
+
+            try {
+                const proxyUrl = 'https://api.allorigins.win/get?url=' + encodeURIComponent('https://mininfra.gov.ua/timeline?&type=posts&category_id=2');
+                const res = await fetch(proxyUrl);
+                const data = await res.json();
+                
+                if (data && data.contents) {
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(data.contents, 'text/html');
+                    const newsList = [];
+
+                    doc.querySelectorAll('a[href*="/news/"], article h3, .post-title').forEach(el => {
+                        const txt = el.textContent.trim();
+                        if (txt && txt.length > 15 && !newsList.includes(txt)) {
+                            newsList.push(txt);
+                        }
+                    });
+
+                    if (newsList.length > 0) {
+                        const formatted = newsList.slice(0, 8).join(' | ⚓ ');
+                        tickerEl.innerHTML = `⚓ ОФІЦІЙНІ НОВИНИ ДМВВТ (mininfra.gov.ua): ${formatted}`;
+                        moduleConfig.tickerText = formatted;
+                        localStorage.setItem('eis_module_config_v14', JSON.stringify(moduleConfig));
+                        return;
+                    }
+                }
+            } catch (err) {
+                console.log("Using cached/default news feed");
+            }
+
+            tickerEl.innerHTML = `⚓ ОФІЦІЙНІ НОВИНИ ДМВВТ: ${moduleConfig.tickerText}`;
+        }
+
+        // Announcement Banner Render
+        function renderAnnouncement() {
+            const banner = document.getElementById('announcementBanner');
+            if (moduleConfig.annActive) {
+                document.getElementById('annTitle').innerText = moduleConfig.annTitle;
+                document.getElementById('annBody').innerText = moduleConfig.annBody;
+                banner.classList.remove('hidden');
+            } else {
+                banner.classList.add('hidden');
+            }
+        }
+        function dismissAnnouncement() { document.getElementById('announcementBanner').classList.add('hidden'); }
+
+        // Category Manager Modal
+        function openCategoryManagerModal() {
+            renderCategoriesList();
+            document.getElementById('categoryModal').classList.remove('hidden');
+            document.getElementById('categoryModal').classList.add('flex');
+        }
+        function closeCategoryModal() { document.getElementById('categoryModal').classList.add('hidden'); }
+
+        function renderCategoriesList() {
+            const listContainer = document.getElementById('categoriesList');
+            listContainer.innerHTML = categories.map(cat => `
+                <div class="flex items-center justify-between p-2.5 rounded-xl border border-theme bg-black/10">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid ${cat.icon} accent-color"></i>
+                        <span class="font-bold text-xs">${cat.name}</span>
+                        <span class="text-[10px] text-muted-custom font-mono">(${cat.id})</span>
+                    </div>
+                    ${cat.id !== 'dept' ? `
+                        <button onclick="deleteCategory('${cat.id}')" class="text-rose-400 hover:text-rose-300 text-xs px-2 py-1">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    ` : '<span class="text-[10px] text-muted-custom font-mono">Базовий</span>'}
+                </div>
+            `).join('');
+        }
+
+        function addNewCategory(e) {
+            e.preventDefault();
+            const name = document.getElementById('newCatName').value;
+            const icon = document.getElementById('newCatIcon').value;
+            const id = 'cat_' + Date.now();
+
+            categories.push({ id, name, icon });
+            localStorage.setItem('eis_categories_v14', JSON.stringify(categories));
+            renderCategoryTabs();
+            renderCategoriesList();
+            document.getElementById('newCatName').value = '';
+        }
+
+        function deleteCategory(catId) {
+            if (confirm("Видалити цей розділ? Проєкти з цього розділу будуть перенесені до базового розділу.")) {
+                categories = categories.filter(c => c.id !== catId);
+                projects.forEach(p => { if (p.category === catId) p.category = 'dept'; });
+                localStorage.setItem('eis_categories_v14', JSON.stringify(categories));
+                localStorage.setItem('eis_projects_v14', JSON.stringify(projects));
+                renderCategoryTabs();
+                renderCategoriesList();
+                renderTiles();
+            }
+        }
+
+        // Project Reordering & Visibility
+        function moveProject(id, direction) {
+            const idx = projects.findIndex(p => p.id === id);
+            if (idx === -1) return;
+            const newIdx = idx + direction;
+            if (newIdx < 0 || newIdx >= projects.length) return;
+            const temp = projects[idx];
+            projects[idx] = projects[newIdx];
+            projects[newIdx] = temp;
+            localStorage.setItem('eis_projects_v14', JSON.stringify(projects));
+            renderTiles();
+        }
+
+        function toggleVisibility(id) {
+            const p = projects.find(item => item.id === id);
+            if (p) {
+                p.visible = !p.visible;
+                localStorage.setItem('eis_projects_v14', JSON.stringify(projects));
+                renderTiles();
+            }
+        }
+
+        function openAddProjectModal() {
+            document.getElementById('editProjId').value = '';
+            document.getElementById('projTitle').value = '';
+            document.getElementById('projUrl').value = '';
+            document.getElementById('projDesc').value = '';
+            document.getElementById('projBadge').value = '';
+            document.getElementById('projVisible').checked = true;
+
+            const catSelect = document.getElementById('projCategory');
+            catSelect.innerHTML = categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+
+            document.getElementById('projectModal').classList.remove('hidden');
+            document.getElementById('projectModal').classList.add('flex');
+        }
+
+        function openEditProjectModal(id) {
+            const p = projects.find(item => item.id === id);
+            if (!p) return;
+            document.getElementById('editProjId').value = p.id;
+            document.getElementById('projTitle').value = p.title;
+            document.getElementById('projUrl').value = p.url;
+            document.getElementById('projDesc').value = p.desc;
+            document.getElementById('projBadge').value = p.badge || '';
+            document.getElementById('projColor').value = p.color || '#0052CC';
+            document.getElementById('projVisible').checked = p.visible !== false;
+
+            const catSelect = document.getElementById('projCategory');
+            catSelect.innerHTML = categories.map(c => `<option value="${c.id}" ${c.id === p.category ? 'selected' : ''}>${c.name}</option>`).join('');
+
+            document.getElementById('projectModal').classList.remove('hidden');
+            document.getElementById('projectModal').classList.add('flex');
+        }
+
+        function closeProjectModal() { document.getElementById('projectModal').classList.add('hidden'); }
+
+        function saveProject(e) {
+            e.preventDefault();
+            const id = document.getElementById('editProjId').value;
+            const title = document.getElementById('projTitle').value;
+            const url = document.getElementById('projUrl').value;
+            const desc = document.getElementById('projDesc').value;
+            const category = document.getElementById('projCategory').value;
+            const color = document.getElementById('projColor').value;
+            const badge = document.getElementById('projBadge').value;
+            const visible = document.getElementById('projVisible').checked;
+
+            if (id) {
+                const idx = projects.findIndex(p => p.id == id);
+                if (idx !== -1) projects[idx] = { id: Number(id), title, url, desc, category, color, badge, visible };
+            } else {
+                projects.push({ id: Date.now(), title, url, desc, category, color, badge, visible });
+            }
+
+            localStorage.setItem('eis_projects_v14', JSON.stringify(projects));
+            renderTiles();
+            closeProjectModal();
+        }
+
+        function deleteProject(id) {
+            if (confirm("Видалити цей проєкт з панелі?")) {
+                projects = projects.filter(p => p.id !== id);
+                localStorage.setItem('eis_projects_v14', JSON.stringify(projects));
+                renderTiles();
+            }
+        }
+
+        // Module Settings Modal
+        function openModuleSettingsModal() {
+            document.getElementById('defaultThemeSelect').value = moduleConfig.defaultTheme || 'theme-institutional';
+            document.getElementById('modShowAis').checked = moduleConfig.showAis;
+            document.getElementById('modShowWeather').checked = moduleConfig.showWeather;
+            document.getElementById('modShowPsc').checked = moduleConfig.showPsc;
+            document.getElementById('modShowAnalytics').checked = moduleConfig.showAnalytics;
+            document.getElementById('modShowAuditLogs').checked = moduleConfig.showAuditLogs;
+            document.getElementById('modShowTicker').checked = moduleConfig.showTicker;
+            document.getElementById('modTickerText').value = moduleConfig.tickerText || '';
+            document.getElementById('modAnnActive').checked = moduleConfig.annActive;
+            document.getElementById('modAnnTitle').value = moduleConfig.annTitle || '';
+            document.getElementById('modAnnBody').value = moduleConfig.annBody || '';
+
+            document.getElementById('moduleSettingsModal').classList.remove('hidden');
+            document.getElementById('moduleSettingsModal').classList.add('flex');
+        }
+
+        function closeModuleSettingsModal() { document.getElementById('moduleSettingsModal').classList.add('hidden'); }
+
+        function saveModuleSettings(e) {
+            e.preventDefault();
+            moduleConfig.defaultTheme = document.getElementById('defaultThemeSelect').value;
+            moduleConfig.showAis = document.getElementById('modShowAis').checked;
+            moduleConfig.showWeather = document.getElementById('modShowWeather').checked;
+            moduleConfig.showPsc = document.getElementById('modShowPsc').checked;
+            moduleConfig.showAnalytics = document.getElementById('modShowAnalytics').checked;
+            moduleConfig.showAuditLogs = document.getElementById('modShowAuditLogs').checked;
+            moduleConfig.showTicker = document.getElementById('modShowTicker').checked;
+            moduleConfig.tickerText = document.getElementById('modTickerText').value;
+            moduleConfig.annActive = document.getElementById('modAnnActive').checked;
+            moduleConfig.annTitle = document.getElementById('modAnnTitle').value;
+            moduleConfig.annBody = document.getElementById('modAnnBody').value;
+
+            localStorage.setItem('eis_module_config_v14', JSON.stringify(moduleConfig));
+            closeModuleSettingsModal();
+            initDashboard();
+        }
+
+        // Export Config JSON
+        function exportConfig() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(projects, null, 2));
+            const dl = document.createElement('a');
+            dl.setAttribute("href", dataStr);
+            dl.setAttribute("download", "projects_config.json");
+            document.body.appendChild(dl);
+            dl.click();
+            dl.remove();
+        }
+
+        // Audit Logging
+        function logVisit(title, url) {
+            const entry = {
+                time: new Date().toLocaleString('uk-UA', { dateStyle: 'short', timeStyle: 'medium' }),
+                title: title,
+                url: url,
+                status: 'Успішно'
+            };
+            logs.unshift(entry);
+            if (logs.length > 50) logs.pop();
+            localStorage.setItem('eis_logs_v14', JSON.stringify(logs));
+            renderLogs();
+        }
+
+        function renderLogs() {
+            const body = document.getElementById('logsTableBody');
+            if (!body) return;
+            if (logs.length === 0) {
+                body.innerHTML = `<tr><td colspan="4" class="p-3 text-center text-muted-custom">Журнал порожній</td></tr>`;
+                return;
+            }
+            body.innerHTML = logs.slice(0, 8).map(l => `
+                <tr class="hover:bg-black/10">
+                    <td class="p-2.5 text-muted-custom">${l.time}</td>
+                    <td class="p-2.5 font-bold">${l.title}</td>
+                    <td class="p-2.5 text-blue-500 truncate max-w-xs">${l.url}</td>
+                    <td class="p-2.5 text-emerald-500 font-bold">${l.status}</td>
+                </tr>
+            `).join('');
+        }
+
+        function clearLogs() {
+            if (confirm("Очистити журнал відвідувань?")) {
+                logs = [];
+                localStorage.removeItem('eis_logs_v14');
+                renderLogs();
+            }
+        }
+
+        // Filter / Search
+        function filterTiles() {
+            const q = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = projects.filter(p => p.title.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q));
+            renderTiles(filtered);
+        }
+
+        // Chart.js Area Chart Init
+        let chartInstance = null;
+        function initChart() {
+            const canvas = document.getElementById('analyticsChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (chartInstance) chartInstance.destroy();
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['01.12', '02.12', '03.12', '04.12', '05.12', '06.12', '07.12'],
+                    datasets: [{
+                        label: 'Звернення до реєстрів',
+                        data: [65, 82, 75, 95, 110, 105, 130],
+                        borderColor: '#0284C7',
+                        backgroundColor: 'rgba(2, 132, 199, 0.15)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+                        y: { grid: { color: 'rgba(148, 163, 184, 0.1)' }, ticks: { font: { size: 10 } } }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
