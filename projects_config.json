@@ -1,11 +1,6 @@
 {
   "categories": [
     {
-      "id": "all",
-      "name": "Усі ресурси",
-      "icon": "fa-layer-group"
-    },
-    {
       "id": "dept",
       "name": "Проєкти Департаменту",
       "icon": "fa-building-columns"
@@ -19,6 +14,11 @@
       "id": "devtools",
       "name": "DevTools Екосистема",
       "icon": "fa-code-branch"
+    },
+    {
+      "id": "all",
+      "name": "Усі ресурси",
+      "icon": "fa-layer-group"
     }
   ],
   "projects": [
