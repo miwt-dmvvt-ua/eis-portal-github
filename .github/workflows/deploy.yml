@@ -1,4 +1,0 @@
-name: Run deploy script
-  run: |
-    chmod +x deploy.sh
-    ./deploy.sh
