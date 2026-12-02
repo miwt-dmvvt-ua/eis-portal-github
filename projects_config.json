@@ -1,172 +1,373 @@
-[
-  {
-    "id": 6,
-    "title": "PALNE",
-    "url": "https://script.google.com/macros/s/AKfycbyCrHgio8ddOS_4s1iLneVZQKetAcUlmqFfuSWnUkdeFodSJ48PeN9QeEbp5mI3IH_-/exec",
-    "desc": "Система обліку запасів пального",
-    "category": "dept",
-    "color": "#7C3AED",
-    "badge": "пальне",
-    "visible": true
-  },
-  {
-    "id": 1,
-    "title": "NeedsList",
-    "url": "https://miwt-dmvvt-ua.github.io/NeedsList/",
-    "desc": "Перелік потреб для залучення міжнародної допомоги",
-    "category": "dept",
-    "color": "#0052CC",
-    "badge": "потреби ДП",
-    "visible": true
-  },
-  {
-    "id": 2,
-    "title": "PortSecurity",
-    "url": "https://miwt-dmvvt-ua.github.io/PortSecurity/",
-    "desc": "Зведена інформація стану охорони портів та портових засобів | Реєстр конвенційних суден",
-    "category": "dept",
-    "color": "#10B981",
-    "badge": "охорона ПЗ / судна",
-    "visible": true
-  },
-  {
-    "id": 5,
-    "title": "Ops-Reporting",
-    "url": "https://miwt-dmvvt-ua.github.io/Ops-Reporting/",
-    "desc": "Оперативний облік звітів від ДП",
-    "category": "dept",
-    "color": "#DC2626",
-    "badge": "звіти",
-    "visible": true
-  },
-  {
-    "id": 3,
-    "title": "Directory",
-    "url": "https://miwt-dmvvt-ua.github.io/Directory/",
-    "desc": "Консолідований довідник : Стан виконання міжнародних інструментів у сфері водного транспорту України · станом на 30.07.2026",
-    "category": "dept",
-    "color": "#008080",
-    "badge": "довідник",
-    "visible": true
-  },
-  {
-    "id": 4,
-    "title": "Catalog-UA-MIWT-NPA",
-    "url": "https://miwt-dmvvt-ua.github.io/Catalog-UA-MIWT-NPA/",
-    "desc": "Каталог НПА та НД - МВВТ України",
-    "category": "dept",
-    "color": "#D97706",
-    "badge": "реєстр",
-    "visible": true
-  },
-  {
-    "id": 7,
-    "title": "Ponytail",
-    "url": "https://github.com/DietrichGebert/ponytail",
-    "desc": "Запобігання генерації зайвого коду AI-агентами",
-    "category": "devtools",
-    "icon": "fa-scissors",
-    "color": "#C026D3",
-    "badge": "AI",
-    "visible": false
-  },
-  {
-    "id": 8,
-    "title": "Hallmark",
-    "url": "https://github.com/nutlope/hallmark",
-    "desc": "Створення якісних UI без стандартних AI-шаблонів",
-    "category": "devtools",
-    "icon": "fa-paint-brush",
-    "color": "#0052CC",
-    "badge": "UI",
-    "visible": false
-  },
-  {
-    "id": 9,
-    "title": "Last30Days",
-    "url": "https://github.com/mvanhorn/last30days-skill",
-    "desc": "Аналітика трендів розробки з Reddit, X та YouTube за 30 днів",
-    "category": "devtools",
-    "icon": "fa-arrow-trend-up",
-    "color": "#F59E0B",
-    "badge": "30D",
-    "visible": false
-  },
-  {
-    "id": 10,
-    "title": "Humanizer",
-    "url": "https://github.com/blader/humanizer",
-    "desc": "Очищення текстів та коментарів від штампів штучного інтелекту",
-    "category": "devtools",
-    "icon": "fa-user-check",
-    "color": "#7C3AED",
-    "badge": "Text",
-    "visible": false
-  },
-  {
-    "id": 11,
-    "title": "Impeccable",
-    "url": "https://github.com/pbakaus/impeccable",
-    "desc": "Комплексний UX/UI аудит та виправлення помилок верстки",
-    "category": "devtools",
-    "icon": "fa-wand-magic-sparkles",
-    "color": "#10B981",
-    "badge": "Audit",
-    "visible": false
-  },
-  {
-    "id": 12,
-    "title": "REA",
-    "url": "https://github.com/morluto/rea",
-    "desc": "Зворотний інжиніринг та аналіз програмного забезпечення",
-    "category": "devtools",
-    "icon": "fa-shield",
-    "color": "#DC2626",
-    "badge": "Sec",
-    "visible": false
-  },
-  {
-    "id": 13,
-    "title": "Graphify",
-    "url": "https://github.com/Graphify-Labs/graphify",
-    "desc": "Побудова графа знань та системних зв'язків з коду проєкту",
-    "category": "devtools",
-    "icon": "fa-diagram-project",
-    "color": "#008080",
-    "badge": "Graph",
-    "visible": false
-  },
-  {
-    "id": 14,
-    "title": "Taste",
-    "url": "https://github.com/senlindesign/taste-skill",
-    "desc": "Аналіз веб-дизайну, стилів, сіток та типографіки сайтів",
-    "category": "devtools",
-    "icon": "fa-eye",
-    "color": "#06B6D4",
-    "badge": "Design",
-    "visible": false
-  },
-  {
-    "id": 15,
-    "title": "Scrapling",
-    "url": "https://github.com/D4Vinci/Scrapling",
-    "desc": "Потужний фреймворк для автоматизованого веб-скрейпінгу даних",
-    "category": "devtools",
-    "icon": "fa-spider",
-    "color": "#4F46E5",
-    "badge": "Scrap",
-    "visible": false
-  },
-  {
-    "id": 16,
-    "title": "Diagram Design",
-    "url": "https://github.com/cathrynlavery/diagram-design",
-    "desc": "Генерація 45 типів системних діаграм, схем та візуалізацій",
-    "category": "devtools",
-    "icon": "fa-sitemap",
-    "color": "#F59E0B",
-    "badge": "45 Diagrams",
-    "visible": false
-  }
-]
+{
+  "categories": [
+    {
+      "id": "all",
+      "name": "Усі ресурси",
+      "icon": "fa-layer-group"
+    },
+    {
+      "id": "dept",
+      "name": "Проєкти Департаменту",
+      "icon": "fa-building-columns"
+    },
+    {
+      "id": "devtools",
+      "name": "DevTools Екосистема",
+      "icon": "fa-code-branch"
+    }
+  ],
+  "projects": [
+    {
+      "id": 1,
+      "title": "NeedsList",
+      "url": "https://miwt-dmvvt-ua.github.io/NeedsList/",
+      "desc": "Система обліку та мапінгу потреб департаменту",
+      "category": "dept",
+      "color": "#0052CC",
+      "icon": "fa-list-check",
+      "badge": "3 нові",
+      "status": "Працює",
+      "tags": [
+        "ДМВВТ",
+        "Мінвідновлення",
+        "NeedsList"
+      ],
+      "contactDept": "Управління портової та морської інфраструктури",
+      "contactPerson": "Відповідальний за реєстр",
+      "contactEmail": "support-needslist@dmvvt.gov.ua",
+      "contactPhone": "+380 (44) 351-40-00",
+      "visible": true,
+      "order": 1
+    },
+    {
+      "id": 2,
+      "title": "PortSecurity",
+      "url": "https://miwt-dmvvt-ua.github.io/PortSecurity/",
+      "desc": "Портова безпека та моніторинг інфраструктурної захищеності",
+      "category": "dept",
+      "color": "#10B981",
+      "icon": "fa-shield-halved",
+      "badge": "Захищено",
+      "status": "Працює",
+      "tags": [
+        "ДМВВТ",
+        "Мінвідновлення",
+        "PortSecurity"
+      ],
+      "contactDept": "Управління портової та морської інфраструктури",
+      "contactPerson": "Відповідальний за реєстр",
+      "contactEmail": "support-portsecurity@dmvvt.gov.ua",
+      "contactPhone": "+380 (44) 351-40-00",
+      "visible": true,
+      "order": 2
+    },
+    {
+      "id": 3,
+      "title": "Directory",
+      "url": "https://miwt-dmvvt-ua.github.io/Directory/",
+      "desc": "Довідник підприємств, організацій та підрозділів галузі",
+      "category": "dept",
+      "color": "#008080",
+      "icon": "fa-address-book",
+      "badge": "2026",
+      "status": "Працює",
+      "tags": [
+        "ДМВВТ",
+        "Мінвідновлення",
+        "Directory"
+      ],
+      "contactDept": "Управління портової та морської інфраструктури",
+      "contactPerson": "Відповідальний за реєстр",
+      "contactEmail": "support-directory@dmvvt.gov.ua",
+      "contactPhone": "+380 (44) 351-40-00",
+      "visible": true,
+      "order": 3
+    },
+    {
+      "id": 4,
+      "title": "Catalog-UA-MIWT-NPA",
+      "url": "https://miwt-dmvvt-ua.github.io/Catalog-UA-MIWT-NPA/",
+      "desc": "Каталог нормативно-правових актів морської галузі України",
+      "category": "dept",
+      "color": "#D97706",
+      "icon": "fa-scale-balanced",
+      "badge": "5 актів",
+      "status": "Працює",
+      "tags": [
+        "ДМВВТ",
+        "Мінвідновлення",
+        "Catalog-UA-MIWT-NPA"
+      ],
+      "contactDept": "Управління портової та морської інфраструктури",
+      "contactPerson": "Відповідальний за реєстр",
+      "contactEmail": "support-catalog-ua-miwt-npa@dmvvt.gov.ua",
+      "contactPhone": "+380 (44) 351-40-00",
+      "visible": true,
+      "order": 4
+    },
+    {
+      "id": 5,
+      "title": "Ops-Reporting",
+      "url": "https://miwt-dmvvt-ua.github.io/Ops-Reporting/",
+      "desc": "Оперативна звітність та аналітичні зведення підрозділів",
+      "category": "dept",
+      "color": "#DC2626",
+      "icon": "fa-chart-pie",
+      "badge": "Звіт",
+      "status": "Працює",
+      "tags": [
+        "ДМВВТ",
+        "Мінвідновлення",
+        "Ops-Reporting"
+      ],
+      "contactDept": "Управління портової та морської інфраструктури",
+      "contactPerson": "Відповідальний за реєстр",
+      "contactEmail": "support-ops-reporting@dmvvt.gov.ua",
+      "contactPhone": "+380 (44) 351-40-00",
+      "visible": true,
+      "order": 5
+    },
+    {
+      "id": 6,
+      "title": "Google Apps Script Exec",
+      "url": "https://script.google.com/macros/exec",
+      "desc": "Виконавчий сервіс автоматизованих функцій та скриптів",
+      "category": "dept",
+      "color": "#7C3AED",
+      "icon": "fa-code",
+      "badge": "Active",
+      "status": "Працює",
+      "tags": [
+        "ДМВВТ",
+        "Мінвідновлення",
+        "Google Apps Script Exec"
+      ],
+      "contactDept": "Управління портової та морської інфраструктури",
+      "contactPerson": "Відповідальний за реєстр",
+      "contactEmail": "support-google apps script exec@dmvvt.gov.ua",
+      "contactPhone": "+380 (44) 351-40-00",
+      "visible": true,
+      "order": 6
+    },
+    {
+      "id": 7,
+      "title": "Ponytail",
+      "url": "https://github.com/DietrichGebert/ponytail",
+      "desc": "Запобігання генерації зайвого коду AI-агентами",
+      "category": "devtools",
+      "color": "#C026D3",
+      "icon": "fa-scissors",
+      "badge": "AI",
+      "status": "Працює",
+      "tags": [
+        "DevTools",
+        "IT-Інструмент",
+        "Розробка"
+      ],
+      "contactDept": "Центр цифрових систем та супроводу IT",
+      "contactPerson": "IT Адміністратор",
+      "contactEmail": "devtools@dmvvt.gov.ua",
+      "contactPhone": "+380 (44) 351-40-99",
+      "visible": false,
+      "order": 7
+    },
+    {
+      "id": 8,
+      "title": "Hallmark",
+      "url": "https://github.com/nutlope/hallmark",
+      "desc": "Створення якісних UI без стандартних AI-шаблонів",
+      "category": "devtools",
+      "color": "#0052CC",
+      "icon": "fa-paint-brush",
+      "badge": "UI",
+      "status": "Працює",
+      "tags": [
+        "DevTools",
+        "IT-Інструмент",
+        "Розробка"
+      ],
+      "contactDept": "Центр цифрових систем та супроводу IT",
+      "contactPerson": "IT Адміністратор",
+      "contactEmail": "devtools@dmvvt.gov.ua",
+      "contactPhone": "+380 (44) 351-40-99",
+      "visible": false,
+      "order": 8
+    },
+    {
+      "id": 9,
+      "title": "Last30Days",
+      "url": "https://github.com/mvanhorn/last30days-skill",
+      "desc": "Аналітика трендів розробки з Reddit, X та YouTube за 30 днів",
+      "category": "devtools",
+      "color": "#F59E0B",
+      "icon": "fa-arrow-trend-up",
+      "badge": "30D",
+      "status": "Працює",
+      "tags": [
+        "DevTools",
+        "IT-Інструмент",
+        "Розробка"
+      ],
+      "contactDept": "Центр цифрових систем та супроводу IT",
+      "contactPerson": "IT Адміністратор",
+      "contactEmail": "devtools@dmvvt.gov.ua",
+      "contactPhone": "+380 (44) 351-40-99",
+      "visible": false,
+      "order": 9
+    },
+    {
+      "id": 10,
+      "title": "Humanizer",
+      "url": "https://github.com/blader/humanizer",
+      "desc": "Очищення текстів та коментарів від штампів штучного інтелекту",
+      "category": "devtools",
+      "color": "#7C3AED",
+      "icon": "fa-user-check",
+      "badge": "Text",
+      "status": "Працює",
+      "tags": [
+        "DevTools",
+        "IT-Інструмент",
+        "Розробка"
+      ],
+      "contactDept": "Центр цифрових систем та супроводу IT",
+      "contactPerson": "IT Адміністратор",
+      "contactEmail": "devtools@dmvvt.gov.ua",
+      "contactPhone": "+380 (44) 351-40-99",
+      "visible": false,
+      "order": 10
+    },
+    {
+      "id": 11,
+      "title": "Impeccable",
+      "url": "https://github.com/pbakaus/impeccable",
+      "desc": "Комплексний UX/UI аудит та виправлення помилок верстки",
+      "category": "devtools",
+      "color": "#10B981",
+      "icon": "fa-wand-magic-sparkles",
+      "badge": "Audit",
+      "status": "Працює",
+      "tags": [
+        "DevTools",
+        "IT-Інструмент",
+        "Розробка"
+      ],
+      "contactDept": "Центр цифрових систем та супроводу IT",
+      "contactPerson": "IT Адміністратор",
+      "contactEmail": "devtools@dmvvt.gov.ua",
+      "contactPhone": "+380 (44) 351-40-99",
+      "visible": false,
+      "order": 11
+    },
+    {
+      "id": 12,
+      "title": "REA",
+      "url": "https://github.com/morluto/rea",
+      "desc": "Зворотний інжиніринг та аналіз програмного забезпечення",
+      "category": "devtools",
+      "color": "#DC2626",
+      "icon": "fa-shield",
+      "badge": "Sec",
+      "status": "Працює",
+      "tags": [
+        "DevTools",
+        "IT-Інструмент",
+        "Розробка"
+      ],
+      "contactDept": "Центр цифрових систем та супроводу IT",
+      "contactPerson": "IT Адміністратор",
+      "contactEmail": "devtools@dmvvt.gov.ua",
+      "contactPhone": "+380 (44) 351-40-99",
+      "visible": false,
+      "order": 12
+    },
+    {
+      "id": 13,
+      "title": "Graphify",
+      "url": "https://github.com/Graphify-Labs/graphify",
+      "desc": "Побудова графа знань та системних зв'язків з коду проєкту",
+      "category": "devtools",
+      "color": "#008080",
+      "icon": "fa-diagram-project",
+      "badge": "Graph",
+      "status": "Працює",
+      "tags": [
+        "DevTools",
+        "IT-Інструмент",
+        "Розробка"
+      ],
+      "contactDept": "Центр цифрових систем та супроводу IT",
+      "contactPerson": "IT Адміністратор",
+      "contactEmail": "devtools@dmvvt.gov.ua",
+      "contactPhone": "+380 (44) 351-40-99",
+      "visible": false,
+      "order": 13
+    },
+    {
+      "id": 14,
+      "title": "Taste",
+      "url": "https://github.com/senlindesign/taste-skill",
+      "desc": "Аналіз веб-дизайну, стилів, сіток та типографіки сайтів",
+      "category": "devtools",
+      "color": "#06B6D4",
+      "icon": "fa-eye",
+      "badge": "Design",
+      "status": "Працює",
+      "tags": [
+        "DevTools",
+        "IT-Інструмент",
+        "Розробка"
+      ],
+      "contactDept": "Центр цифрових систем та супроводу IT",
+      "contactPerson": "IT Адміністратор",
+      "contactEmail": "devtools@dmvvt.gov.ua",
+      "contactPhone": "+380 (44) 351-40-99",
+      "visible": false,
+      "order": 14
+    },
+    {
+      "id": 15,
+      "title": "Scrapling",
+      "url": "https://github.com/D4Vinci/Scrapling",
+      "desc": "Потужний фреймворк для автоматизованого веб-скрейпінгу даних",
+      "category": "devtools",
+      "color": "#4F46E5",
+      "icon": "fa-spider",
+      "badge": "Scrap",
+      "status": "Працює",
+      "tags": [
+        "DevTools",
+        "IT-Інструмент",
+        "Розробка"
+      ],
+      "contactDept": "Центр цифрових систем та супроводу IT",
+      "contactPerson": "IT Адміністратор",
+      "contactEmail": "devtools@dmvvt.gov.ua",
+      "contactPhone": "+380 (44) 351-40-99",
+      "visible": false,
+      "order": 15
+    },
+    {
+      "id": 16,
+      "title": "Diagram Design",
+      "url": "https://github.com/cathrynlavery/diagram-design",
+      "desc": "Генерація 45 типів системних діаграм, схем та візуалізацій",
+      "category": "devtools",
+      "color": "#F59E0B",
+      "icon": "fa-sitemap",
+      "badge": "45 Diagrams",
+      "status": "Працює",
+      "tags": [
+        "DevTools",
+        "IT-Інструмент",
+        "Розробка"
+      ],
+      "contactDept": "Центр цифрових систем та супроводу IT",
+      "contactPerson": "IT Адміністратор",
+      "contactEmail": "devtools@dmvvt.gov.ua",
+      "contactPhone": "+380 (44) 351-40-99",
+      "visible": false,
+      "order": 16
+    }
+  ]
+}
