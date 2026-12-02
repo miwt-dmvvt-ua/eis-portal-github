@@ -136,18 +136,35 @@
             </div>
 
             <!-- SEARCH & PIVOT CONTROLS -->
-            <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+            <div class="flex flex-wrap items-center gap-2.5 w-full md:w-auto justify-end">
                 <div class="relative flex-grow sm:flex-grow-0">
                     <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                    <input type="text" id="searchInput" oninput="filterTiles()" placeholder="Пошук плит (Win+S)..." 
-                           class="w-full sm:w-64 pl-9 pr-3 py-1.5 bg-metro-slate border border-metro-border rounded text-xs text-slate-200 focus:outline-none focus:border-amber-400 transition">
+                    <input type="text" id="searchInput" oninput="filterTiles()" placeholder="Пошук проєктів..." 
+                           class="w-full sm:w-52 pl-9 pr-3 py-1.5 bg-metro-slate border border-metro-border rounded text-xs text-slate-200 focus:outline-none focus:border-amber-400 transition">
                 </div>
-                <button onclick="openHumanizerModal()" class="px-3 py-1.5 bg-purple-600 hover:bg-purple-500 text-white rounded text-xs font-bold transition flex items-center gap-1.5 shadow">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i> Humanizer AI
-                </button>
-                <button onclick="openAdminModal()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded text-xs font-bold transition flex items-center gap-1.5 shadow">
-                    <i class="fa-solid fa-plus"></i> Нова плитка
-                </button>
+                
+                <!-- ADMIN ONLY CONTROLS (Hidden by default for regular users) -->
+                <div id="adminControlsGroup" class="hidden items-center gap-2">
+                    <button onclick="openHumanizerModal()" class="px-3 py-1.5 bg-purple-600 hover:bg-purple-500 text-white rounded text-xs font-bold transition flex items-center gap-1.5 shadow">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Humanizer AI
+                    </button>
+                    <button onclick="openAdminModal()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded text-xs font-bold transition flex items-center gap-1.5 shadow">
+                        <i class="fa-solid fa-plus"></i> Нова плитка
+                    </button>
+                    <button onclick="exportConfig()" title="Експорт JSON" class="px-2.5 py-1.5 bg-metro-slate border border-metro-border hover:bg-slate-700 text-slate-200 rounded text-xs transition">
+                        <i class="fa-solid fa-download"></i>
+                    </button>
+                </div>
+
+                <!-- AUTH BUTTONS -->
+                <div id="authButtonsContainer">
+                    <button id="btnAdminLogin" onclick="openLoginModal()" class="px-3.5 py-1.5 bg-amber-500 hover:bg-amber-400 text-black font-extrabold rounded text-xs transition flex items-center gap-2 shadow-md">
+                        <i class="fa-solid fa-key"></i> Вхід Адміністратора
+                    </button>
+                    <button id="btnAdminLogout" onclick="logoutAdmin()" class="hidden px-3.5 py-1.5 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded text-xs transition flex items-center gap-2 shadow-md">
+                        <i class="fa-solid fa-right-from-bracket"></i> Вийти (Адмін)
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -293,6 +310,49 @@
         </div>
     </footer>
 
+    
+    <!-- MODAL: ADMIN LOGIN -->
+    <div id="loginModal" class="fixed inset-0 bg-black/85 backdrop-blur-md hidden items-center justify-center p-4 z-50">
+        <div class="bg-metro-slate border border-metro-border rounded-xl max-w-sm w-full p-6 space-y-4 shadow-2xl animate-in fade-in zoom-in duration-200">
+            <div class="flex justify-between items-center border-b border-metro-border pb-3">
+                <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-lock text-amber-400"></i> Вхід Адміністратора
+                </h3>
+                <button onclick="closeLoginModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            
+            <p class="text-xs text-slate-300 leading-relaxed">
+                Введіть пароль адміністратора для отримання повного доступу до налаштувань та керування плитками.
+            </p>
+
+            <form onsubmit="verifyAdminPassword(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Пароль Адміністратора</label>
+                    <div class="relative">
+                        <input type="password" id="adminPasswordInput" required placeholder="••••••••" 
+                               class="w-full bg-metro-navy border border-metro-border rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-amber-400 pr-10">
+                        <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs">
+                            <i id="passEyeIcon" class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="loginErrorMsg" class="hidden text-xs text-rose-400 bg-rose-950/50 border border-rose-800 p-2 rounded flex items-center gap-2 font-mono">
+                    <i class="fa-solid fa-circle-exclamation"></i>Невірний пароль адміністратора!
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeLoginModal()" class="px-4 py-2 bg-metro-navy text-slate-300 rounded-lg text-xs font-semibold hover:bg-slate-800 transition">
+                        Скасувати
+                    </button>
+                    <button type="submit" class="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-black rounded-lg text-xs font-extrabold transition shadow-md">
+                        Увійти
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- MODAL: HUMANIZER AI TOOL -->
     <div id="humanizerModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
         <div class="bg-metro-slate border border-metro-border rounded-lg max-w-lg w-full p-6 space-y-4 shadow-2xl">
@@ -384,7 +444,81 @@
 
         let projects = JSON.parse(localStorage.getItem('eis_projects_v8')) || DEFAULT_PROJECTS;
         let logs = JSON.parse(localStorage.getItem('eis_logs_v8')) || [];
-        let currentCategory = 'all';
+        let currentCategory = 'gov';
+
+        const ADMIN_PASSWORD = "46amimop";
+        let isAdmin = sessionStorage.getItem('eis_admin_active') === 'true';
+
+        function openLoginModal() {
+            document.getElementById('adminPasswordInput').value = '';
+            document.getElementById('loginErrorMsg').classList.add('hidden');
+            document.getElementById('loginModal').classList.remove('hidden');
+            document.getElementById('loginModal').classList.add('flex');
+            document.getElementById('adminPasswordInput').focus();
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').classList.add('hidden');
+            document.getElementById('loginModal').classList.remove('flex');
+        }
+
+        function togglePasswordVisibility() {
+            const input = document.getElementById('adminPasswordInput');
+            const icon = document.getElementById('passEyeIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fa-solid fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'fa-solid fa-eye';
+            }
+        }
+
+        function verifyAdminPassword(e) {
+            e.preventDefault();
+            const inputPass = document.getElementById('adminPasswordInput').value;
+            if (inputPass === ADMIN_PASSWORD) {
+                isAdmin = true;
+                sessionStorage.setItem('eis_admin_active', 'true');
+                closeLoginModal();
+                updateRoleUI();
+            } else {
+                document.getElementById('loginErrorMsg').classList.remove('hidden');
+            }
+        }
+
+        function logoutAdmin() {
+            isAdmin = false;
+            sessionStorage.removeItem('eis_admin_active');
+            currentCategory = 'gov';
+            updateRoleUI();
+        }
+
+        function updateRoleUI() {
+            const btnLogin = document.getElementById('btnAdminLogin');
+            const btnLogout = document.getElementById('btnAdminLogout');
+            const adminGroup = document.getElementById('adminControlsGroup');
+            const tabAll = document.getElementById('tab-all');
+            const tabDev = document.getElementById('tab-devtools');
+
+            if (isAdmin) {
+                if (btnLogin) btnLogin.classList.add('hidden');
+                if (btnLogout) btnLogout.classList.remove('hidden');
+                if (adminGroup) { adminGroup.classList.remove('hidden'); adminGroup.classList.add('flex'); }
+                if (tabAll) tabAll.classList.remove('hidden');
+                if (tabDev) tabDev.classList.remove('hidden');
+            } else {
+                if (btnLogin) btnLogin.classList.remove('hidden');
+                if (btnLogout) btnLogout.classList.add('hidden');
+                if (adminGroup) { adminGroup.classList.add('hidden'); adminGroup.classList.remove('flex'); }
+                if (tabAll) tabAll.classList.add('hidden');
+                if (tabDev) tabDev.classList.add('hidden');
+                currentCategory = 'gov';
+                setCategory('gov');
+            }
+            renderTiles();
+        }
+
 
         function renderTiles(items = projects) {
             const grid = document.getElementById('tilesGrid');
