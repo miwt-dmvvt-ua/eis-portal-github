@@ -33,12 +33,13 @@
       "badge": "3 нові",
       "status": "Працює",
       "tags": [],
-      "contactDept": "Управління портової та морської інфраструктури",
+      "contactDept": "-",
       "contactPerson": "Відповідальний за реєстр",
       "contactEmail": "support-needslist@dmvvt.gov.ua",
       "contactPhone": "+380 (44) 351-40-00",
       "visible": true,
-      "order": 1
+      "order": 1,
+      "siteType": "dept"
     },
     {
       "id": 2,
@@ -51,12 +52,13 @@
       "badge": "Захищено",
       "status": "Працює",
       "tags": [],
-      "contactDept": "Управління портової та морської інфраструктури",
+      "contactDept": "-",
       "contactPerson": "Відповідальний за реєстр",
       "contactEmail": "support-portsecurity@dmvvt.gov.ua",
       "contactPhone": "+380 (44) 351-40-00",
       "visible": true,
-      "order": 2
+      "order": 2,
+      "siteType": "dept"
     },
     {
       "id": 3,
@@ -69,12 +71,13 @@
       "badge": "2026",
       "status": "Працює",
       "tags": [],
-      "contactDept": "Управління портової та морської інфраструктури",
+      "contactDept": "-",
       "contactPerson": "Відповідальний за реєстр",
       "contactEmail": "support-directory@dmvvt.gov.ua",
       "contactPhone": "+380 (44) 351-40-00",
       "visible": true,
-      "order": 3
+      "order": 3,
+      "siteType": "dept"
     },
     {
       "id": 4,
@@ -87,12 +90,13 @@
       "badge": "5 актів",
       "status": "Працює",
       "tags": [],
-      "contactDept": "Управління портової та морської інфраструктури",
+      "contactDept": "-",
       "contactPerson": "Відповідальний за реєстр",
       "contactEmail": "support-catalog-ua-miwt-npa@dmvvt.gov.ua",
       "contactPhone": "+380 (44) 351-40-00",
       "visible": true,
-      "order": 4
+      "order": 4,
+      "siteType": "dept"
     },
     {
       "id": 5,
@@ -105,16 +109,17 @@
       "badge": "Звіт",
       "status": "Працює",
       "tags": [],
-      "contactDept": "Управління портової та морської інфраструктури",
+      "contactDept": "-",
       "contactPerson": "Відповідальний за реєстр",
       "contactEmail": "support-ops-reporting@dmvvt.gov.ua",
       "contactPhone": "+380 (44) 351-40-00",
       "visible": true,
-      "order": 5
+      "order": 5,
+      "siteType": "dept"
     },
     {
       "id": 6,
-      "title": "Google Apps Script Exec",
+      "title": "FIMS",
       "url": "https://script.google.com/macros/s/AKfycbyCrHgio8ddOS_4s1iLneVZQKetAcUlmqFfuSWnUkdeFodSJ48PeN9QeEbp5mI3IH_-/exec",
       "desc": "Система обліку запасів пального",
       "category": "dept",
@@ -123,12 +128,13 @@
       "badge": "Active",
       "status": "Працює",
       "tags": [],
-      "contactDept": "Управління портової та морської інфраструктури",
+      "contactDept": "-",
       "contactPerson": "Відповідальний за реєстр",
-      "contactEmail": "support-google apps script exec@dmvvt.gov.ua",
+      "contactEmail": "support-fims exec@dmvvt.gov.ua",
       "contactPhone": "+380 (44) 351-40-00",
       "visible": true,
-      "order": 6
+      "order": 6,
+      "siteType": "dept"
     },
     {
       "id": 101,
@@ -146,7 +152,8 @@
       "contactDept": "ДП «АМПУ»",
       "contactPerson": "—",
       "contactEmail": "info@uspa.gov.ua",
-      "contactPhone": "+380 (44) 324-00-78"
+      "contactPhone": "+380 (44) 324-00-78",
+      "siteType": "gov"
     },
     {
       "id": 102,
@@ -164,7 +171,8 @@
       "contactDept": "Мінвідновлення",
       "contactPerson": "—",
       "contactEmail": "—",
-      "contactPhone": "—"
+      "contactPhone": "—",
+      "siteType": "gov"
     },
     {
       "id": 103,
@@ -182,7 +190,8 @@
       "contactDept": "АМПУ",
       "contactPerson": "—",
       "contactEmail": "info@uspa.gov.ua",
-      "contactPhone": "—"
+      "contactPhone": "—",
+      "siteType": "port"
     },
     {
       "id": 104,
@@ -200,7 +209,8 @@
       "contactDept": "IMO",
       "contactPerson": "—",
       "contactEmail": "—",
-      "contactPhone": "—"
+      "contactPhone": "—",
+      "siteType": "intl"
     },
     {
       "id": 105,
@@ -218,7 +228,8 @@
       "contactDept": "EMSA",
       "contactPerson": "—",
       "contactEmail": "—",
-      "contactPhone": "—"
+      "contactPhone": "—",
+      "siteType": "intl"
     },
     {
       "id": 106,
@@ -236,7 +247,8 @@
       "contactDept": "Danube Commission",
       "contactPerson": "—",
       "contactEmail": "—",
-      "contactPhone": "—"
+      "contactPhone": "—",
+      "siteType": "danube"
     },
     {
       "id": 107,
@@ -254,7 +266,8 @@
       "contactDept": "Paris MoU",
       "contactPerson": "—",
       "contactEmail": "—",
-      "contactPhone": "—"
+      "contactPhone": "—",
+      "siteType": "psc"
     },
     {
       "id": 108,
@@ -272,7 +285,8 @@
       "contactDept": "BS MoU",
       "contactPerson": "—",
       "contactEmail": "—",
-      "contactPhone": "—"
+      "contactPhone": "—",
+      "siteType": "psc"
     },
     {
       "id": 109,
@@ -290,7 +304,8 @@
       "contactDept": "—",
       "contactPerson": "—",
       "contactEmail": "—",
-      "contactPhone": "—"
+      "contactPhone": "—",
+      "siteType": "ais"
     },
     {
       "id": 110,
@@ -308,7 +323,8 @@
       "contactDept": "—",
       "contactPerson": "—",
       "contactEmail": "—",
-      "contactPhone": "—"
+      "contactPhone": "—",
+      "siteType": "ais"
     },
     {
       "id": 111,
@@ -326,7 +342,8 @@
       "contactDept": "UNCTAD",
       "contactPerson": "—",
       "contactEmail": "—",
-      "contactPhone": "—"
+      "contactPhone": "—",
+      "siteType": "intl"
     },
     {
       "id": 112,
@@ -344,7 +361,8 @@
       "contactDept": "IAPH",
       "contactPerson": "—",
       "contactEmail": "—",
-      "contactPhone": "—"
+      "contactPhone": "—",
+      "siteType": "port"
     },
     {
       "id": 113,
@@ -362,7 +380,8 @@
       "contactDept": "—",
       "contactPerson": "—",
       "contactEmail": "—",
-      "contactPhone": "—"
+      "contactPhone": "—",
+      "siteType": "ref"
     },
     {
       "id": 114,
@@ -380,7 +399,8 @@
       "contactDept": "CCNR",
       "contactPerson": "—",
       "contactEmail": "—",
-      "contactPhone": "—"
+      "contactPhone": "—",
+      "siteType": "iww"
     },
     {
       "id": 115,
@@ -398,7 +418,8 @@
       "contactDept": "—",
       "contactPerson": "—",
       "contactEmail": "—",
-      "contactPhone": "—"
+      "contactPhone": "—",
+      "siteType": "gov"
     },
     {
       "id": 116,
@@ -416,7 +437,8 @@
       "contactDept": "КМУ",
       "contactPerson": "—",
       "contactEmail": "—",
-      "contactPhone": "—"
+      "contactPhone": "—",
+      "siteType": "gov"
     },
     {
       "id": 201,
@@ -429,7 +451,7 @@
       "badge": "Карти",
       "status": "Працює",
       "tags": [],
-      "visible": true,
+      "visible": false,
       "order": 1,
       "contactDept": "IT",
       "contactPerson": "—",
@@ -447,7 +469,7 @@
       "badge": "API",
       "status": "Працює",
       "tags": [],
-      "visible": true,
+      "visible": false,
       "order": 2,
       "contactDept": "IT",
       "contactPerson": "—",
@@ -465,7 +487,7 @@
       "badge": "UI",
       "status": "Працює",
       "tags": [],
-      "visible": true,
+      "visible": false,
       "order": 3,
       "contactDept": "IT",
       "contactPerson": "—",
@@ -483,7 +505,7 @@
       "badge": "UI",
       "status": "Працює",
       "tags": [],
-      "visible": true,
+      "visible": false,
       "order": 4,
       "contactDept": "IT",
       "contactPerson": "—",
@@ -501,7 +523,7 @@
       "badge": "UI",
       "status": "Працює",
       "tags": [],
-      "visible": true,
+      "visible": false,
       "order": 5,
       "contactDept": "IT",
       "contactPerson": "—",
@@ -519,7 +541,7 @@
       "badge": "CI/CD",
       "status": "Працює",
       "tags": [],
-      "visible": true,
+      "visible": false,
       "order": 6,
       "contactDept": "IT",
       "contactPerson": "—",
@@ -537,7 +559,7 @@
       "badge": "Дані",
       "status": "Працює",
       "tags": [],
-      "visible": true,
+      "visible": false,
       "order": 7,
       "contactDept": "IT",
       "contactPerson": "—",
