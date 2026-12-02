@@ -35,6 +35,8 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Anime.js for polished micro-interactions & entrance animations -->
+    <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
 
     <style>
         /* CSS Variables for Dynamic Color Themes */
@@ -297,60 +299,38 @@
                                     <a href="https://www.vesselfinder.com/" target="_blank" class="px-2 py-1 bg-slate-800 text-white font-bold rounded-lg text-[10px] hover:bg-slate-700 transition">
                                         <i class="fa-solid fa-water mr-1"></i> VesselFinder (Дунай)
                                     </a>
-                                    <a href="https://www.marad.gov.ua/" target="_blank" class="px-2 py-1 bg-blue-700 text-white font-bold rounded-lg text-[10px] hover:bg-blue-800 transition">
+                                    <a href="https://www.uspa.gov.ua/" target="_blank" class="px-2 py-1 bg-blue-700 text-white font-bold rounded-lg text-[10px] hover:bg-blue-800 transition">
                                         <i class="fa-solid fa-building-columns mr-1"></i> АМПУ
                                     </a>
                                 </div>
                             </div>
                             <p class="text-[11px] text-muted-custom">Оперативна дислокація та статус руху суден у морських портах</p>
                         </div>
-                        <button onclick="refreshAisMap()" class="px-2.5 py-1 bg-amber-500 text-slate-900 text-xs font-bold rounded-lg hover:bg-amber-400 transition">
-                            <i class="fa-solid fa-rotate-right"></i> Оновити мапу
+                        <button onclick="refreshAisMap()" class="px-2.5 py-1 bg-amber-500 text-slate-900 text-xs font-bold rounded-lg hover:bg-amber-400 transition" title="Перемалювати маркери">
+                            <i class="fa-solid fa-rotate-right"></i> Оновити
                         </button>
                     </div>
                     <div id="aisMap" class="rounded-xl border border-slate-300"></div>
                 </section>
 
-                <!-- WEATHER WIDGET -->
+                <!-- WEATHER WIDGET (dynamic + admin-controlled) -->
                 <section id="weatherSection" class="card-custom border rounded-2xl p-5 shadow-xl flex flex-col justify-between hidden">
                     <div>
-                        <h2 class="text-xs font-black uppercase tracking-widest text-sky-600 mb-3 flex items-center gap-2">
-                            <i class="fa-solid fa-cloud-sun-rain"></i> Гідрометеомоніторинг портів
-                        </h2>
-                        <div class="space-y-2 text-xs">
-                            <div class="p-2.5 bg-slate-100 dark:bg-slate-800 rounded-lg flex justify-between items-center border">
-                                <div>
-                                    <span class="font-bold text-title-custom">Одеський морський порт</span>
-                                    <p class="text-[10px] text-muted-custom">Вода: +12°C | Вітер: 8 м/с</p>
-                                </div>
-                                <span class="text-emerald-600 font-mono font-bold">+14°C</span>
-                            </div>
-                            <div class="p-2.5 bg-slate-100 dark:bg-slate-800 rounded-lg flex justify-between items-center border">
-                                <div>
-                                    <span class="font-bold text-title-custom">Порт Чорноморськ</span>
-                                    <p class="text-[10px] text-muted-custom">Вода: +11°C | Вітер: 10 м/с</p>
-                                </div>
-                                <span class="text-emerald-600 font-mono font-bold">+13°C</span>
-                            </div>
-                            <div class="p-2.5 bg-slate-100 dark:bg-slate-800 rounded-lg flex justify-between items-center border">
-                                <div>
-                                    <span class="font-bold text-title-custom">Порт Південний</span>
-                                    <p class="text-[10px] text-muted-custom">Вода: +12°C | Вітер: 7 м/с</p>
-                                </div>
-                                <span class="text-emerald-600 font-mono font-bold">+14°C</span>
-                            </div>
-                            <div class="p-2.5 bg-slate-100 dark:bg-slate-800 rounded-lg flex justify-between items-center border">
-                                <div>
-                                    <span class="font-bold text-title-custom">Дунайські порти (Ізмаїл/Рені)</span>
-                                    <p class="text-[10px] text-muted-custom">Рівень води: Норма</p>
-                                </div>
-                                <span class="text-amber-600 font-mono font-bold">+15°C</span>
-                            </div>
+                        <div class="flex justify-between items-center mb-3">
+                            <h2 class="text-xs font-black uppercase tracking-widest text-sky-600 flex items-center gap-2">
+                                <i class="fa-solid fa-cloud-sun-rain"></i> Гідрометеомоніторинг портів
+                            </h2>
+                            <button onclick="refreshWeatherData()" class="px-2 py-1 bg-sky-500 text-white text-[10px] font-bold rounded-lg hover:bg-sky-600 transition" title="Оновити з Open-Meteo">
+                                <i class="fa-solid fa-rotate-right"></i>
+                            </button>
+                        </div>
+                        <div id="weatherPortsList" class="space-y-2 text-xs">
+                            <!-- Filled by JS -->
                         </div>
                     </div>
-                    <div class="mt-3 pt-2 border-t text-[10px] text-muted-custom flex justify-between">
-                        <span>Оновлено: 10 хв тому</span>
-                        <span class="text-emerald-600 font-bold">● Навігація відкрита</span>
+                    <div class="mt-3 pt-2 border-t text-[10px] text-muted-custom flex justify-between items-center">
+                        <span id="weatherUpdatedAt">Оновлення...</span>
+                        <span id="weatherNavStatus" class="text-emerald-600 font-bold">● Навігація відкрита</span>
                     </div>
                 </section>
             </div>
@@ -412,18 +392,21 @@
             </div>
 
             <!-- ADMIN TABS -->
-            <div class="flex border-b text-xs font-bold gap-4 uppercase tracking-wider text-muted-custom">
+            <div class="flex flex-wrap border-b text-xs font-bold gap-3 uppercase tracking-wider text-muted-custom">
                 <button onclick="setAdminTab('projects')" id="adminTab-projects" class="pb-2 border-b-2 border-amber-500 text-amber-500">
-                    <i class="fa-solid fa-cubes"></i> Проєкти & Картки
+                    <i class="fa-solid fa-cubes"></i> Проєкти
                 </button>
                 <button onclick="setAdminTab('categories')" id="adminTab-categories" class="pb-2 border-b-2 border-transparent hover:text-title-custom">
-                    <i class="fa-solid fa-folder-tree"></i> Керування Розділами
+                    <i class="fa-solid fa-folder-tree"></i> Розділи
                 </button>
                 <button onclick="setAdminTab('modules')" id="adminTab-modules" class="pb-2 border-b-2 border-transparent hover:text-title-custom">
-                    <i class="fa-solid fa-sliders"></i> Модулі & Налаштування
+                    <i class="fa-solid fa-sliders"></i> Модулі
+                </button>
+                <button onclick="setAdminTab('content')" id="adminTab-content" class="pb-2 border-b-2 border-transparent hover:text-title-custom">
+                    <i class="fa-solid fa-pen-to-square"></i> Контент AIS/Метео
                 </button>
                 <button onclick="setAdminTab('announcement')" id="adminTab-announcement" class="pb-2 border-b-2 border-transparent hover:text-title-custom">
-                    <i class="fa-solid fa-bullhorn"></i> Новини & Сповіщення
+                    <i class="fa-solid fa-bullhorn"></i> Новини
                 </button>
             </div>
 
@@ -483,6 +466,38 @@
                         <option value="ocean">🌌 Графітова Океан</option>
                         <option value="emerald">🌿 Смарагдова Навігація</option>
                     </select>
+                </div>
+            </div>
+
+            <!-- TAB: CONTENT AIS / WEATHER (full control) -->
+            <div id="adminTabContent-content" class="space-y-5 hidden text-xs">
+                <div>
+                    <h4 class="text-xs font-bold uppercase text-muted-custom mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-ship text-amber-500"></i> AIS — порти та дислокація (редагування)
+                    </h4>
+                    <p class="text-[10px] text-muted-custom mb-2">Ці дані відображаються на мапі та в попапах. Зміни зберігаються локально (для демо).</p>
+                    <div id="adminAisPortsList" class="space-y-2 max-h-64 overflow-y-auto"></div>
+                    <button onclick="addAisPort()" class="mt-2 px-3 py-1.5 bg-amber-500 text-slate-900 rounded-lg text-xs font-bold hover:bg-amber-400">
+                        <i class="fa-solid fa-plus"></i> Додати порт
+                    </button>
+                    <button onclick="saveAisPorts()" class="mt-2 ml-2 px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-bold hover:bg-emerald-500">
+                        Зберегти AIS
+                    </button>
+                </div>
+                <div class="pt-3 border-t">
+                    <h4 class="text-xs font-bold uppercase text-muted-custom mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-cloud-sun text-sky-500"></i> Гідрометео — примітки та статус
+                    </h4>
+                    <div class="space-y-2">
+                        <label class="block font-semibold">Статус навігації (футер віджета):</label>
+                        <input type="text" id="adminWeatherNavStatus" class="w-full p-2 border rounded-lg bg-slate-100 dark:bg-slate-800" placeholder="● Навігація відкрита">
+                        <label class="block font-semibold">Примітка до даних:</label>
+                        <input type="text" id="adminWeatherNote" class="w-full p-2 border rounded-lg bg-slate-100 dark:bg-slate-800">
+                        <div id="adminWeatherPortsList" class="space-y-2 mt-2"></div>
+                        <button onclick="saveWeatherContent()" class="px-3 py-1.5 bg-sky-600 text-white rounded-lg text-xs font-bold hover:bg-sky-500">
+                            Зберегти метео-контент
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -675,27 +690,49 @@
     <script>
         const ADMIN_PASS = "46amimop";
 
-        let categories = JSON.parse(localStorage.getItem('eis_categories_v16')) || [
+        let categories = JSON.parse(localStorage.getItem('eis_categories_v17')) || [
             { id: 'all', name: 'Усі ресурси', icon: 'fa-layer-group' },
             { id: 'dept', name: 'Проєкти Департаменту', icon: 'fa-building-columns' },
             { id: 'devtools', name: 'DevTools Екосистема', icon: 'fa-code-branch' }
         ];
 
-        let projects = JSON.parse(localStorage.getItem('eis_projects_v16')) || [];
-        let logs = JSON.parse(localStorage.getItem('eis_logs_v16')) || [];
+        let projects = JSON.parse(localStorage.getItem('eis_projects_v17')) || [];
+        let logs = JSON.parse(localStorage.getItem('eis_logs_v17')) || [];
         
-        let moduleConfig = JSON.parse(localStorage.getItem('eis_module_config_v16')) || {
+        let moduleConfig = JSON.parse(localStorage.getItem('eis_module_config_v17')) || {
             showAis: true,
             showWeather: true,
-            showAnalytics: false,
+            showAnalytics: true,
             showLogs: false,
             showTicker: true,
             tickerText: "⚠️ ОПЕРАТИВНО: Навігація в портах Одеса, Чорноморськ, Південний відкрита з обмеженнями для маломірних суден. | Рух суден по Дунаю здійснюється за розкладом. | Календар PSC інспекцій оновлено.",
             annActive: false,
             annTitle: "Офіційне повідомлення ДМВВТ",
             annBody: "Зверніть увагу: оновлено порядок подання звітів.",
-            defaultTheme: 'gov'
+            defaultTheme: 'gov',
+            weatherNavStatus: "● Навігація відкрита",
+            weatherNote: "Дані з Open-Meteo (повітря). Температура води — оціночна."
         };
+
+        // AIS ports data (admin-editable)
+        let aisPorts = JSON.parse(localStorage.getItem('eis_ais_ports_v17')) || [
+            { id: 1, name: "Одеський морський порт", lat: 46.4950, lng: 30.7420, ships: 18, status: "Навігація відкрита", note: "Обмеження для маломірних" },
+            { id: 2, name: "Морський порт Чорноморськ", lat: 46.3015, lng: 30.6570, ships: 14, status: "Навігація відкрита", note: "" },
+            { id: 3, name: "Морський порт Південний", lat: 46.6180, lng: 31.0210, ships: 12, status: "Навігація відкрита", note: "" },
+            { id: 4, name: "Порт Ізмаїл (Дунай)", lat: 45.3370, lng: 28.8470, ships: 8, status: "За розкладом", note: "Дунайський коридор" },
+            { id: 5, name: "Порт Рені (Дунай)", lat: 45.4430, lng: 28.2830, ships: 6, status: "За розкладом", note: "Дунайський коридор" }
+        ];
+
+        // Weather ports (lat/lng for API + display override)
+        let weatherPorts = JSON.parse(localStorage.getItem('eis_weather_ports_v17')) || [
+            { id: 1, name: "Одеський морський порт", lat: 46.4825, lng: 30.7233, waterTemp: null, note: "" },
+            { id: 2, name: "Порт Чорноморськ", lat: 46.3015, lng: 30.6570, waterTemp: null, note: "" },
+            { id: 3, name: "Порт Південний", lat: 46.6180, lng: 31.0210, waterTemp: null, note: "" },
+            { id: 4, name: "Дунайські порти (Ізмаїл/Рені)", lat: 45.35, lng: 28.55, waterTemp: null, note: "Рівень води: Норма", isDanube: true }
+        ];
+
+        let weatherCache = JSON.parse(localStorage.getItem('eis_weather_cache_v17')) || {};
+        let weatherLastFetch = localStorage.getItem('eis_weather_last_v17') || null;
 
         let isAdmin = localStorage.getItem('eis_is_admin') === 'true';
         let currentCategory = 'all';
@@ -726,15 +763,15 @@
                         // For non-admin users, ALWAYS sync to latest server data
                         projects = serverProjects;
                         categories = serverCategories;
-                        localStorage.setItem('eis_projects_v16', JSON.stringify(projects));
-                        localStorage.setItem('eis_categories_v16', JSON.stringify(categories));
+                        localStorage.setItem('eis_projects_v17', JSON.stringify(projects));
+                        localStorage.setItem('eis_categories_v17', JSON.stringify(categories));
                         initUI();
                     } else if (projects.length === 0) {
                         // If admin opened for first time with empty local storage
                         projects = serverProjects;
                         categories = serverCategories;
-                        localStorage.setItem('eis_projects_v16', JSON.stringify(projects));
-                        localStorage.setItem('eis_categories_v16', JSON.stringify(categories));
+                        localStorage.setItem('eis_projects_v17', JSON.stringify(projects));
+                        localStorage.setItem('eis_categories_v17', JSON.stringify(categories));
                         initUI();
                     }
                 })
@@ -748,10 +785,20 @@
             renderTagPills();
             renderCards();
             updateModulesVisibility();
-            fetchWeatherOnline();
             updateRoleUI();
             renderTicker();
             renderAnnouncement();
+            // Entrance animations
+            if (typeof anime !== 'undefined') {
+                anime({
+                    targets: '.card-custom, #systemModulesContainer > div',
+                    opacity: [0, 1],
+                    translateY: [16, 0],
+                    delay: anime.stagger(80, {start: 100}),
+                    duration: 500,
+                    easing: 'easeOutCubic'
+                });
+            }
         }
 
         function updateRoleUI() {
@@ -775,7 +822,6 @@
 
             renderCards();
             updateModulesVisibility();
-            fetchWeatherOnline();
         }
 
         // Font Adjuster A- A A+
@@ -804,7 +850,7 @@
 
         function setDefaultTheme(theme) {
             moduleConfig.defaultTheme = theme;
-            localStorage.setItem('eis_module_config_v16', JSON.stringify(moduleConfig));
+            localStorage.setItem('eis_module_config_v17', JSON.stringify(moduleConfig));
             changeTheme(theme);
         }
 
@@ -995,12 +1041,12 @@
             const showLogs = isAdmin || moduleConfig.showLogs;
 
             if (showAis) { aisSec.classList.remove('hidden'); initAisMap(); } else aisSec.classList.add('hidden');
-            if (showWeather) weatherSec.classList.remove('hidden'); else weatherSec.classList.add('hidden');
+            if (showWeather) { weatherSec.classList.remove('hidden'); refreshWeatherData(); } else weatherSec.classList.add('hidden');
             if (showAnalytics) { analyticsSec.classList.remove('hidden'); initChart(); } else analyticsSec.classList.add('hidden');
             if (showLogs) { logsSec.classList.remove('hidden'); renderLogs(); } else logsSec.classList.add('hidden');
         }
 
-        // AIS Leaflet Map Fix
+        // AIS Leaflet Map — uses editable aisPorts
         function initAisMap() {
             if (mapInited && leafletMap) {
                 setTimeout(() => leafletMap.invalidateSize(), 200);
@@ -1011,7 +1057,7 @@
                 const mapContainer = document.getElementById('aisMap');
                 if (!mapContainer) return;
 
-                leafletMap = L.map('aisMap').setView([46.4825, 30.7233], 8);
+                leafletMap = L.map('aisMap').setView([46.35, 30.5], 7);
                 mapInited = true;
 
                 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -1019,29 +1065,133 @@
                     attribution: '© OpenStreetMap'
                 }).addTo(leafletMap);
 
-                const ports = [
-                    { name: "Одеський морський порт", lat: 46.4950, lng: 30.7420, ships: 18 },
-                    { name: "Морський порт Чорноморськ", lat: 46.3015, lng: 30.6570, ships: 14 },
-                    { name: "Морський порт Південний", lat: 46.6180, lng: 31.0210, ships: 12 },
-                    { name: "Порт Ізмаїл (Дунай)", lat: 45.3370, lng: 28.8470, ships: 8 },
-                    { name: "Порт Рені (Дунай)", lat: 45.4430, lng: 28.2830, ships: 6 }
-                ];
-
-                ports.forEach(p => {
-                    L.circleMarker([p.lat, p.lng], {
-                        radius: 8,
-                        color: '#D97706',
-                        fillColor: '#FFC72C',
-                        fillOpacity: 0.9
-                    }).addTo(leafletMap).bindPopup(`<b>${p.name}</b><br>🚢 Активних суден: ${p.ships}<br>Статус: Навігація відкрита`);
-                });
-
+                renderAisMarkers();
                 leafletMap.invalidateSize();
             }, 300);
         }
 
+        function renderAisMarkers() {
+            if (!leafletMap) return;
+            // Clear existing markers (simple way: remove all layers except tile)
+            leafletMap.eachLayer(layer => {
+                if (layer instanceof L.CircleMarker || layer instanceof L.Marker) {
+                    leafletMap.removeLayer(layer);
+                }
+            });
+            aisPorts.forEach(p => {
+                const color = p.status && p.status.includes('відкрита') ? '#10B981' : '#D97706';
+                L.circleMarker([p.lat, p.lng], {
+                    radius: 9,
+                    color: color,
+                    fillColor: '#FFC72C',
+                    fillOpacity: 0.95,
+                    weight: 2
+                }).addTo(leafletMap).bindPopup(
+                    `<b>${p.name}</b><br>
+                     🚢 Активних суден: <b>${p.ships}</b><br>
+                     Статус: ${p.status || '—'}<br>
+                     ${p.note ? '<i>' + p.note + '</i>' : ''}`
+                );
+            });
+        }
+
         function refreshAisMap() {
-            if (leafletMap) leafletMap.invalidateSize();
+            if (leafletMap) {
+                renderAisMarkers();
+                leafletMap.invalidateSize();
+            } else {
+                initAisMap();
+            }
+        }
+
+        // ========== WEATHER (Open-Meteo free API, no key) ==========
+        async function fetchWeatherForPort(port) {
+            try {
+                const url = `https://api.open-meteo.com/v1/forecast?latitude=${port.lat}&longitude=${port.lng}&current=temperature_2m,wind_speed_10m,weather_code&timezone=Europe/Kyiv&wind_speed_unit=ms`;
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('API error');
+                const data = await res.json();
+                return {
+                    temp: data.current?.temperature_2m,
+                    wind: data.current?.wind_speed_10m,
+                    code: data.current?.weather_code
+                };
+            } catch (e) {
+                console.warn('Weather fetch failed for', port.name, e);
+                return null;
+            }
+        }
+
+        async function refreshWeatherData(force = false) {
+            const listEl = document.getElementById('weatherPortsList');
+            const updatedEl = document.getElementById('weatherUpdatedAt');
+            const statusEl = document.getElementById('weatherNavStatus');
+            if (!listEl) return;
+
+            // Cache 15 min
+            const now = Date.now();
+            if (!force && weatherLastFetch && (now - Number(weatherLastFetch) < 15 * 60 * 1000) && Object.keys(weatherCache).length) {
+                renderWeatherUI();
+                return;
+            }
+
+            listEl.innerHTML = '<div class="text-center text-muted-custom py-4"><i class="fa-solid fa-spinner fa-spin"></i> Оновлення даних...</div>';
+            const results = {};
+            for (const p of weatherPorts) {
+                const data = await fetchWeatherForPort(p);
+                if (data) results[p.id] = data;
+            }
+            weatherCache = results;
+            weatherLastFetch = String(now);
+            localStorage.setItem('eis_weather_cache_v17', JSON.stringify(weatherCache));
+            localStorage.setItem('eis_weather_last_v17', weatherLastFetch);
+            renderWeatherUI();
+        }
+
+        function renderWeatherUI() {
+            const listEl = document.getElementById('weatherPortsList');
+            const updatedEl = document.getElementById('weatherUpdatedAt');
+            const statusEl = document.getElementById('weatherNavStatus');
+            if (!listEl) return;
+
+            listEl.innerHTML = weatherPorts.map(p => {
+                const d = weatherCache[p.id];
+                const tempStr = d && d.temp != null ? `${d.temp > 0 ? '+' : ''}${Math.round(d.temp)}°C` : '—';
+                const windStr = d && d.wind != null ? `${d.wind.toFixed(1)} м/с` : '—';
+                const water = p.waterTemp != null ? `Вода: ${p.waterTemp > 0 ? '+' : ''}${p.waterTemp}°C | ` : '';
+                const note = p.note || '';
+                const tempColor = (d && d.temp != null && d.temp < 5) ? 'text-sky-600' : 'text-emerald-600';
+                return `
+                <div class="p-2.5 bg-slate-100 dark:bg-slate-800 rounded-lg flex justify-between items-center border weather-card">
+                    <div>
+                        <span class="font-bold text-title-custom">${p.name}</span>
+                        <p class="text-[10px] text-muted-custom">${water}Вітер: ${windStr}${note ? ' | ' + note : ''}</p>
+                    </div>
+                    <span class="${tempColor} font-mono font-bold">${tempStr}</span>
+                </div>`;
+            }).join('');
+
+            if (updatedEl) {
+                if (weatherLastFetch) {
+                    const mins = Math.round((Date.now() - Number(weatherLastFetch)) / 60000);
+                    updatedEl.textContent = mins < 1 ? 'Оновлено щойно' : `Оновлено: ${mins} хв тому`;
+                } else {
+                    updatedEl.textContent = 'Дані відсутні';
+                }
+            }
+            if (statusEl) statusEl.textContent = moduleConfig.weatherNavStatus || '● Навігація відкрита';
+
+            // subtle animation
+            if (typeof anime !== 'undefined') {
+                anime({
+                    targets: '.weather-card',
+                    opacity: [0, 1],
+                    translateY: [8, 0],
+                    delay: anime.stagger(60),
+                    duration: 400,
+                    easing: 'easeOutQuad'
+                });
+            }
         }
 
         // Fetch Latest News
@@ -1118,8 +1268,15 @@
             document.getElementById('annTitleInput').value = moduleConfig.annTitle || '';
             document.getElementById('annBodyInput').value = moduleConfig.annBody || '';
 
+            // Content tab defaults
+            const navSt = document.getElementById('adminWeatherNavStatus');
+            const wNote = document.getElementById('adminWeatherNote');
+            if (navSt) navSt.value = moduleConfig.weatherNavStatus || '● Навігація відкрита';
+            if (wNote) wNote.value = moduleConfig.weatherNote || '';
+
             document.getElementById('adminPanelModal').classList.remove('hidden');
             document.getElementById('adminPanelModal').classList.add('flex');
+            setAdminTab('projects');
         }
 
         function closeAdminPanelModal() {
@@ -1128,12 +1285,92 @@
         }
 
         function setAdminTab(tab) {
-            ['projects', 'categories', 'modules', 'announcement'].forEach(t => {
-                document.getElementById(`adminTab-${t}`).classList.remove('border-amber-500', 'text-amber-500');
-                document.getElementById(`adminTabContent-${t}`).classList.add('hidden');
+            ['projects', 'categories', 'modules', 'content', 'announcement'].forEach(t => {
+                const btn = document.getElementById(`adminTab-${t}`);
+                const cont = document.getElementById(`adminTabContent-${t}`);
+                if (btn) btn.classList.remove('border-amber-500', 'text-amber-500');
+                if (cont) cont.classList.add('hidden');
             });
-            document.getElementById(`adminTab-${tab}`).classList.add('border-amber-500', 'text-amber-500');
-            document.getElementById(`adminTabContent-${tab}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`adminTab-${tab}`);
+            const activeCont = document.getElementById(`adminTabContent-${tab}`);
+            if (activeBtn) activeBtn.classList.add('border-amber-500', 'text-amber-500');
+            if (activeCont) activeCont.classList.remove('hidden');
+            if (tab === 'content') renderAdminContentEditors();
+        }
+
+        function renderAdminContentEditors() {
+            const aisList = document.getElementById('adminAisPortsList');
+            if (aisList) {
+                aisList.innerHTML = aisPorts.map((p, i) => `
+                    <div class="p-2 border rounded-lg bg-slate-50 dark:bg-slate-800 grid grid-cols-1 sm:grid-cols-6 gap-1 items-center">
+                        <input data-idx="${i}" data-field="name" value="${p.name || ''}" class="col-span-2 p-1 border rounded text-[11px]" placeholder="Назва">
+                        <input data-idx="${i}" data-field="ships" type="number" value="${p.ships || 0}" class="p-1 border rounded text-[11px]" placeholder="Судна">
+                        <input data-idx="${i}" data-field="status" value="${p.status || ''}" class="p-1 border rounded text-[11px]" placeholder="Статус">
+                        <input data-idx="${i}" data-field="note" value="${p.note || ''}" class="p-1 border rounded text-[11px]" placeholder="Примітка">
+                        <button onclick="removeAisPort(${i})" class="text-rose-500 text-xs"><i class="fa-solid fa-trash"></i></button>
+                        <input data-idx="${i}" data-field="lat" type="number" step="0.0001" value="${p.lat}" class="p-1 border rounded text-[10px]" placeholder="lat">
+                        <input data-idx="${i}" data-field="lng" type="number" step="0.0001" value="${p.lng}" class="p-1 border rounded text-[10px]" placeholder="lng">
+                    </div>
+                `).join('');
+            }
+            const wList = document.getElementById('adminWeatherPortsList');
+            if (wList) {
+                wList.innerHTML = weatherPorts.map((p, i) => `
+                    <div class="p-2 border rounded-lg bg-slate-50 dark:bg-slate-800 flex flex-wrap gap-2 items-center">
+                        <span class="font-bold min-w-[140px]">${p.name}</span>
+                        <label class="text-[10px]">Вода °C: <input data-widx="${i}" data-wfield="waterTemp" type="number" step="0.1" value="${p.waterTemp ?? ''}" class="w-16 p-1 border rounded"></label>
+                        <label class="text-[10px]">Примітка: <input data-widx="${i}" data-wfield="note" value="${p.note || ''}" class="w-40 p-1 border rounded"></label>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function addAisPort() {
+            aisPorts.push({ id: Date.now(), name: 'Новий порт', lat: 46.4, lng: 30.7, ships: 0, status: 'Навігація відкрита', note: '' });
+            renderAdminContentEditors();
+        }
+
+        function removeAisPort(idx) {
+            if (confirm('Видалити порт з AIS?')) {
+                aisPorts.splice(idx, 1);
+                renderAdminContentEditors();
+            }
+        }
+
+        function saveAisPorts() {
+            const inputs = document.querySelectorAll('#adminAisPortsList [data-idx]');
+            const updated = JSON.parse(JSON.stringify(aisPorts));
+            inputs.forEach(inp => {
+                const i = Number(inp.dataset.idx);
+                const f = inp.dataset.field;
+                if (!updated[i]) return;
+                if (f === 'ships' || f === 'lat' || f === 'lng') updated[i][f] = Number(inp.value) || 0;
+                else updated[i][f] = inp.value;
+            });
+            aisPorts = updated;
+            localStorage.setItem('eis_ais_ports_v17', JSON.stringify(aisPorts));
+            refreshAisMap();
+            alert('AIS дані збережено');
+        }
+
+        function saveWeatherContent() {
+            const nav = document.getElementById('adminWeatherNavStatus')?.value;
+            const note = document.getElementById('adminWeatherNote')?.value;
+            if (nav != null) moduleConfig.weatherNavStatus = nav;
+            if (note != null) moduleConfig.weatherNote = note;
+            localStorage.setItem('eis_module_config_v17', JSON.stringify(moduleConfig));
+
+            document.querySelectorAll('#adminWeatherPortsList [data-widx]').forEach(inp => {
+                const i = Number(inp.dataset.widx);
+                const f = inp.dataset.wfield;
+                if (weatherPorts[i]) {
+                    if (f === 'waterTemp') weatherPorts[i].waterTemp = inp.value === '' ? null : Number(inp.value);
+                    else weatherPorts[i][f] = inp.value;
+                }
+            });
+            localStorage.setItem('eis_weather_ports_v17', JSON.stringify(weatherPorts));
+            renderWeatherUI();
+            alert('Метео-контент збережено');
         }
 
         function renderAdminProjectsList() {
@@ -1202,7 +1439,7 @@
             if (name) {
                 const id = 'cat_' + Date.now();
                 categories.push({ id, name, icon: 'fa-folder' });
-                localStorage.setItem('eis_categories_v16', JSON.stringify(categories));
+                localStorage.setItem('eis_categories_v17', JSON.stringify(categories));
                 renderTabs();
                 renderAdminCategoriesList();
             }
@@ -1214,7 +1451,7 @@
             const name = prompt("Нова назва розділу:", c.name);
             if (name) {
                 c.name = name;
-                localStorage.setItem('eis_categories_v16', JSON.stringify(categories));
+                localStorage.setItem('eis_categories_v17', JSON.stringify(categories));
                 renderTabs();
                 renderAdminCategoriesList();
             }
@@ -1224,7 +1461,7 @@
             if (confirm("Видалити розділ? Усі проєкти з нього будуть перенесені до розділу 'dept'.")) {
                 categories = categories.filter(c => c.id !== id);
                 projects.forEach(p => { if (p.category === id) p.category = 'dept'; });
-                localStorage.setItem('eis_categories_v16', JSON.stringify(categories));
+                localStorage.setItem('eis_categories_v17', JSON.stringify(categories));
                 saveProjects();
                 renderTabs();
                 renderAdminCategoriesList();
@@ -1236,21 +1473,20 @@
             moduleConfig.showWeather = document.getElementById('modShowWeather').checked;
             moduleConfig.showAnalytics = document.getElementById('modShowAnalytics').checked;
             moduleConfig.showLogs = document.getElementById('modShowLogs').checked;
-            localStorage.setItem('eis_module_config_v16', JSON.stringify(moduleConfig));
+            localStorage.setItem('eis_module_config_v17', JSON.stringify(moduleConfig));
             updateModulesVisibility();
-            fetchWeatherOnline();
         }
 
         function saveTickerText() {
             moduleConfig.tickerText = document.getElementById('adminTickerInput').value;
-            localStorage.setItem('eis_module_config_v16', JSON.stringify(moduleConfig));
+            localStorage.setItem('eis_module_config_v17', JSON.stringify(moduleConfig));
             renderTicker();
             alert("Новину збережено!");
         }
 
         function updateAnnState() {
             moduleConfig.annActive = document.getElementById('annActiveToggle').checked;
-            localStorage.setItem('eis_module_config_v16', JSON.stringify(moduleConfig));
+            localStorage.setItem('eis_module_config_v17', JSON.stringify(moduleConfig));
             renderAnnouncement();
         }
 
@@ -1258,7 +1494,7 @@
             moduleConfig.annActive = document.getElementById('annActiveToggle').checked;
             moduleConfig.annTitle = document.getElementById('annTitleInput').value;
             moduleConfig.annBody = document.getElementById('annBodyInput').value;
-            localStorage.setItem('eis_module_config_v16', JSON.stringify(moduleConfig));
+            localStorage.setItem('eis_module_config_v17', JSON.stringify(moduleConfig));
             renderAnnouncement();
             alert("Сповіщення збережено!");
         }
@@ -1358,7 +1594,7 @@
         }
 
         function saveProjects() {
-            localStorage.setItem('eis_projects_v16', JSON.stringify(projects));
+            localStorage.setItem('eis_projects_v17', JSON.stringify(projects));
         }
 
         // Logging & Chart
@@ -1371,7 +1607,7 @@
             };
             logs.unshift(entry);
             if (logs.length > 30) logs.pop();
-            localStorage.setItem('eis_logs_v16', JSON.stringify(logs));
+            localStorage.setItem('eis_logs_v17', JSON.stringify(logs));
             renderLogs();
         }
 
@@ -1394,34 +1630,54 @@
 
         function clearLogs() {
             logs = [];
-            localStorage.removeItem('eis_logs_v16');
+            localStorage.removeItem('eis_logs_v17');
             renderLogs();
         }
 
+        let analyticsChartInstance = null;
         function initChart() {
             const canvas = document.getElementById('analyticsChart');
             if (!canvas) return;
+            if (analyticsChartInstance) {
+                analyticsChartInstance.destroy();
+            }
             const ctx = canvas.getContext('2d');
-            new Chart(ctx, {
+            // Soft area chart inspired by shadcn/ui charts
+            analyticsChartInstance = new Chart(ctx, {
                 type: 'line',
                 data: {
-                    labels: ['08:00', '10:00', '12:00', '14:00', '16:00', '18:00'],
+                    labels: ['08:00', '10:00', '12:00', '14:00', '16:00', '18:00', '20:00'],
                     datasets: [{
-                        label: 'Переходи за сьогодні',
-                        data: [12, 45, 89, 134, 178, 210],
+                        label: 'Переходи',
+                        data: [12, 45, 89, 134, 178, 210, 195],
                         borderColor: '#0052CC',
-                        backgroundColor: 'rgba(0, 82, 204, 0.1)',
+                        backgroundColor: (context) => {
+                            const chart = context.chart;
+                            const {ctx: c, chartArea} = chart;
+                            if (!chartArea) return 'rgba(0, 82, 204, 0.15)';
+                            const g = c.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+                            g.addColorStop(0, 'rgba(0, 82, 204, 0.35)');
+                            g.addColorStop(1, 'rgba(0, 82, 204, 0.02)');
+                            return g;
+                        },
                         fill: true,
-                        tension: 0.3
+                        tension: 0.4,
+                        pointRadius: 3,
+                        pointHoverRadius: 5,
+                        borderWidth: 2
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: { 
+                        legend: { display: false },
+                        tooltip: { backgroundColor: '#0F172A', titleFont: { size: 11 }, bodyFont: { size: 11 } }
+                    },
                     scales: {
-                        y: { beginAtZero: true, grid: { display: false } },
-                        x: { grid: { display: false } }
+                        y: { beginAtZero: true, grid: { color: 'rgba(148,163,184,0.15)' }, ticks: { font: { size: 10 } } },
+                        x: { grid: { display: false }, ticks: { font: { size: 10 } } }
                     }
                 }
             });
