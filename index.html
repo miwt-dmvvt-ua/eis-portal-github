@@ -306,6 +306,42 @@
             </p>
         </section>
 
+function exportProjectsConfig() {
+    try {
+        const exportCategories = (typeof categories !== 'undefined' && Array.isArray(categories) && categories.length > 0)
+            ? categories
+            : JSON.parse(localStorage.getItem('eis_categories_v16') || '[]');
+
+        const exportProjects = (typeof projects !== 'undefined' && Array.isArray(projects) && projects.length > 0)
+            ? projects
+            : JSON.parse(localStorage.getItem('eis_projects_v16') || '[]');
+
+        const dataToExport = {
+            categories: exportCategories,
+            projects: exportProjects
+        };
+
+        const jsonString = JSON.stringify(dataToExport, null, 2);
+        const blob = new Blob([jsonString], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'projects_config.json';
+        document.body.appendChild(a);
+        a.click();
+
+        setTimeout(() => {
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }, 100);
+    } catch (err) {
+        console.error('Error exporting config:', err);
+        alert('Помилка експорту конфігурації: ' + err.message);
+    }
+}
+        
+
         <!-- PORTAL CARDS / LIST -->
         <section class="space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -523,7 +559,7 @@
                 <div class="space-y-2 pt-2 border-t">
                     <label class="block font-bold">Тема за замовчуванням для користувачів:</label>
                     <select id="defaultThemeSelect" onchange="setDefaultTheme(this.value)" class="p-2 border rounded-lg w-full max-w-xs bg-slate-100 dark:bg-slate-800">
-                        <option value="gov">🏛️ Інституційна (mininfra.gov.ua)</option>
+                        <option value="gov">🏛️ Інституційна</option>
                         <option value="dark">🌊 Темна Міністерська</option>
                         <option value="ocean">🌌 Графітова Океан</option>
                         <option value="emerald">🌿 Смарагдова Навігація</option>
@@ -1849,40 +1885,6 @@
         }
 
 }
-        function exportProjectsConfig() {
-            try {
-                const exportCategories = (typeof categories !== 'undefined' && Array.isArray(categories) && categories.length > 0)
-                    ? categories
-                    : JSON.parse(localStorage.getItem('eis_categories_v16') || '[]');
-        
-                const exportProjects = (typeof projects !== 'undefined' && Array.isArray(projects) && projects.length > 0)
-                    ? projects
-                    : JSON.parse(localStorage.getItem('eis_projects_v16') || '[]');
-        
-                const dataToExport = {
-                    categories: exportCategories,
-                    projects: exportProjects
-                };
-        
-                const jsonString = JSON.stringify(dataToExport, null, 2);
-                const blob = new Blob([jsonString], { type: 'application/json' });
-                const url = URL.createObjectURL(blob);
-        
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = 'projects_config.json';
-                document.body.appendChild(a);
-                a.click();
-        
-                setTimeout(() => {
-                    document.body.removeChild(a);
-                    URL.revokeObjectURL(url);
-                }, 100);
-            } catch (err) {
-                console.error('Error exporting config:', err);
-                alert('Помилка експорту конфігурації: ' + err.message);
-            }
-        }
     </script>
 </body>
 </html>
