@@ -1,0 +1,50 @@
+name: Build Tailwind CSS
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "index.html"
+      - "src/input.css"
+      - ".github/workflows/build-css.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-css:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download Tailwind Standalone CLI
+        run: |
+          curl -sL "https://github.com/tailwindlabs/tailwindcss/releases/latest/download/tailwindcss-linux-x64" -o tailwindcss
+          chmod +x tailwindcss
+
+      - name: Ensure input.css exists
+        run: |
+          mkdir -p src dist
+          if [ ! -f src/input.css ]; then
+            echo '@import "tailwindcss";' > src/input.css
+          fi
+
+      - name: Compile minified CSS
+        run: ./tailwindcss -i ./src/input.css -o ./dist/output.css --minify
+
+      - name: Clean up temporary CLI binary
+        run: rm -f tailwindcss
+
+      - name: Commit updated output.css if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist/output.css
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: build dist/output.css"
+            git push
+          fi
