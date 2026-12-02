@@ -1,6 +1,11 @@
 {
   "categories": [
     {
+      "id": "all",
+      "name": "Усі ресурси",
+      "icon": "fa-layer-group"
+    },
+    {
       "id": "dept",
       "name": "Проєкти Департаменту",
       "icon": "fa-building-columns"
@@ -14,11 +19,6 @@
       "id": "devtools",
       "name": "DevTools Екосистема",
       "icon": "fa-code-branch"
-    },
-    {
-      "id": "all",
-      "name": "Усі ресурси",
-      "icon": "fa-layer-group"
     }
   ],
   "projects": [
@@ -119,7 +119,7 @@
     },
     {
       "id": 6,
-      "title": "FIMS",
+      "title": "FIPS",
       "url": "https://script.google.com/macros/s/AKfycbyCrHgio8ddOS_4s1iLneVZQKetAcUlmqFfuSWnUkdeFodSJ48PeN9QeEbp5mI3IH_-/exec",
       "desc": "Система обліку запасів пального",
       "category": "dept",
@@ -130,7 +130,7 @@
       "tags": [],
       "contactDept": "-",
       "contactPerson": "Відповідальний за реєстр",
-      "contactEmail": "support-fims exec@dmvvt.gov.ua",
+      "contactEmail": "support-fips exec@dmvvt.gov.ua",
       "contactPhone": "+380 (44) 351-40-00",
       "visible": true,
       "order": 6,
