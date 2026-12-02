@@ -4,13 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ЄДИНА ІНФОРМАЦІЙНА СИСТЕМА ДЕПАРТАМЕНТУ МОРСЬКОГО ТА ВНУТРІШНЬОГО ВОДНОГО ТРАНСПОРТУ</title>
-    <body>
-    <h1>
-        ЄДИНА ІНФОРМАЦІЙНА СИСТЕМА<br>
-        ДЕПАРТАМЕНТУ МОРСЬКОГО ТА ВНУТРІШНЬОГО ВОДНОГО ТРАНСПОРТУ
+    <h1 class="text-2xl font-bold">
+    ЄДИНА ІНФОРМАЦІЙНА СИСТЕМА
+    <span class="block">ДЕПАРТАМЕНТУ МОРСЬКОГО ТА ВНУТРІШНЬОГО ВОДНОГО ТРАНСПОРТУ</span>
     </h1>
-    </body>
-    
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -139,15 +136,41 @@
 
         /* Leaflet Map Height Fix */
         #aisMap {
-            min-height: 320px;
-            height: 320px;
+            min-height: 240px;
+            height: 280px;
             width: 100%;
+        }
+        @media (min-width: 640px) {
+            #aisMap { min-height: 300px; height: 320px; }
         }
 
         /* Sticky Footer Fix */
         html, body {
             height: 100%;
         }
+
+        /* ——— Mobile adaptation ——— */
+        @media (max-width: 640px) {
+            .portal-card:hover { transform: none; }
+            #adminToolbar .flex-wrap { gap: 0.35rem; }
+            #adminToolbar button { padding: 0.4rem 0.55rem; font-size: 0.65rem; }
+            #categoryTabs { -webkit-overflow-scrolling: touch; scrollbar-width: none; gap: 0.75rem; }
+            #categoryTabs::-webkit-scrollbar { display: none; }
+            #aisPortsSummary { max-height: 200px; }
+            /* Larger touch targets */
+            button, a.px-3, a.px-2\.5 { min-height: 36px; }
+            .portal-card a, .portal-card button { min-height: 32px; }
+            /* Prevent horizontal overflow */
+            body { overflow-x: hidden; }
+            #tickerBar { font-size: 0.65rem; }
+            header h1 { font-size: 0.85rem !important; line-height: 1.25; }
+        }
+        @media (max-width: 400px) {
+            #cardsGrid { grid-template-columns: 1fr; }
+            #weatherPortsList { grid-template-columns: 1fr; }
+        }
+        /* Safe area for notched phones */
+        .safe-pb { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
     </style>
 </head>
 <body class="flex flex-col min-h-screen font-sans antialiased text-base selection:bg-amber-500 selection:text-white">
@@ -284,14 +307,26 @@
 
         <!-- PORTAL CARDS / LIST -->
         <section class="space-y-3">
-            <div class="flex justify-between items-center">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <h2 class="text-xs font-black uppercase tracking-widest text-muted-custom flex items-center gap-2">
                     <i class="fa-solid fa-cubes accent-custom"></i> <span id="sectionTitle">Інформаційні ресурси та реєстри</span>
                 </h2>
-                <span id="cardsCount" class="text-xs font-mono font-bold text-muted-custom">...</span>
+                <div class="flex flex-wrap items-center gap-2">
+                    <!-- View switcher -->
+                    <div class="flex items-center bg-slate-100 dark:bg-slate-800 border rounded-lg p-0.5 text-[11px] font-bold" id="viewSwitcher" title="Вигляд списку">
+                        <button type="button" onclick="setViewMode('tiles')" id="viewBtn-tiles" class="px-2 py-1 rounded-md bg-amber-500 text-slate-900">Плитки</button>
+                        <button type="button" onclick="setViewMode('list')" id="viewBtn-list" class="px-2 py-1 rounded-md text-muted-custom hover:text-title-custom">Список</button>
+                        <button type="button" onclick="setViewMode('compact')" id="viewBtn-compact" class="px-2 py-1 rounded-md text-muted-custom hover:text-title-custom">Компакт</button>
+                    </div>
+                    <span id="cardsCount" class="text-xs font-mono font-bold text-muted-custom">...</span>
+                </div>
             </div>
 
-            <!-- Compact cards grid -->
+            <!-- Type filter (site type) -->
+            <div id="siteTypeFilterBar" class="flex flex-wrap gap-1.5 text-[11px]">
+                <!-- filled by JS -->
+            </div>
+
             <div id="cardsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
                 <!-- Dynamic Cards -->
             </div>
@@ -405,8 +440,8 @@
     </main>
 
     <!-- ADMIN PANEL MODAL -->
-    <div id="adminPanelModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
-        <div class="card-custom border rounded-2xl max-w-4xl w-full p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+    <div id="adminPanelModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-2 sm:p-4 z-50">
+        <div class="card-custom border rounded-2xl max-w-4xl w-full p-4 sm:p-6 space-y-4 sm:space-y-5 shadow-2xl max-h-[92vh] overflow-y-auto">
             
             <div class="flex justify-between items-center border-b pb-3">
                 <h3 class="text-base font-bold text-title-custom flex items-center gap-2">
@@ -699,7 +734,7 @@
     </div>
 
     <!-- STICKY FOOTER -->
-    <footer class="footer-custom border-t py-4 px-4 sm:px-6 text-center text-xs font-medium mt-auto shadow-inner">
+    <footer class="footer-custom border-t py-4 px-4 sm:px-6 text-center text-xs font-medium mt-auto shadow-inner safe-pb">
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
             <p class="leading-relaxed">
                 <span class="font-bold text-amber-400">ЄІС ДМВВТ Enterprise</span> | Міністерство з відновлення, інфраструктури та транспорту України | Департамент морського та внутрішнього водного транспорту України | © 2026 Всі права захищено
@@ -716,19 +751,21 @@
     <script>
         const ADMIN_PASS = "46amimop";
 
-        let categories = JSON.parse(localStorage.getItem('eis_categories_v17')) || [
+        let categories = JSON.parse(localStorage.getItem('eis_categories_v18')) || [
             { id: 'all', name: 'Усі ресурси', icon: 'fa-layer-group' },
             { id: 'dept', name: 'Проєкти Департаменту', icon: 'fa-building-columns' },
+            { id: 'industry', name: 'Галузеві сайти', icon: 'fa-globe' },
             { id: 'devtools', name: 'DevTools Екосистема', icon: 'fa-code-branch' }
         ];
 
-        let projects = JSON.parse(localStorage.getItem('eis_projects_v17')) || [];
-        let logs = JSON.parse(localStorage.getItem('eis_logs_v17')) || [];
+        let projects = JSON.parse(localStorage.getItem('eis_projects_v18')) || [];
+        let logs = JSON.parse(localStorage.getItem('eis_logs_v18')) || [];
         
-        let moduleConfig = JSON.parse(localStorage.getItem('eis_module_config_v17')) || {
-            showAis: true,
-            showWeather: true,
-            showAnalytics: true,
+        let moduleConfig = JSON.parse(localStorage.getItem('eis_module_config_v18')) || {
+            // За замовчуванням модулі ВИМКНЕНІ для звичайних користувачів — вмикає адмін
+            showAis: false,
+            showWeather: false,
+            showAnalytics: false,
             showLogs: false,
             showTicker: true,
             tickerText: "⚠️ ОПЕРАТИВНО: Навігація в портах Одеса, Чорноморськ, Південний відкрита з обмеженнями для маломірних суден. | Рух суден по Дунаю здійснюється за розкладом. | Календар PSC інспекцій оновлено.",
@@ -762,9 +799,25 @@
 
         let isAdmin = localStorage.getItem('eis_is_admin') === 'true';
         let currentCategory = 'all';
+        let currentSiteType = 'all';
+        let viewMode = localStorage.getItem('eis_view_mode') || 'tiles';
         let fontScale = Number(localStorage.getItem('eis_font_scale')) || 100;
         let mapInited = false;
         let leafletMap = null;
+
+        const SITE_TYPE_LABELS = {
+            all: 'Усі типи',
+            gov: 'Державні UA',
+            port: 'Порти',
+            intl: 'Міжнародні',
+            danube: 'Дунай',
+            psc: 'PSC / контроль',
+            ais: 'AIS / трекери',
+            iww: 'Внутрішні водні',
+            ref: 'Довідники',
+            dept: 'Проєкти ДМВВТ',
+            other: 'Інше'
+        };
 
         // Initialize Page
         window.addEventListener('DOMContentLoaded', () => {
@@ -788,15 +841,15 @@
                         // For non-admin users, ALWAYS sync to latest server data
                         projects = serverProjects;
                         categories = serverCategories;
-                        localStorage.setItem('eis_projects_v17', JSON.stringify(projects));
-                        localStorage.setItem('eis_categories_v17', JSON.stringify(categories));
+                        localStorage.setItem('eis_projects_v18', JSON.stringify(projects));
+                        localStorage.setItem('eis_categories_v18', JSON.stringify(categories));
                         initUI();
                     } else if (projects.length === 0) {
                         // If admin opened for first time with empty local storage
                         projects = serverProjects;
                         categories = serverCategories;
-                        localStorage.setItem('eis_projects_v17', JSON.stringify(projects));
-                        localStorage.setItem('eis_categories_v17', JSON.stringify(categories));
+                        localStorage.setItem('eis_projects_v18', JSON.stringify(projects));
+                        localStorage.setItem('eis_categories_v18', JSON.stringify(categories));
                         initUI();
                     }
                 })
@@ -807,6 +860,8 @@
 
         function initUI() {
             renderTabs();
+            renderSiteTypeFilter();
+            updateViewSwitcherUI();
             renderCards();
             updateModulesVisibility();
             updateRoleUI();
@@ -822,6 +877,53 @@
                     easing: 'easeOutCubic'
                 });
             }
+        }
+
+        function setViewMode(mode) {
+            viewMode = mode;
+            localStorage.setItem('eis_view_mode', mode);
+            updateViewSwitcherUI();
+            renderCards();
+        }
+
+        function updateViewSwitcherUI() {
+            ['tiles', 'list', 'compact'].forEach(m => {
+                const btn = document.getElementById('viewBtn-' + m);
+                if (!btn) return;
+                btn.className = m === viewMode
+                    ? 'px-2 py-1 rounded-md bg-amber-500 text-slate-900'
+                    : 'px-2 py-1 rounded-md text-muted-custom hover:text-title-custom';
+            });
+        }
+
+        function setSiteTypeFilter(t) {
+            currentSiteType = t;
+            renderSiteTypeFilter();
+            renderCards();
+        }
+
+        function renderSiteTypeFilter() {
+            const bar = document.getElementById('siteTypeFilterBar');
+            if (!bar) return;
+            let pool = projects.slice();
+            if (!isAdmin) pool = pool.filter(p => p.visible !== false);
+            if (currentCategory !== 'all') pool = pool.filter(p => p.category === currentCategory);
+            const types = new Set();
+            pool.forEach(p => { if (p.siteType) types.add(p.siteType); });
+            const ordered = ['all', ...Object.keys(SITE_TYPE_LABELS).filter(k => k !== 'all' && types.has(k))];
+            if (ordered.length <= 1) {
+                bar.innerHTML = '';
+                bar.classList.add('hidden');
+                return;
+            }
+            bar.classList.remove('hidden');
+            bar.innerHTML = ordered.map(t => {
+                const active = currentSiteType === t;
+                return `<button type="button" onclick="setSiteTypeFilter('${t}')"
+                    class="px-2.5 py-1 rounded-full border text-[11px] transition ${active ? 'bg-amber-500 text-slate-900 border-amber-500 font-bold' : 'border-slate-300 dark:border-slate-600 text-muted-custom hover:border-amber-400'}">
+                    ${SITE_TYPE_LABELS[t] || t}
+                </button>`;
+            }).join('');
         }
 
         function updateRoleUI() {
@@ -877,14 +979,19 @@
 
         function setDefaultTheme(theme) {
             moduleConfig.defaultTheme = theme;
-            localStorage.setItem('eis_module_config_v17', JSON.stringify(moduleConfig));
+            localStorage.setItem('eis_module_config_v18', JSON.stringify(moduleConfig));
             changeTheme(theme);
         }
 
-        // Render Dynamic Tabs
+        // Render Dynamic Tabs — for public hide categories with no visible items
         function renderTabs() {
             const container = document.getElementById('categoryTabs');
-            container.innerHTML = categories.map(c => `
+            const visibleCats = categories.filter(c => {
+                if (c.id === 'all') return true;
+                if (isAdmin) return true;
+                return projects.some(p => p.category === c.id && p.visible !== false);
+            });
+            container.innerHTML = visibleCats.map(c => `
                 <button onclick="setCategory('${c.id}')" 
                         class="pb-1 transition border-b-2 flex items-center gap-1.5 shrink-0 ${currentCategory === c.id ? 'border-amber-400 text-amber-400 font-bold' : 'border-transparent text-white/80 hover:text-white'}">
                     <i class="fa-solid ${c.icon}"></i> <span>${c.name}</span>
@@ -894,36 +1001,47 @@
 
         function setCategory(id) {
             currentCategory = id;
+            currentSiteType = 'all';
             renderTabs();
+            renderSiteTypeFilter();
             renderCards();
         }
 
-        // Render Project Cards — compact, without tags, admin controls on each card
+        // Render Project Cards — tiles / list / compact + siteType filter
         function renderCards() {
             const grid = document.getElementById('cardsGrid');
             if (!grid) return;
             const searchQ = (document.getElementById('searchInput')?.value || '').toLowerCase();
 
             let items = projects.slice();
-            
             if (!isAdmin) {
                 items = items.filter(p => p.visible !== false);
             }
             if (currentCategory !== 'all') {
                 items = items.filter(p => p.category === currentCategory);
             }
+            if (currentSiteType !== 'all') {
+                items = items.filter(p => (p.siteType || 'other') === currentSiteType);
+            }
             if (searchQ) {
-                items = items.filter(p => 
+                items = items.filter(p =>
                     (p.title || '').toLowerCase().includes(searchQ) ||
                     (p.desc || '').toLowerCase().includes(searchQ) ||
-                    (p.contactDept || '').toLowerCase().includes(searchQ)
+                    (p.contactDept || '').toLowerCase().includes(searchQ) ||
+                    (p.url || '').toLowerCase().includes(searchQ)
                 );
             }
-
-            // Sort by Order
             items.sort((a, b) => (a.order || 0) - (b.order || 0));
 
-            document.getElementById('cardsCount').innerText = `Відображено: ${items.length}`;
+            const countEl = document.getElementById('cardsCount');
+            if (countEl) countEl.innerText = `Відображено: ${items.length}`;
+
+            // Grid layout class by view
+            if (viewMode === 'list' || viewMode === 'compact') {
+                grid.className = 'flex flex-col gap-2';
+            } else {
+                grid.className = 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4';
+            }
 
             if (items.length === 0) {
                 grid.innerHTML = `
@@ -934,11 +1052,62 @@
                 return;
             }
 
+            const adminControls = (p, visible) => isAdmin ? `
+                <div class="flex items-center gap-0.5 text-xs shrink-0">
+                    <button onclick="moveProjectOrder(${p.id}, -1)" title="Вгору" class="p-1.5 rounded hover:bg-slate-100/80 text-muted-custom"><i class="fa-solid fa-arrow-up"></i></button>
+                    <button onclick="moveProjectOrder(${p.id}, 1)" title="Вниз" class="p-1.5 rounded hover:bg-slate-100/80 text-muted-custom"><i class="fa-solid fa-arrow-down"></i></button>
+                    <button onclick="toggleVisibility(${p.id})" title="${visible ? 'Приховати' : 'Показати'}" class="p-1.5 rounded ${visible ? 'text-emerald-600' : 'text-rose-500'}"><i class="fa-solid ${visible ? 'fa-eye' : 'fa-eye-slash'}"></i></button>
+                    <button onclick="openProjectEditModal(${p.id})" title="Редагувати" class="p-1.5 rounded text-blue-600"><i class="fa-solid fa-pen"></i></button>
+                    <button onclick="deleteProject(${p.id})" title="Видалити" class="p-1.5 rounded text-rose-500"><i class="fa-solid fa-trash"></i></button>
+                </div>` : '';
+
+            if (viewMode === 'list') {
+                grid.innerHTML = items.map(p => {
+                    const visible = p.visible !== false;
+                    const typeLabel = SITE_TYPE_LABELS[p.siteType] || '';
+                    return `
+                    <div class="portal-card card-custom border rounded-xl px-3 py-2.5 flex flex-wrap sm:flex-nowrap items-center gap-3 shadow-sm">
+                        <div class="w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs shrink-0" style="background-color: ${p.color || '#0052CC'}">
+                            <i class="fa-solid ${p.icon || 'fa-globe'}"></i>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-sm font-bold text-title-custom truncate">${p.title}</span>
+                                ${typeLabel ? `<span class="text-[10px] px-1.5 py-0.5 rounded border text-muted-custom">${typeLabel}</span>` : ''}
+                            </div>
+                            <p class="text-[11px] text-desc-custom truncate">${p.desc || p.url || ''}</p>
+                        </div>
+                        ${adminControls(p, visible)}
+                        <a href="${p.url}" target="_blank" onclick="logVisit('${p.title}', '${p.url}')"
+                           class="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-bold rounded-lg shrink-0">Відкрити</a>
+                    </div>`;
+                }).join('');
+                return;
+            }
+
+            if (viewMode === 'compact') {
+                grid.innerHTML = items.map(p => {
+                    const visible = p.visible !== false;
+                    return `
+                    <div class="portal-card card-custom border rounded-lg px-2.5 py-1.5 flex items-center gap-2 text-xs">
+                        <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${p.color || '#0052CC'}"></span>
+                        <a href="${p.url}" target="_blank" onclick="logVisit('${p.title}', '${p.url}')"
+                           class="font-semibold text-title-custom hover:text-amber-600 truncate flex-1">${p.title}</a>
+                        <span class="text-[10px] text-muted-custom hidden sm:inline truncate max-w-[40%]">${p.desc || ''}</span>
+                        ${isAdmin ? `<button onclick="toggleVisibility(${p.id})" class="p-1 ${visible ? 'text-emerald-600' : 'text-rose-500'}"><i class="fa-solid ${visible ? 'fa-eye' : 'fa-eye-slash'}"></i></button>` : ''}
+                        <a href="${p.url}" target="_blank" onclick="logVisit('${p.title}', '${p.url}')" class="text-amber-600"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                    </div>`;
+                }).join('');
+                return;
+            }
+
+            // tiles (default)
             grid.innerHTML = items.map(p => {
                 const statusColor = p.status === 'Працює' ? 'text-emerald-700 bg-emerald-50 border-emerald-200' :
                                     p.status === 'Технічні роботи' ? 'text-amber-700 bg-amber-50 border-amber-200' :
                                     'text-slate-600 bg-slate-100 border-slate-200';
                 const visible = p.visible !== false;
+                const typeLabel = SITE_TYPE_LABELS[p.siteType] || '';
 
                 return `
                     <div class="portal-card card-custom border rounded-xl p-4 flex flex-col justify-between shadow-sm relative overflow-hidden group hover:shadow-md transition">
@@ -952,6 +1121,7 @@
                                     <h3 class="text-sm font-bold text-title-custom leading-tight truncate">${p.title}</h3>
                                     <span class="text-[10px] px-1.5 py-0.5 rounded border font-semibold shrink-0 ${statusColor}">${p.status || 'Працює'}</span>
                                 </div>
+                                ${typeLabel ? `<div class="text-[10px] text-muted-custom mt-0.5">${typeLabel}</div>` : ''}
                                 <p class="text-[11px] text-desc-custom mt-1 line-clamp-2 leading-snug">${p.desc || ''}</p>
                             </div>
                         </div>
@@ -971,7 +1141,7 @@
                             <button onclick="openContactModal(${p.id})" class="text-muted-custom hover:text-amber-600 font-semibold text-[11px] flex items-center gap-1">
                                 <i class="fa-solid fa-headset"></i> Підтримка
                             </button>
-                            <a href="${p.url}" target="_blank" onclick="logVisit('${p.title}', '${p.url}')" 
+                            <a href="${p.url}" target="_blank" onclick="logVisit('${p.title}', '${p.url}')"
                                class="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-bold rounded-lg flex items-center gap-1.5">
                                 Відкрити <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
                             </a>
@@ -1353,7 +1523,7 @@
             const note = document.getElementById('adminWeatherNote')?.value;
             if (nav != null) moduleConfig.weatherNavStatus = nav;
             if (note != null) moduleConfig.weatherNote = note;
-            localStorage.setItem('eis_module_config_v17', JSON.stringify(moduleConfig));
+            localStorage.setItem('eis_module_config_v18', JSON.stringify(moduleConfig));
 
             document.querySelectorAll('#adminWeatherPortsList [data-widx]').forEach(inp => {
                 const i = Number(inp.dataset.widx);
@@ -1434,7 +1604,7 @@
             if (name) {
                 const id = 'cat_' + Date.now();
                 categories.push({ id, name, icon: 'fa-folder' });
-                localStorage.setItem('eis_categories_v17', JSON.stringify(categories));
+                localStorage.setItem('eis_categories_v18', JSON.stringify(categories));
                 renderTabs();
                 renderAdminCategoriesList();
             }
@@ -1446,7 +1616,7 @@
             const name = prompt("Нова назва розділу:", c.name);
             if (name) {
                 c.name = name;
-                localStorage.setItem('eis_categories_v17', JSON.stringify(categories));
+                localStorage.setItem('eis_categories_v18', JSON.stringify(categories));
                 renderTabs();
                 renderAdminCategoriesList();
             }
@@ -1456,7 +1626,7 @@
             if (confirm("Видалити розділ? Усі проєкти з нього будуть перенесені до розділу 'dept'.")) {
                 categories = categories.filter(c => c.id !== id);
                 projects.forEach(p => { if (p.category === id) p.category = 'dept'; });
-                localStorage.setItem('eis_categories_v17', JSON.stringify(categories));
+                localStorage.setItem('eis_categories_v18', JSON.stringify(categories));
                 saveProjects();
                 renderTabs();
                 renderAdminCategoriesList();
@@ -1468,20 +1638,20 @@
             moduleConfig.showWeather = document.getElementById('modShowWeather').checked;
             moduleConfig.showAnalytics = document.getElementById('modShowAnalytics').checked;
             moduleConfig.showLogs = document.getElementById('modShowLogs').checked;
-            localStorage.setItem('eis_module_config_v17', JSON.stringify(moduleConfig));
+            localStorage.setItem('eis_module_config_v18', JSON.stringify(moduleConfig));
             updateModulesVisibility();
         }
 
         function saveTickerText() {
             moduleConfig.tickerText = document.getElementById('adminTickerInput').value;
-            localStorage.setItem('eis_module_config_v17', JSON.stringify(moduleConfig));
+            localStorage.setItem('eis_module_config_v18', JSON.stringify(moduleConfig));
             renderTicker();
             alert("Новину збережено!");
         }
 
         function updateAnnState() {
             moduleConfig.annActive = document.getElementById('annActiveToggle').checked;
-            localStorage.setItem('eis_module_config_v17', JSON.stringify(moduleConfig));
+            localStorage.setItem('eis_module_config_v18', JSON.stringify(moduleConfig));
             renderAnnouncement();
         }
 
@@ -1489,7 +1659,7 @@
             moduleConfig.annActive = document.getElementById('annActiveToggle').checked;
             moduleConfig.annTitle = document.getElementById('annTitleInput').value;
             moduleConfig.annBody = document.getElementById('annBodyInput').value;
-            localStorage.setItem('eis_module_config_v17', JSON.stringify(moduleConfig));
+            localStorage.setItem('eis_module_config_v18', JSON.stringify(moduleConfig));
             renderAnnouncement();
             alert("Сповіщення збережено!");
         }
@@ -1588,7 +1758,7 @@
         }
 
         function saveProjects() {
-            localStorage.setItem('eis_projects_v17', JSON.stringify(projects));
+            localStorage.setItem('eis_projects_v18', JSON.stringify(projects));
         }
 
         // Logging & Chart
@@ -1601,7 +1771,7 @@
             };
             logs.unshift(entry);
             if (logs.length > 30) logs.pop();
-            localStorage.setItem('eis_logs_v17', JSON.stringify(logs));
+            localStorage.setItem('eis_logs_v18', JSON.stringify(logs));
             renderLogs();
         }
 
@@ -1624,7 +1794,7 @@
 
         function clearLogs() {
             logs = [];
-            localStorage.removeItem('eis_logs_v17');
+            localStorage.removeItem('eis_logs_v18');
             renderLogs();
         }
 
