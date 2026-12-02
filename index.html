@@ -73,6 +73,41 @@
             --footer-text: #D1FAE5;
         }
 
+        :root[data-theme="win81"] {
+            --bg-main: #1D1D1D;
+            --header-bg: #111111;
+            --header-text: #FFFFFF;
+            --card-bg: #0078D7;
+            --card-border: #2B88D8;
+            --text-title: #FFFFFF;
+            --text-desc: #F3F2F1;
+            --text-muted: #D2D0CE;
+            --accent: #00BCF2;
+            --footer-bg: #111111;
+            --footer-text: #E1DFDD;
+        }
+
+        :root[data-theme="win81"] .portal-card {
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            border-width: 2px;
+        }
+
+        :root[data-theme="win81"] .portal-card:hover {
+            transform: none !important;
+            box-shadow: none !important;
+            outline: 3px solid #FFFFFF;
+            outline-offset: -3px;
+        }
+
+        :root[data-theme="win81"] header,
+        :root[data-theme="win81"] footer,
+        :root[data-theme="win81"] button,
+        :root[data-theme="win81"] input,
+        :root[data-theme="win81"] select {
+            border-radius: 0 !important;
+        }
+        
         html, body { height: 100%; }
         body {
             background-color: var(--bg-main);
@@ -193,6 +228,7 @@
                     <option value="dark" class="text-slate-900">🌊 Темна</option>
                     <option value="ocean" class="text-slate-900">🌌 Графітова</option>
                     <option value="emerald" class="text-slate-900">🌿 Смарагдова</option>
+                    <option value="win81" class="text-slate-900">🪟 Windows 8.1</option>
                 </select>
 
                 <!-- Admin Login Button -->
@@ -1206,7 +1242,9 @@
                 return;
             }
 
-            // Default: Tiles
+// Default: Tiles
+            const isWin81 = document.documentElement.getAttribute('data-theme') === 'win81';
+
             grid.innerHTML = items.map(p => {
                 const statusColor = p.status === 'Працює'
                     ? 'text-emerald-700 bg-emerald-50 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800'
@@ -1216,37 +1254,46 @@
 
                 const visible = p.visible !== false;
                 const typeLabel = SITE_TYPE_LABELS[p.siteType] || '';
+                const tileColor = escapeHtml(p.color || (isWin81 ? '#0078D7' : '#0052CC'));
+
+                const cardStyle = isWin81
+                    ? `style="background-color: ${tileColor}; border-color: ${tileColor}; color: #FFFFFF;"`
+                    : '';
+
+                const cardClasses = isWin81
+                    ? `portal-card border p-4 flex flex-col justify-between relative overflow-hidden ${!visible ? 'opacity-65 border-dashed border-white' : ''}`
+                    : `portal-card card-custom border rounded-xl p-4 flex flex-col justify-between shadow-sm relative overflow-hidden ${!visible ? 'opacity-65 border-dashed border-rose-400' : ''}`;
 
                 return `
-                    <div class="portal-card card-custom border rounded-xl p-4 flex flex-col justify-between shadow-sm relative overflow-hidden ${!visible ? 'opacity-65 border-dashed border-rose-400' : ''}">
-                        <div class="absolute top-0 left-0 right-0 h-1" style="background-color: ${escapeHtml(p.color || '#0052CC')}"></div>
+                    <div class="${cardClasses}" ${cardStyle}>
+                        ${!isWin81 ? `<div class="absolute top-0 left-0 right-0 h-1" style="background-color: ${tileColor}"></div>` : ''}
                         <div class="flex items-start gap-3">
-                            <div class="w-10 h-10 rounded-lg flex items-center justify-center text-white text-sm shrink-0" style="background-color: ${escapeHtml(p.color || '#0052CC')}">
+                            <div class="w-10 h-10 ${isWin81 ? 'bg-black/20' : ''} rounded-lg flex items-center justify-center text-white text-sm shrink-0" ${!isWin81 ? `style="background-color: ${tileColor}"` : ''}>
                                 <i class="fa-solid ${escapeHtml(p.icon || 'fa-globe')}"></i>
                             </div>
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-center justify-between gap-2">
-                                    <h3 class="text-sm font-bold text-title-custom leading-tight truncate" title="${escapeHtml(p.title)}">${escapeHtml(p.title)}</h3>
-                                    <span class="text-[10px] px-1.5 py-0.5 rounded border font-semibold shrink-0 ${statusColor}">${escapeHtml(p.status || 'Працює')}</span>
+                                    <h3 class="text-sm font-bold ${isWin81 ? 'text-white' : 'text-title-custom'} leading-tight truncate" title="${escapeHtml(p.title)}">${escapeHtml(p.title)}</h3>
+                                    <span class="text-[10px] px-1.5 py-0.5 rounded border font-semibold shrink-0 ${isWin81 ? 'bg-black/25 text-white border-white/30' : statusColor}">${escapeHtml(p.status || 'Працює')}</span>
                                 </div>
                                 <div class="flex items-center gap-2 mt-0.5">
-                                    ${typeLabel ? `<span class="text-[10px] text-muted-custom">${escapeHtml(typeLabel)}</span>` : ''}
-                                    ${!visible ? `<span class="text-[10px] text-rose-500 font-bold">• Приховано</span>` : ''}
+                                    ${typeLabel ? `<span class="text-[10px] ${isWin81 ? 'text-white/85' : 'text-muted-custom'}">${escapeHtml(typeLabel)}</span>` : ''}
+                                    ${!visible ? `<span class="text-[10px] ${isWin81 ? 'text-amber-200' : 'text-rose-500'} font-bold">• Приховано</span>` : ''}
                                 </div>
-                                <p class="text-[11px] text-desc-custom mt-1 line-clamp-2 leading-snug">${escapeHtml(p.desc || '')}</p>
+                                <p class="text-[11px] ${isWin81 ? 'text-white/90' : 'text-desc-custom'} mt-1 line-clamp-2 leading-snug">${escapeHtml(p.desc || '')}</p>
                             </div>
                         </div>
 
                         ${isAdmin ? `
-                        <div class="flex items-center gap-0.5 mt-3 pt-2 border-t border-slate-200/60 dark:border-slate-700/60 text-xs">
+                        <div class="flex items-center gap-0.5 mt-3 pt-2 border-t ${isWin81 ? 'border-white/25' : 'border-slate-200/60 dark:border-slate-700/60'} text-xs">
                             ${renderAdminBtns(p, visible)}
                             <span class="flex-1"></span>
-                            <button type="button" onclick="openContactModal(${p.id})" class="text-[10px] text-muted-custom hover:text-amber-600 font-semibold px-1.5">Підтримка</button>
+                            <button type="button" onclick="openContactModal(${p.id})" class="text-[10px] ${isWin81 ? 'text-white/90 hover:text-white' : 'text-muted-custom hover:text-amber-600'} font-semibold px-1.5">Підтримка</button>
                             <a href="${escapeHtml(p.url)}" target="_blank" rel="noopener" onclick="logVisit('${escapeHtml(p.title)}', '${escapeHtml(p.url)}')" class="px-2.5 py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-bold rounded-md">Відкрити</a>
                         </div>
                         ` : `
-                        <div class="flex items-center justify-between mt-3 pt-2 border-t border-slate-200/60 dark:border-slate-700/60 text-xs">
-                            <button type="button" onclick="openContactModal(${p.id})" class="text-muted-custom hover:text-amber-600 font-semibold text-[11px] flex items-center gap-1">
+                        <div class="flex items-center justify-between mt-3 pt-2 border-t ${isWin81 ? 'border-white/25' : 'border-slate-200/60 dark:border-slate-700/60'} text-xs">
+                            <button type="button" onclick="openContactModal(${p.id})" class="${isWin81 ? 'text-white/90 hover:text-white' : 'text-muted-custom hover:text-amber-600'} font-semibold text-[11px] flex items-center gap-1">
                                 <i class="fa-solid fa-headset"></i> Підтримка
                             </button>
                             <a href="${escapeHtml(p.url)}" target="_blank" rel="noopener" onclick="logVisit('${escapeHtml(p.title)}', '${escapeHtml(p.url)}')"
@@ -1258,7 +1305,6 @@
                     </div>
                 `;
             }).join('');
-        }
 
         // Contact Modal
         function openContactModal(id) {
