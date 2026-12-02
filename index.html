@@ -513,6 +513,7 @@
                         <option value="dark">🌊 Темна Міністерська</option>
                         <option value="ocean">🌌 Графітова Океан</option>
                         <option value="emerald">🌿 Смарагдова Навігація</option>
+                        <option value="win81">🪟 Windows 8.1 (Metro)</option>
                     </select>
                 </div>
             </div>
@@ -877,10 +878,10 @@
 
         function escapeHtml(str) {
             return String(str ?? '')
-                .replace(/&/g, '&')
-                .replace(/</g, '<')
-                .replace(/>/g, '>')
-                .replace(/"/g, '"')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
                 .replace(/'/g, '&#39;');
         }
 
@@ -1122,6 +1123,7 @@
             localStorage.setItem(STORAGE_KEYS.theme, theme);
             const sel = document.getElementById('themeSelect');
             if (sel) sel.value = theme;
+            if (document.getElementById('cardsGrid')) renderCards();
         }
 
         function setDefaultTheme(theme) {
@@ -1305,6 +1307,7 @@
                     </div>
                 `;
             }).join('');
+        }
 
         // Contact Modal
         function openContactModal(id) {
@@ -1346,28 +1349,6 @@
         }
 
         // AIS Leaflet Map
-        function initAisMap() {
-            if (mapInited && leafletMap) {
-                setTimeout(() => leafletMap.invalidateSize(), 200);
-                return;
-            }
-            setTimeout(() => {
-                const mapContainer = document.getElementById('aisMap');
-                if (!mapContainer) return;
-
-                leafletMap = L.map('aisMap').setView([46.35, 30.5], 7);
-                mapInited = true;
-
-                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    maxZoom: 18,
-                    attribution: '© OpenStreetMap'
-                }).addTo(leafletMap);
-
-                renderAisMarkers();
-                leafletMap.invalidateSize();
-            }, 250);
-        }
-
         function renderAisMarkers() {
             if (leafletMap) {
                 leafletMap.eachLayer(layer => {
@@ -1423,7 +1404,7 @@
         // Weather (Open-Meteo)
         async function fetchWeatherForPort(port) {
             try {
-                const url = `https://api.open-meteo.com/v1/forecast?latitude=${port.lat}&longitude=${port.lng}¤t=temperature_2m,wind_speed_10m,weather_code&timezone=Europe/Kyiv&wind_speed_unit=ms`;
+                const url = `https://api.open-meteo.com/v1/forecast?latitude=${port.lat}&longitude=${port.lng}&current=temperature_2m,wind_speed_10m,weather_code&timezone=Europe/Kyiv&wind_speed_unit=ms`;
                 const res = await fetch(url);
                 if (!res.ok) throw new Error('API error');
                 const data = await res.json();
