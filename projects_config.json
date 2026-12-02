@@ -142,7 +142,7 @@
       "category": "dept",
       "color": "#008080",
       "icon": "fa-address-book",
-      "badge": "Довідник",
+      "badge": "Технічні роботи",
       "status": "Працює",
       "tags": [],
       "contactDept": "_",
@@ -575,7 +575,7 @@
       "color": "#0052cc",
       "icon": "fa-globe",
       "badge": "Нове",
-      "status": "Працює",
+      "status": "Технічні роботи",
       "tags": [
         "Аналітика"
       ],
