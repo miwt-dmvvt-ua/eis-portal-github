@@ -713,8 +713,35 @@
                     </div>
                     <div>
                         <label class="block font-semibold mb-1">Іконка (FontAwesome)</label>
-                        <input type="text" id="editProjIcon" placeholder="fa-globe" class="w-full p-2 border rounded-lg bg-slate-100 dark:bg-slate-800">
-                    </div>
+                        <div class="relative" id="iconPickerWrapper">
+                            <label class="block font-semibold mb-1">Іконка (FontAwesome)</label>
+                            <input type="hidden" id="editProjIcon" value="fas fa-globe">
+                        
+                            <button type="button" onclick="toggleIconPicker()"
+                                    class="w-full p-2 border rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-between gap-2 text-left hover:border-amber-500 transition">
+                                <span class="flex items-center gap-2 min-w-0">
+                                    <span class="w-6 h-6 rounded bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                                        <i id="editProjIconPreview" class="fas fa-globe"></i>
+                                    </span>
+                                    <span id="editProjIconLabel" class="truncate text-xs font-mono">fas fa-globe</span>
+                                </span>
+                                <i class="fa-solid fa-chevron-down text-[10px] text-muted-custom shrink-0"></i>
+                            </button>
+                        
+                            <!-- Випадаючий список із пошуком та сіткою іконок -->
+                            <div id="iconPickerDropdown"
+                                 class="hidden absolute left-0 right-0 mt-1 z-50 card-custom border border-slate-300 dark:border-slate-600 rounded-xl shadow-2xl p-2.5 w-72 sm:w-80">
+                                <div class="relative mb-2">
+                                    <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[11px]"></i>
+                                    <input type="text" id="iconSearchInput" oninput="filterIconPicker()"
+                                           placeholder="Пошук (ship, anchor, file, chart...)"
+                                           class="w-full pl-7 pr-2 py-1.5 text-xs border rounded-lg bg-slate-100 dark:bg-slate-900 focus:outline-none focus:border-amber-500">
+                                </div>
+                                <div id="iconPickerGrid" class="grid grid-cols-6 gap-1.5 max-h-52 overflow-y-auto pr-1"></div>
+                                <div id="iconPickerCount" class="text-[10px] text-muted-custom mt-1.5 text-right"></div>
+                            </div>
+                        </div>
+                      </div>
                     <div>
                         <label class="block font-semibold mb-1">Колір акценту</label>
                         <input type="color" id="editProjColor" value="#0052CC" class="w-full h-9 p-1 border rounded-lg bg-slate-100 dark:bg-slate-800">
@@ -919,6 +946,103 @@
         let searchDebounceTimer = null;
         let mapInitializing = false;
 
+        let FA_ICONS_LIST = [
+            { class: 'fas fa-globe', label: 'Globe' },
+            { class: 'fas fa-anchor', label: 'Anchor' },
+            { class: 'fas fa-ship', label: 'Ship' },
+            { class: 'fas fa-gas-pump', label: 'Gas pump' },
+            { class: 'fas fa-shield-halved', label: 'Shield halved' },
+            { class: 'fas fa-list-check', label: 'List check' }
+        ];
+        
+        // Завантаження повного списку з fa_icons.json при старті сторінки
+        fetch('./fa_icons.json')
+            .then(r => r.ok ? r.json() : null)
+            .then(data => {
+                if (Array.isArray(data) && data.length) {
+                    FA_ICONS_LIST = data;
+                }
+            })
+            .catch(() => console.warn('Використовується базовий набір іконок'));
+        
+        // Нормалізація класу іконки для рендеру в картках
+        function normalizeFaClass(iconStr) {
+            const val = (iconStr || 'fas fa-globe').trim();
+            if (/^(fas|far|fab|fa-solid|fa-regular|fa-brands)\s+/.test(val)) {
+                return val;
+            }
+            return `fa-solid ${val}`;
+        }
+        
+        function setSelectedIcon(iconClass) {
+            const normalized = normalizeFaClass(iconClass);
+            document.getElementById('editProjIcon').value = normalized;
+            document.getElementById('editProjIconPreview').className = normalized;
+            document.getElementById('editProjIconLabel').textContent = normalized;
+        }
+        
+        function toggleIconPicker() {
+            const dd = document.getElementById('iconPickerDropdown');
+            const isHidden = dd.classList.contains('hidden');
+            if (isHidden) {
+                dd.classList.remove('hidden');
+                const search = document.getElementById('iconSearchInput');
+                search.value = '';
+                filterIconPicker();
+                setTimeout(() => search.focus(), 30);
+            } else {
+                dd.classList.add('hidden');
+            }
+        }
+        
+        function filterIconPicker() {
+            const q = (document.getElementById('iconSearchInput')?.value || '').trim().toLowerCase();
+            const grid = document.getElementById('iconPickerGrid');
+            const countEl = document.getElementById('iconPickerCount');
+            const currentVal = document.getElementById('editProjIcon').value;
+        
+            const filtered = q
+                ? FA_ICONS_LIST.filter(i => i.class.toLowerCase().includes(q) || i.label.toLowerCase().includes(q))
+                : FA_ICONS_LIST;
+        
+            // Обмежуємо рендер до 120 елементів за раз для миттєвої роботи без лагів
+            const slice = filtered.slice(0, 120);
+            grid.innerHTML = slice.map(item => {
+                const active = item.class === currentVal;
+                return `
+                    <button type="button"
+                            onclick="selectIconFromPicker('${escapeHtml(item.class)}')"
+                            title="${escapeHtml(item.label)} (${escapeHtml(item.class)})"
+                            class="h-9 rounded-lg border flex items-center justify-center text-sm transition ${
+                                active
+                                    ? 'bg-amber-500 text-slate-950 border-amber-500 font-bold'
+                                    : 'border-slate-200 dark:border-slate-700 hover:border-amber-400 hover:bg-amber-500/10 text-title-custom'
+                            }">
+                        <i class="${escapeHtml(item.class)}"></i>
+                    </button>
+                `;
+            }).join('');
+        
+            countEl.textContent = filtered.length > 120
+                ? `Показано 120 з ${filtered.length} (уточніть пошук)`
+                : `Знайдено: ${filtered.length}`;
+        }
+        
+        function selectIconFromPicker(iconClass) {
+            setSelectedIcon(iconClass);
+            document.getElementById('iconPickerDropdown').classList.add('hidden');
+        }
+        
+        // Закриття списку при кліку поза ним
+        document.addEventListener('click', (e) => {
+            const wrapper = document.getElementById('iconPickerWrapper');
+            const dd = document.getElementById('iconPickerDropdown');
+            if (wrapper && dd && !wrapper.contains(e.target)) {
+                dd.classList.add('hidden');
+            }
+        });
+
+        
         function initAisMap() {
             const mapContainer = document.getElementById('aisMap');
             if (!mapContainer) return;
@@ -1897,13 +2021,13 @@
             selectCat.innerHTML = categories.filter(c => c.id !== 'all').map(c => `
                 <option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>
             `).join('');
-
+        
             const selectType = document.getElementById('editProjSiteType');
             selectType.innerHTML = Object.entries(SITE_TYPE_LABELS)
                 .filter(([k]) => k !== 'all')
                 .map(([k, v]) => `<option value="${k}">${escapeHtml(v)}</option>`)
                 .join('');
-
+        
             if (id) {
                 const p = projects.find(item => item.id === id);
                 if (!p) return;
@@ -1915,7 +2039,7 @@
                 document.getElementById('editProjCategory').value = p.category || 'dept';
                 document.getElementById('editProjStatus').value = p.status || 'Працює';
                 document.getElementById('editProjSiteType').value = p.siteType || 'dept';
-                document.getElementById('editProjIcon').value = p.icon || 'fa-globe';
+                setSelectedIcon(p.icon || 'fas fa-globe');
                 document.getElementById('editProjColor').value = p.color || '#0052CC';
                 document.getElementById('editProjTags').value = (p.tags || []).join(', ');
                 document.getElementById('editProjDept').value = p.contactDept || '';
@@ -1931,7 +2055,7 @@
                 document.getElementById('editProjCategory').value = currentCategory !== 'all' ? currentCategory : 'dept';
                 document.getElementById('editProjStatus').value = 'Працює';
                 document.getElementById('editProjSiteType').value = 'dept';
-                document.getElementById('editProjIcon').value = 'fa-globe';
+                setSelectedIcon('fas fa-globe');
                 document.getElementById('editProjColor').value = '#0052CC';
                 document.getElementById('editProjTags').value = '';
                 document.getElementById('editProjDept').value = 'Департамент морського та внутрішнього водного транспорту';
@@ -1939,12 +2063,55 @@
                 document.getElementById('editProjPhone').value = '+380 (44) 351-40-00';
                 document.getElementById('editProjEmail').value = 'support@dmvvt.gov.ua';
             }
-
+        
             const modal = document.getElementById('projectEditModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
 
+        function renderCardsIconSafe() {
+            if (typeof renderCards === 'function') {
+                renderCards();
+            }
+            const grid = document.getElementById('cardsGrid');
+            if (!grid) return;
+            grid.querySelectorAll('i[class*="fa-"]').forEach(el => {
+                if (el.closest('#iconPickerWrapper')) return;
+                const cls = el.getAttribute('class') || '';
+                const normalized = normalizeFaClass(cls.replace(/\bfa-solid\b/g, '').trim());
+                if (normalized && cls !== normalized) {
+                    el.setAttribute('class', normalized);
+                }
+            });
+        }
+        
+        function updateRoleUI() {
+            const authBtn = document.getElementById('authBtn');
+            const adminBadge = document.getElementById('adminBadge');
+            const adminFooterAction = document.getElementById('adminFooterAction');
+            const adminToolbar = document.getElementById('adminToolbar');
+        
+            if (isAdmin) {
+                authBtn.innerHTML = `<i class="fa-solid fa-right-from-bracket"></i> <span>Вийти (Адмін)</span>`;
+                authBtn.onclick = logoutAdmin;
+                adminBadge.classList.remove('hidden');
+                adminBadge.classList.add('flex');
+                adminFooterAction?.classList.remove('hidden');
+                adminToolbar?.classList.remove('hidden');
+            } else {
+                authBtn.innerHTML = `<i class="fa-solid fa-lock"></i> <span>🔑 Вхід Адміністратора</span>`;
+                authBtn.onclick = openLoginModal;
+                adminBadge.classList.add('hidden');
+                adminBadge.classList.remove('flex');
+                adminFooterAction?.classList.add('hidden');
+                adminToolbar?.classList.add('hidden');
+            }
+        
+            renderTabs();
+            renderCardsIconSafe();
+            updateModulesVisibility();
+        }
+        
         function closeProjectEditModal() {
             const modal = document.getElementById('projectEditModal');
             modal.classList.add('hidden');
