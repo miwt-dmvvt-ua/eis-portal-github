@@ -1,0 +1,1 @@
+php -r '$arr = include "list-of-all-font-awesome-icons.php.txt"; $out = []; foreach($arr as $k => $v) { $out[] = ["class" => $k, "label" => $v]; } file_put_contents("fa_icons.json", json_encode($out, JSON_UNESCAPED_UNICODE));'
