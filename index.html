@@ -706,17 +706,16 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-3 gap-2">
+               <div class="grid grid-cols-3 gap-2">
                     <div>
                         <label class="block font-semibold mb-1">Тип ресурсу</label>
                         <select id="editProjSiteType" class="w-full p-2 border rounded-lg bg-slate-100 dark:bg-slate-800"></select>
                     </div>
                     <div>
-                        <label class="block font-semibold mb-1">Іконка (FontAwesome)</label>
                         <div class="relative" id="iconPickerWrapper">
                             <label class="block font-semibold mb-1">Іконка (FontAwesome)</label>
                             <input type="hidden" id="editProjIcon" value="fas fa-globe">
-                        
+                
                             <button type="button" onclick="toggleIconPicker()"
                                     class="w-full p-2 border rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-between gap-2 text-left hover:border-amber-500 transition">
                                 <span class="flex items-center gap-2 min-w-0">
@@ -727,8 +726,7 @@
                                 </span>
                                 <i class="fa-solid fa-chevron-down text-[10px] text-muted-custom shrink-0"></i>
                             </button>
-                        
-                            <!-- Випадаючий список із пошуком та сіткою іконок -->
+                
                             <div id="iconPickerDropdown"
                                  class="hidden absolute left-0 right-0 mt-1 z-50 card-custom border border-slate-300 dark:border-slate-600 rounded-xl shadow-2xl p-2.5 w-72 sm:w-80">
                                 <div class="relative mb-2">
@@ -741,13 +739,14 @@
                                 <div id="iconPickerCount" class="text-[10px] text-muted-custom mt-1.5 text-right"></div>
                             </div>
                         </div>
-                      </div>
+                    </div>
                     <div>
                         <label class="block font-semibold mb-1">Колір акценту</label>
                         <input type="color" id="editProjColor" value="#0052CC" class="w-full h-9 p-1 border rounded-lg bg-slate-100 dark:bg-slate-800">
                     </div>
                 </div>
 
+                
                 <div>
                     <label class="block font-semibold mb-1">Теги (через кому)</label>
                     <input type="text" id="editProjTags" placeholder="АМПУ, Безпека, Звітність" class="w-full p-2 border rounded-lg bg-slate-100 dark:bg-slate-800">
