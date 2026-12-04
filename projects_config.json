@@ -57,7 +57,7 @@
         "Україна"
       ],
       "visible": true,
-      "order": 1,
+      "order": 2,
       "contactDept": "ДП «АМПУ»",
       "contactPerson": "—",
       "contactEmail": "info@uspa.gov.ua",
@@ -80,7 +80,7 @@
         "AIS"
       ],
       "visible": false,
-      "order": 1,
+      "order": 3,
       "contactDept": "IT",
       "contactPerson": "—",
       "contactEmail": "devtools@dmvvt.gov.ua",
@@ -102,7 +102,7 @@
       "contactEmail": "miwt-dmvvt-ua@proton.me",
       "contactPhone": "+380 (44) ___-__-__",
       "visible": true,
-      "order": 2,
+      "order": 4,
       "siteType": "dept"
     },
     {
@@ -121,7 +121,7 @@
         "Транспорт"
       ],
       "visible": true,
-      "order": 2,
+      "order": 5,
       "contactDept": "МІВТ / Мінвідновлення",
       "contactPerson": "—",
       "contactEmail": "—",
@@ -144,7 +144,7 @@
         "Погода"
       ],
       "visible": false,
-      "order": 2,
+      "order": 6,
       "contactDept": "IT",
       "contactPerson": "—",
       "contactEmail": "devtools@dmvvt.gov.ua",
@@ -166,7 +166,7 @@
       "contactEmail": "miwt-dmvvt-ua@proton.me",
       "contactPhone": "+380 (44) ___-__-__",
       "visible": true,
-      "order": 3,
+      "order": 7,
       "siteType": "dept"
     },
     {
@@ -185,7 +185,7 @@
         "АМПУ"
       ],
       "visible": true,
-      "order": 3,
+      "order": 8,
       "contactDept": "АМПУ",
       "contactPerson": "—",
       "contactEmail": "info@uspa.gov.ua",
@@ -208,7 +208,7 @@
         "Графіки"
       ],
       "visible": false,
-      "order": 3,
+      "order": 9,
       "contactDept": "IT",
       "contactPerson": "—",
       "contactEmail": "devtools@dmvvt.gov.ua",
@@ -230,7 +230,7 @@
       "contactEmail": "miwt-dmvvt-ua@proton.me",
       "contactPhone": "+380 (44) ___-__-__",
       "visible": true,
-      "order": 4,
+      "order": 10,
       "siteType": "dept"
     },
     {
@@ -251,7 +251,7 @@
         "STCW"
       ],
       "visible": true,
-      "order": 4,
+      "order": 11,
       "contactDept": "IMO",
       "contactPerson": "—",
       "contactEmail": "—",
@@ -274,7 +274,7 @@
         "UI"
       ],
       "visible": false,
-      "order": 4,
+      "order": 12,
       "contactDept": "IT",
       "contactPerson": "—",
       "contactEmail": "devtools@dmvvt.gov.ua",
@@ -296,7 +296,7 @@
       "contactEmail": "miwt-dmvvt-ua@proton.me",
       "contactPhone": "+380 (44) ___-__-__",
       "visible": true,
-      "order": 5,
+      "order": 13,
       "siteType": "dept"
     },
     {
@@ -316,7 +316,7 @@
         "PSC"
       ],
       "visible": true,
-      "order": 5,
+      "order": 14,
       "contactDept": "EMSA",
       "contactPerson": "—",
       "contactEmail": "information@emsa.europa.eu",
@@ -339,7 +339,7 @@
         "JS"
       ],
       "visible": false,
-      "order": 5,
+      "order": 15,
       "contactDept": "IT",
       "contactPerson": "—",
       "contactEmail": "devtools@dmvvt.gov.ua",
@@ -361,7 +361,7 @@
       "contactEmail": "miwt-dmvvt-ua@proton.me",
       "contactPhone": "+380 (44) ___-__-__",
       "visible": true,
-      "order": 6,
+      "order": 16,
       "siteType": "dept"
     },
     {
@@ -380,7 +380,7 @@
         "Судноплавство"
       ],
       "visible": true,
-      "order": 6,
+      "order": 17,
       "contactDept": "Danube Commission",
       "contactPerson": "—",
       "contactEmail": "secretariat@danubecom-intern.org",
@@ -403,7 +403,7 @@
         "Git"
       ],
       "visible": false,
-      "order": 6,
+      "order": 18,
       "contactDept": "IT",
       "contactPerson": "—",
       "contactEmail": "devtools@dmvvt.gov.ua",
@@ -427,7 +427,7 @@
       "contactPhone": "+380 (44) ___-__-__",
       "contactEmail": "miwt-dmvvt-ua@proton.me",
       "visible": true,
-      "order": 7,
+      "order": 19,
       "siteType": "dept"
     },
     {
@@ -446,7 +446,7 @@
         "Інспекції"
       ],
       "visible": true,
-      "order": 7,
+      "order": 20,
       "contactDept": "Paris MoU",
       "contactPerson": "—",
       "contactEmail": "—",
@@ -469,7 +469,7 @@
         "Геодані"
       ],
       "visible": false,
-      "order": 7,
+      "order": 21,
       "contactDept": "IT",
       "contactPerson": "—",
       "contactEmail": "devtools@dmvvt.gov.ua",
@@ -491,7 +491,7 @@
         "PSC"
       ],
       "visible": true,
-      "order": 8,
+      "order": 22,
       "contactDept": "BS MoU",
       "contactPerson": "—",
       "contactEmail": "—",
@@ -514,7 +514,7 @@
         "UI"
       ],
       "visible": false,
-      "order": 8,
+      "order": 23,
       "contactDept": "IT",
       "contactPerson": "—",
       "contactEmail": "devtools@dmvvt.gov.ua",
@@ -536,7 +536,7 @@
         "Судна"
       ],
       "visible": true,
-      "order": 9,
+      "order": 24,
       "contactDept": "—",
       "contactPerson": "—",
       "contactEmail": "—",
@@ -559,7 +559,7 @@
         "Dashboard"
       ],
       "visible": false,
-      "order": 9,
+      "order": 25,
       "contactDept": "IT",
       "contactPerson": "—",
       "contactEmail": "devtools@dmvvt.gov.ua",
@@ -581,7 +581,7 @@
         "Трекінг"
       ],
       "visible": true,
-      "order": 10,
+      "order": 26,
       "contactDept": "—",
       "contactPerson": "—",
       "contactEmail": "—",
@@ -604,7 +604,7 @@
         "Backend"
       ],
       "visible": false,
-      "order": 10,
+      "order": 27,
       "contactDept": "IT",
       "contactPerson": "—",
       "contactEmail": "devtools@dmvvt.gov.ua",
@@ -626,7 +626,7 @@
         "Логістика"
       ],
       "visible": true,
-      "order": 11,
+      "order": 28,
       "contactDept": "UNCTAD",
       "contactPerson": "—",
       "contactEmail": "—",
@@ -649,7 +649,7 @@
         "Автоматизація"
       ],
       "visible": false,
-      "order": 11,
+      "order": 29,
       "contactDept": "IT",
       "contactPerson": "—",
       "contactEmail": "devtools@dmvvt.gov.ua",
@@ -671,7 +671,7 @@
         "Міжнародне"
       ],
       "visible": true,
-      "order": 12,
+      "order": 30,
       "contactDept": "IAPH",
       "contactPerson": "—",
       "contactEmail": "info@iaphworldports.org",
@@ -694,7 +694,7 @@
         "SQL"
       ],
       "visible": false,
-      "order": 12,
+      "order": 31,
       "contactDept": "IT",
       "contactPerson": "—",
       "contactEmail": "devtools@dmvvt.gov.ua",
@@ -715,7 +715,7 @@
         "Довідник"
       ],
       "visible": true,
-      "order": 13,
+      "order": 32,
       "contactDept": "—",
       "contactPerson": "—",
       "contactEmail": "—",
@@ -738,7 +738,7 @@
         "Deploy"
       ],
       "visible": false,
-      "order": 13,
+      "order": 33,
       "contactDept": "IT",
       "contactPerson": "—",
       "contactEmail": "devtools@dmvvt.gov.ua",
@@ -760,7 +760,7 @@
         "ЄС"
       ],
       "visible": true,
-      "order": 14,
+      "order": 34,
       "contactDept": "CCNR",
       "contactPerson": "—",
       "contactEmail": "—",
@@ -783,7 +783,7 @@
         "Держава"
       ],
       "visible": true,
-      "order": 15,
+      "order": 35,
       "contactDept": "—",
       "contactPerson": "—",
       "contactEmail": "—",
@@ -806,7 +806,7 @@
         "Держава"
       ],
       "visible": true,
-      "order": 16,
+      "order": 36,
       "contactDept": "КМУ",
       "contactPerson": "—",
       "contactEmail": "—",
@@ -830,7 +830,7 @@
         "Моряки"
       ],
       "visible": true,
-      "order": 17,
+      "order": 37,
       "contactDept": "ILO",
       "contactPerson": "—",
       "contactEmail": "—",
@@ -854,7 +854,7 @@
         "Судна"
       ],
       "visible": true,
-      "order": 18,
+      "order": 38,
       "contactDept": "Equasis",
       "contactPerson": "—",
       "contactEmail": "—",
@@ -877,7 +877,7 @@
         "Конвенції"
       ],
       "visible": true,
-      "order": 19,
+      "order": 39,
       "contactDept": "UNECE",
       "contactPerson": "—",
       "contactEmail": "—",
@@ -901,7 +901,7 @@
         "ENC"
       ],
       "visible": true,
-      "order": 20,
+      "order": 40,
       "contactDept": "IHO",
       "contactPerson": "—",
       "contactEmail": "info@iho.int",
@@ -925,12 +925,88 @@
         "Інфраструктура"
       ],
       "visible": true,
-      "order": 21,
+      "order": 41,
       "contactDept": "ДП «АМПУ»",
       "contactPerson": "—",
       "contactEmail": "info@uspa.gov.ua",
       "contactPhone": "+380 (44) 324-00-78",
       "siteType": "danube"
+    },
+    {
+      "id": 217,
+      "title": "UA Water Transport Glossary",
+      "url": "https://blank.page/welcome",
+      "desc": "Глосарій термінів в сфері водного транспорту України",
+      "category": "dept",
+      "color": "#96cc00",
+      "icon": "fas fa-atlas",
+      "badge": "Нове",
+      "status": "У розробці",
+      "tags": [],
+      "contactDept": "Департамент морського та внутрішнього водного транспорту",
+      "contactPerson": "Відповідальний за реєстр",
+      "contactPhone": "+380 (44) ___-__-__",
+      "contactEmail": "miwt-dmvvt-ua@proton.me",
+      "visible": true,
+      "order": 42,
+      "siteType": "dept"
+    },
+    {
+      "id": 216,
+      "title": "Enterprise Q-Metrics",
+      "url": "https://blank.page/welcome",
+      "desc": "Інформація про фінансові результати підприємств щоквартально",
+      "category": "dept",
+      "color": "#0f172a",
+      "icon": "fas fa-calculator",
+      "badge": "Нове",
+      "status": "У розробці",
+      "tags": [],
+      "contactDept": "Департамент морського та внутрішнього водного транспорту",
+      "contactPerson": "Відповідальний за реєстр",
+      "contactPhone": "+380 (44) ___-__-__",
+      "contactEmail": "miwt-dmvvt-ua@proton.me",
+      "visible": true,
+      "order": 43,
+      "siteType": "dept"
+    },
+    {
+      "id": 215,
+      "title": "Sanctions Evasion Monitor",
+      "url": "https://blank.page/welcome",
+      "desc": "Інформація про реалізацію санкцій, виявлені спроби обходу санкцій",
+      "category": "dept",
+      "color": "#cc3300",
+      "icon": "fas fa-bug",
+      "badge": "Нове",
+      "status": "У розробці",
+      "tags": [],
+      "contactDept": "Департамент морського та внутрішнього водного транспорту",
+      "contactPerson": "Відповідальний за реєстр",
+      "contactPhone": "+380 (44) ___-__-__",
+      "contactEmail": "miwt-dmvvt-ua@proton.me",
+      "visible": true,
+      "order": 44,
+      "siteType": "dept"
+    },
+    {
+      "id": 218,
+      "title": "WFDR",
+      "url": "https://blank.page/welcome",
+      "desc": "Реєстр пошкоджень інфраструктури водного транспорту",
+      "category": "dept",
+      "color": "#0099cc",
+      "icon": "fas fa-house-damage",
+      "badge": "Нове",
+      "status": "У розробці",
+      "tags": [],
+      "contactDept": "Департамент морського та внутрішнього водного транспорту",
+      "contactPerson": "Відповідальний за реєстр",
+      "contactPhone": "+380 (44) 351-40-00",
+      "contactEmail": "support@dmvvt.gov.ua",
+      "visible": true,
+      "order": 45,
+      "siteType": "dept"
     }
   ]
 }
