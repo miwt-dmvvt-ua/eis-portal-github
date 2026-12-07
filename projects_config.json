@@ -19,6 +19,11 @@
       "id": "devtools",
       "name": "DevTools Екосистема",
       "icon": "fa-code-branch"
+    },
+    {
+      "id": "cat_1796636566965",
+      "name": "UCC-Директор",
+      "icon": "fa-folder"
     }
   ],
   "projects": [
@@ -1026,6 +1031,25 @@
       "visible": true,
       "order": 46,
       "siteType": "dept"
+    },
+    {
+      "id": 220,
+      "title": "Unified Command Center",
+      "url": "https://miwt-dmvvt-ua.github.io/DMVVTUnifiedCommandCenter/",
+      "desc": "Аналітична платформа",
+      "category": "cat_1796636566965",
+      "color": "#0052cc",
+      "icon": "fas fa-bold",
+      "badge": "Нове",
+      "status": "У розробці",
+      "tags": [],
+      "contactDept": "Департамент морського та внутрішнього водного транспорту",
+      "contactPerson": "Відповідальний за реєстр",
+      "contactPhone": "+380 (44) ___-__-__",
+      "contactEmail": "miwt-dmvvt-ua@proton.me",
+      "visible": true,
+      "order": 47,
+      "siteType": "other"
     }
   ]
 }
