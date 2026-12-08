@@ -1,0 +1,68 @@
+import datetime
+import json
+import re
+from urllib.parse import urljoin
+import requests
+from bs4 import BeautifulSoup
+
+URL = "https://mininfra.gov.ua/timeline?&type=posts&tag=vodniy-transport&type=posts&category_id=2"
+HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; EIS-Portal-Ticker/1.0)"}
+
+def parse_date(text: str):
+    # Підтримка форматів DD.MM.YYYY та YYYY-MM-DD
+    text = text.strip()
+    m1 = re.search(r"\b(\d{2})\.(\d{2})\.(\d{4})\b", text)
+    if m1:
+        d, m, y = map(int, m1.groups())
+        return datetime.datetime(y, m, d, tzinfo=datetime.timezone.utc)
+    m2 = re.search(r"\b(\d{4})-(\d{2})-(\d{2})\b", text)
+    if m2:
+        y, m, d = map(int, m2.groups())
+        return datetime.datetime(y, m, d, tzinfo=datetime.timezone.utc)
+    return None
+
+def main():
+    resp = requests.get(URL, headers=HEADERS, timeout=25)
+    resp.raise_for_status()
+    soup = BeautifulSoup(resp.text, "html.parser")
+
+    now = datetime.datetime.now(datetime.timezone.utc)
+    cutoff = now - datetime.timedelta(days=3)
+
+    recent_items = []
+    fallback_items = []
+    seen_titles = set()
+
+    for link in soup.select("a[href]"):
+        title = " ".join(link.get_text(" ", strip=True).split())
+        href = link.get("href", "")
+        if len(title) < 20 or title in seen_titles:
+            continue
+        if "/news/" not in href and "/posts/" not in href and "/timeline" not in href:
+            continue
+
+        parent_text = link.parent.get_text(" ", strip=True) if link.parent else title
+        dt = parse_date(parent_text)
+
+        seen_titles.add(title)
+        item = {
+            "title": title,
+            "url": urljoin(URL, href),
+            "published_at": dt.isoformat() if dt else None,
+        }
+        fallback_items.append(item)
+        if dt and dt >= cutoff:
+            recent_items.append(item)
+
+    result = recent_items if recent_items else fallback_items[:5]
+    payload = {
+        "updated_at": now.isoformat(),
+        "window_days": 3,
+        "count": len(result),
+        "items": result,
+    }
+    with open("news.json", "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+
+if __name__ == "__main__":
+    main()
