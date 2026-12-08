@@ -261,9 +261,10 @@
                 </span>
             </div>
         </div>
-        <button type="button" onclick="renderTicker()" title="Оновити стрічку" class="ml-2 hover:opacity-80 text-slate-900 text-xs shrink-0 p-1">
+        <button type="button" onclick="renderTicker(true)" title="Оновити стрічку" class="ml-2 hover:opacity-80 text-slate-900 text-xs shrink-0 p-1">
             <i class="fa-solid fa-rotate"></i>
         </button>
+        <button type="button" onclick="renderTicker()" title="Оновити стрічку" class="ml-2 hover:opacity-80 text-slate-900 text-xs shrink-0 p-1">
     </div>
 
     <!-- MAIN HEADER -->
@@ -1123,8 +1124,10 @@
             changeTheme(localStorage.getItem(STORAGE_KEYS.theme) || moduleConfig.defaultTheme);
             initUI();
             syncFromServerJson(false);
+            loadWaterTransportNews(false);
+            setInterval(() => loadWaterTransportNews(false), 15 * 60 * 1000);
         });
-
+        
         async function syncFromServerJson(forceNotify = false) {
             try {
                 const res = await fetch('./projects_config.json?v=' + Date.now(), { cache: 'no-store' });
@@ -1704,10 +1707,95 @@
             if (statusEl) statusEl.textContent = moduleConfig.weatherNavStatus || '● Навігація відкрита';
         }
 
-        // Ticker & Announcement
-        function renderTicker() {
+const NEWS_FEED_URL = './news.json';
+        const NEWS_ROTATE_MS = 12000; // інтервал перемикання на наступну новину (мс)
+
+        let tickerNewsQueue = [];
+        let tickerNewsIndex = 0;
+        let tickerRotateTimer = null;
+
+        function restartTickerAnimation(el) {
+            el.style.animation = 'none';
+            void el.offsetHeight;
+            el.style.animation = '';
+        }
+
+        function showNextTickerItem() {
             const el = document.getElementById('tickerMarquee');
-            if (el) el.innerText = moduleConfig.tickerText || DEFAULT_MODULE_CONFIG.tickerText;
+            if (!el) return;
+
+            if (!tickerNewsQueue.length) {
+                el.textContent = moduleConfig.tickerText || DEFAULT_MODULE_CONFIG.tickerText;
+                restartTickerAnimation(el);
+                return;
+            }
+
+            const total = tickerNewsQueue.length;
+            const current = tickerNewsQueue[tickerNewsIndex % total];
+            const counter = total > 1 ? `[${(tickerNewsIndex % total) + 1}/${total}] ` : '';
+
+            el.textContent = `${counter}${current.title}`;
+            restartTickerAnimation(el);
+
+            tickerNewsIndex = (tickerNewsIndex + 1) % total;
+        }
+
+        function startTickerRotation() {
+            if (tickerRotateTimer) {
+                clearInterval(tickerRotateTimer);
+                tickerRotateTimer = null;
+            }
+            showNextTickerItem();
+            if (tickerNewsQueue.length > 1) {
+                tickerRotateTimer = setInterval(showNextTickerItem, NEWS_ROTATE_MS);
+            }
+        }
+
+        async function loadWaterTransportNews(notifyUser = false) {
+            try {
+                const res = await fetch(`${NEWS_FEED_URL}?v=${Date.now()}`, { cache: 'no-store' });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
+                const rawItems = Array.isArray(data) ? data : (data.items || []);
+
+                const threeDaysAgo = Date.now() - 3 * 24 * 60 * 60 * 1000;
+                const recentItems = rawItems.filter(item => {
+                    if (!item || !item.title) return false;
+                    if (!item.published_at) return true;
+                    const ts = Date.parse(item.published_at);
+                    return Number.isNaN(ts) ? true : ts >= threeDaysAgo;
+                });
+
+                tickerNewsQueue = recentItems.length ? recentItems : rawItems.filter(x => x && x.title);
+                tickerNewsIndex = 0;
+                startTickerRotation();
+
+                if (notifyUser) {
+                    showToast(tickerNewsQueue.length ? 'Новини галузі оновлено' : 'Використано резервний текст стрічки');
+                }
+            } catch (err) {
+                console.warn('Не вдалося завантажити news.json:', err);
+                if (!tickerNewsQueue.length) {
+                    startTickerRotation();
+                }
+                if (notifyUser) {
+                    showToast('Не вдалося оновити news.json, показано поточний текст');
+                }
+            }
+        }
+
+        // Ticker & Announcement
+        function renderTicker(forceFetch = false) {
+            if (forceFetch) {
+                loadWaterTransportNews(true);
+                return;
+            }
+            if (tickerNewsQueue.length) {
+                showNextTickerItem();
+            } else {
+                const el = document.getElementById('tickerMarquee');
+                if (el) el.textContent = moduleConfig.tickerText || DEFAULT_MODULE_CONFIG.tickerText;
+            }
         }
 
         function renderAnnouncement() {
