@@ -1033,6 +1033,25 @@
       "siteType": "dept"
     },
     {
+      "id": 221,
+      "title": "OpsDashboard",
+      "url": "https://miwt-dmvvt-ua.github.io/ops-dashboard/",
+      "desc": "Оперативний дашборд Міністерства з відновлення, інфраструктури та транспорту України (Департамент морського та внутрішнього водного транспорту) для моніторингу показників КП «МПРС», ДП «АМПУ» та контуру PortSecurity (ISPS)",
+      "category": "cat_1796636566965",
+      "color": "#ce7464",
+      "icon": "fas fa-braille",
+      "badge": "Нове",
+      "status": "Працює",
+      "tags": [],
+      "contactDept": "Департамент морського та внутрішнього водного транспорту",
+      "contactPerson": "Відповідальний за реєстр",
+      "contactPhone": "+380 (44) ___-__-__",
+      "contactEmail": "miwt-dmvvt-ua@proton.me",
+      "visible": true,
+      "order": 47,
+      "siteType": "dept"
+    },
+    {
       "id": 220,
       "title": "Unified Command Center",
       "url": "https://miwt-dmvvt-ua.github.io/DMVVTUnifiedCommandCenter/",
@@ -1048,7 +1067,7 @@
       "contactPhone": "+380 (44) ___-__-__",
       "contactEmail": "miwt-dmvvt-ua@proton.me",
       "visible": true,
-      "order": 47,
+      "order": 48,
       "siteType": "other"
     }
   ]
