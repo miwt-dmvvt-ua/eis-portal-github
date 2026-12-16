@@ -1,22 +1,6 @@
 {
-  "updated_at": "2026-12-16T13:42:00+00:00",
+  "updated_at": "2026-12-16T13:49:35.967056+00:00",
   "window_days": 3,
-  "count": 3,
-  "items": [
-    {
-      "title": "Новина водного транспорту №1",
-      "url": "https://mininfra.gov.ua/timeline?type=posts&category_id=2&tag=vodniy-transport",
-      "published_at": "2026-12-16T10:00:00+00:00"
-    },
-    {
-      "title": "Новина водного транспорту №2",
-      "url": "https://mininfra.gov.ua/timeline?type=posts&category_id=2&tag=vodniy-transport",
-      "published_at": "2026-12-15T14:00:00+00:00"
-    },
-    {
-      "title": "Новина водного транспорту №3",
-      "url": "https://mininfra.gov.ua/timeline?type=posts&category_id=2&tag=vodniy-transport",
-      "published_at": "2026-12-14T09:00:00+00:00"
-    }
-  ]
+  "count": 0,
+  "items": []
 }
