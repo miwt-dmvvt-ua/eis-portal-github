@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-17T13:01:49.143227+00:00",
+  "updated_at": "2026-12-17T16:11:24.642474+00:00",
   "window_days": 14,
-  "count": 4,
+  "count": 3,
   "items": [
     {
-      "title": "\"Нібулон\" розробив модульний понтонний міст з секцій, які масштабуються до 500 метрів",
-      "url": "https://cfts.org.ua/news/2026/12/16/nibulon_rozrobiv_modulniy_pontonniy_mist_z_sektsiy_yaki_masshtabuyutsya_do_500_metriv_89159",
-      "published_at": "2026-12-16T00:00:00+00:00"
+      "title": "ЄС посилює боротьбу з тіньовим флотом рф: під санкціями страховики, оператори і порти",
+      "url": "https://cfts.org.ua/news/2026/12/17/es_posilyue_borotbu_z_tinovim_flotom_rf_pid_sanktsiyami_strakhoviki_operatori_i_porti_89188",
+      "published_at": "2026-12-17T00:00:00+00:00"
     },
     {
       "title": "Рада ЄС закликала посилити заходи проти \"тіньового флоту\" росії",
@@ -17,11 +17,6 @@
       "title": "\"Нова пошта\" планує інвестувати в човни та понтонні переправи, щоб забезпечити логістику",
       "url": "https://cfts.org.ua/news/2026/12/17/nova_poshta_planue_investuvati_v_chovni_ta_pontonni_perepravi_schob_zabezpechiti_logistiku_89172",
       "published_at": "2026-12-17T00:00:00+00:00"
-    },
-    {
-      "title": "У порту Валенсії під час перевантаження лопнув контейнер із 25 тис. літрів вина",
-      "url": "https://cfts.org.ua/news/2026/12/16/u_portu_valensi_pid_chas_perevantazhennya_lopnuv_konteyner_iz_25_tis_litriv_vina_89164",
-      "published_at": "2026-12-16T00:00:00+00:00"
     }
   ]
 }
