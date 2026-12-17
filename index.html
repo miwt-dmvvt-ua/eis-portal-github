@@ -163,11 +163,10 @@
         }
 
         .ps-kyiv-clock .clock-meta {
-            font-size: 0.65rem;
+            font-size: 0.6875rem;
             color: var(--gov-text-secondary);
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
+            display: inline-flex;
+            align-items: center;
         }
 
         .ps-brand-mark {
@@ -235,6 +234,7 @@
         }
 
         .ps-card {
+            min-width: 0;
             background-color: var(--gov-bg-secondary);
             border: 1px solid var(--gov-border-color);
             color: var(--gov-text-primary);
@@ -245,6 +245,7 @@
         body.ministry-theme .ps-card {
             position: relative;
             overflow: hidden;
+            min-width: 0;
             background: linear-gradient(180deg, var(--card-tint, #f3f8fd) 0%, #ffffff 84%);
             background-color: var(--card-tint, #f3f8fd);
             border: 1px solid var(--card-border-muted, #d4e2ef);
@@ -736,7 +737,7 @@
                     </button>
 
                     <!-- KYIV CLOCK -->
-                     <div id="kyivClock" class="ps-kyiv-clock" title="Київський час (Europe/Kyiv)">
+                    <div id="kyivClock" class="ps-kyiv-clock" title="Київський час (Europe/Kyiv)">
                         <i class="fa-regular fa-clock text-[#0b7a75] text-sm"></i>
                         <span id="kyivClockTime" class="clock-time">--:--</span>
                         <span id="kyivClockSub" class="clock-meta font-medium text-[#08625e]">---, --.--</span>
@@ -1277,7 +1278,7 @@
     <footer class="ps-footer gov-footer py-2.5 px-4 sm:px-6 lg:px-8 text-xs safe-pb">
         <div class="max-w-[1600px] mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
             <p class="leading-relaxed">
-                <span class="font-medium">ЄІС ДМВВТ · </span>   Міністерство з відновлення, інфраструктури та транспорту України · Департамент морського та внутрішнього водного транспорту · © 2026
+                <span class="font-medium"> · ЄІС ДМВВТ · </span>  Міністерство з відновлення, інфраструктури та транспорту України · Департамент морського та внутрішнього водного транспорту · © 2026
             </p>
             <div id="adminFooterAction" class="hidden">
                 <button type="button" onclick="openAdminPanelModal('projects')" class="px-3 py-1 rounded bg-white text-black hover:bg-[#0b7a75] hover:text-white transition flex items-center gap-1.5 text-xs font-medium">
@@ -1416,7 +1417,7 @@
         let analyticsChartInstance = null;
         let searchDebounceTimer = null;
 
-        /* Годинник Київського часу */
+        /* Годинник Київського часу (без секунд, з днем тижня і датою) */
         function updateKyivClock() {
             const timeEl = document.getElementById('kyivClockTime');
             const subEl = document.getElementById('kyivClockSub');
@@ -1953,7 +1954,7 @@
                         '<p class="text-xs ps-text-secondary truncate mt-0.5">' + escapeHtml(p.desc || p.url || '') + '</p>' +
                         '</div>' +
                         renderAdminBtns(p, visible) +
-                        '<a href="' + escapeHtml(p.url) + '" target="_blank" rel="noopener" onclick="logVisit(\'' + escapeHtml(p.title) + '\', \'' + escapeHtml(p.url) + '\')" class="ps-btn-primary px-3 py-1.5 text-xs shrink-0">Відкрити</a>' +
+                        '<a href="' + escapeHtml(p.url) + '" target="_blank" rel="noopener" onclick="logVisit(\'' + escapeHtml(p.title) + '\', \'' + escapeHtml(p.url) + '\')" class="ps-btn-primary px-3 py-1.5 text-xs shrink-0 whitespace-nowrap">Відкрити</a>' +
                         '</div>'
                     );
                 }).join('');
@@ -1969,7 +1970,7 @@
                         '<a href="' + escapeHtml(p.url) + '" target="_blank" rel="noopener" onclick="logVisit(\'' + escapeHtml(p.title) + '\', \'' + escapeHtml(p.url) + '\')" class="font-medium ps-text-primary hover:text-[#0b7a75] truncate flex-1">' + escapeHtml(p.title) + '</a>' +
                         '<span class="text-xs ps-text-secondary hidden sm:inline truncate max-w-[40%]">' + escapeHtml(p.desc || '') + '</span>' +
                         (isAdmin ? '<button type="button" onclick="toggleVisibility(' + p.id + ')" class="p-1 text-[#0b7a75]"><i class="fa-solid ' + (visible ? 'fa-eye' : 'fa-eye-slash') + '"></i></button>' : '') +
-                        '<a href="' + escapeHtml(p.url) + '" target="_blank" rel="noopener" onclick="logVisit(\'' + escapeHtml(p.title) + '\', \'' + escapeHtml(p.url) + '\')" class="text-[#0b7a75]"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>' +
+                        '<a href="' + escapeHtml(p.url) + '" target="_blank" rel="noopener" onclick="logVisit(\'' + escapeHtml(p.title) + '\', \'' + escapeHtml(p.url) + '\')" class="text-[#0b7a75] shrink-0"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>' +
                         '</div>'
                     );
                 }).join('');
@@ -1990,26 +1991,36 @@
                 const accentBorder = isTeal ? '#b8e3de' : '#b8e3de';
                 const tintBg = isTeal ? '#f1faf9' : '#f3f8fd';
                 const tintHover = isTeal ? '#e4f5f4' : '#e7f1fb';
+
+                const adminBar = isAdmin
+                    ? '<div class="flex items-center justify-between gap-1 mt-2.5 pt-2 border-t border-dashed border-[#d6e2ee] text-xs">' +
+                        '<span class="text-[11px] ps-text-secondary">Керування:</span>' +
+                        renderAdminBtns(p, visible) +
+                      '</div>'
+                    : '';
+
                 return (
-                    '<div style="--card-accent:' + escapeHtml(cardAccent) + ';--card-accent-soft:' + accentSoft + ';--card-accent-border:' + accentBorder + ';--card-tint:' + tintBg + ';--card-tint-hover:' + tintHover + ';--card-border-muted:#d6e2ee;" class="ps-card p-4 flex flex-col justify-between ' + (!visible ? 'opacity-65 border-dashed' : '') + '">' +
-                    '<div class="flex items-start gap-3">' +
+                    '<div style="--card-accent:' + escapeHtml(cardAccent) + ';--card-accent-soft:' + accentSoft + ';--card-accent-border:' + accentBorder + ';--card-tint:' + tintBg + ';--card-tint-hover:' + tintHover + ';--card-border-muted:#d6e2ee;" class="ps-card p-4 flex flex-col justify-between min-w-0 ' + (!visible ? 'opacity-65 border-dashed' : '') + '">' +
+                    '<div class="flex items-start gap-3 min-w-0">' +
                     '<div class="ps-card-icon w-9 h-9 rounded flex items-center justify-center text-sm shrink-0" style="color:' + escapeHtml(cardAccent) + ';"><i class="' + escapeHtml(normalizeFaClass(p.icon)) + '"></i></div>' +
                     '<div class="min-w-0 flex-1">' +
                     '<div class="flex items-start justify-between gap-2">' +
-                    '<a href="' + escapeHtml(p.url) + '" target="_blank" rel="noopener" onclick="logVisit(\'' + escapeHtml(p.title) + '\', \'' + escapeHtml(p.url) + '\')" class="text-sm font-medium ps-text-primary hover:text-[#0b7a75] transition leading-snug line-clamp-1" title="' + escapeHtml(p.title) + '">' + escapeHtml(p.title) + '</a>' +
-                    '<span class="text-[11px] px-2 py-0.5 rounded border font-medium shrink-0 ' + statusClass + '">' + escapeHtml(p.status || 'Працює') + '</span>' +
+                    '<a href="' + escapeHtml(p.url) + '" target="_blank" rel="noopener" onclick="logVisit(\'' + escapeHtml(p.title) + '\', \'' + escapeHtml(p.url) + '\')" class="text-sm font-medium ps-text-primary hover:text-[#0b7a75] transition leading-snug line-clamp-1 min-w-0" title="' + escapeHtml(p.title) + '">' + escapeHtml(p.title) + '</a>' +
+                    '<span class="text-[11px] px-2 py-0.5 rounded border font-medium shrink-0 whitespace-nowrap ' + statusClass + '">' + escapeHtml(p.status || 'Працює') + '</span>' +
                     '</div>' +
-                    '<div class="flex items-center gap-2 mt-0.5">' +
+                    '<div class="flex items-center gap-2 mt-0.5 flex-wrap">' +
                     (typeLabel ? '<span class="text-xs ps-text-secondary">' + escapeHtml(typeLabel) + '</span>' : '') +
                     (!visible ? '<span class="text-xs ps-text-secondary font-medium">• Приховано</span>' : '') +
                     '</div>' +
                     '<p class="text-xs ps-text-secondary mt-1.5 line-clamp-2 leading-relaxed">' + escapeHtml(p.desc || '') + '</p>' +
                     '</div>' +
                     '</div>' +
-                    '<div class="flex items-center justify-between gap-2 mt-3.5 pt-2.5 border-t border-[#d6e2ee] text-xs">' +
-                    (isAdmin ? renderAdminBtns(p, visible) : '') +
-                    '<button type="button" onclick="openContactModal(' + p.id + ')" class="ps-text-secondary hover:text-[#0b7a75] font-medium text-xs flex items-center gap-1 transition"><i class="fa-solid fa-headset"></i> Підтримка</button>' +
-                    '<a href="' + escapeHtml(p.url) + '" target="_blank" rel="noopener" onclick="logVisit(\'' + escapeHtml(p.title) + '\', \'' + escapeHtml(p.url) + '\')" class="ps-btn-primary px-3 py-1 text-xs flex items-center gap-1.5">Відкрити <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i></a>' +
+                    '<div class="mt-3.5 pt-2.5 border-t border-[#d6e2ee]">' +
+                    '<div class="flex items-center justify-between gap-2 text-xs">' +
+                    '<button type="button" onclick="openContactModal(' + p.id + ')" class="ps-text-secondary hover:text-[#0b7a75] font-medium text-xs flex items-center gap-1 transition whitespace-nowrap shrink-0"><i class="fa-solid fa-headset"></i> Підтримка</button>' +
+                    '<a href="' + escapeHtml(p.url) + '" target="_blank" rel="noopener" onclick="logVisit(\'' + escapeHtml(p.title) + '\', \'' + escapeHtml(p.url) + '\')" class="ps-btn-primary px-3 py-1 text-xs flex items-center gap-1.5 whitespace-nowrap shrink-0">Відкрити <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i></a>' +
+                    '</div>' +
+                    adminBar +
                     '</div>' +
                     '</div>'
                 );
