@@ -1,0 +1,105 @@
+name: Invalidate CI caches
+
+# Hard invalidation via GitHub Cache API.
+# Soft invalidation: bump CACHE_EPOCH in build-css.yml / warm-cache.yml (new key = old unused → TTL 7d).
+#
+# Permissions: actions: write is required to delete caches.
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "What to delete"
+        required: true
+        type: choice
+        options:
+          - tailwind
+          - pip
+          - all
+          - list-only
+        default: list-only
+      dry_run:
+        description: "Only list matching caches (no delete)"
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: invalidate-cache
+  cancel-in-progress: false
+
+jobs:
+  invalidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: List current caches
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "=== Actions caches in this repo ==="
+          gh api "repos/${{ github.repository }}/actions/caches?per_page=100" \
+            --jq '.actions_caches[] | "\(.id)\t\(.key)\t\(.ref // "-")\t\(.size_in_bytes)B\tlast=\(.last_accessed_at)"' \
+            || echo "(none or API unavailable)"
+
+      - name: Delete selected caches
+        if: inputs.target != 'list-only'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET: ${{ inputs.target }}
+          DRY: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          # Prefixes we use in EIS workflows
+          case "$TARGET" in
+            tailwind) PREFIXES="${RUNNER_OS:-Linux}-tailwind-" ;;
+            pip)      PREFIXES="setup-python-" ;;  # setup-python cache keys vary; also match common pip
+            all)      PREFIXES="${RUNNER_OS:-Linux}-tailwind- setup-python- pip-" ;;
+            *) echo "Unknown target"; exit 1 ;;
+          esac
+
+          # Also include explicit OS from runner
+          OS_PREFIX="Linux-tailwind-"
+          # Collect keys from API
+          mapfile -t KEYS < <(gh api "repos/${{ github.repository }}/actions/caches?per_page=100" \
+            --jq '.actions_caches[].key' 2>/dev/null | sort -u || true)
+
+          if [ ${#KEYS[@]} -eq 0 ]; then
+            echo "No caches found"
+            exit 0
+          fi
+
+          echo "Found keys:"
+          printf '  %s\n' "${KEYS[@]}"
+
+          deleted=0
+          for key in "${KEYS[@]}"; do
+            match=0
+            case "$TARGET" in
+              tailwind)
+                [[ "$key" == *tailwind* ]] && match=1
+                ;;
+              pip)
+                [[ "$key" == *pip* || "$key" == *setup-python* || "$key" == *Python* ]] && match=1
+                ;;
+              all)
+                match=1
+                ;;
+            esac
+            if [ "$match" -eq 1 ]; then
+              if [ "$DRY" = "true" ]; then
+                echo "[dry-run] would delete key: $key"
+              else
+                echo "Deleting key: $key"
+                # DELETE by key (may remove multiple entries with same key)
+                gh api --method DELETE \
+                  "repos/${{ github.repository }}/actions/caches?key=$(printf %s "$key" | jq -sRr @uri)" \
+                  && deleted=$((deleted+1)) || echo "  failed: $key"
+              fi
+            fi
+          done
+          echo "Done. deleted_ops=$deleted dry_run=$DRY"

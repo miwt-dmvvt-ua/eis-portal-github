@@ -1,0 +1,72 @@
+name: Warm CI caches (TTL keep-alive)
+
+# Restores caches (resets 7-day TTL). On miss: download + explicit save.
+
+on:
+  schedule:
+    - cron: "17 4 */3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: warm-cache
+  cancel-in-progress: true
+
+env:
+  TAILWIND_VERSION: "v4.3.5"
+  CACHE_EPOCH: "1"
+
+jobs:
+  warm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Restore Tailwind CLI cache
+        id: cache-tw
+        uses: actions/cache/restore@v4
+        with:
+          path: .tools/tailwindcss
+          key: ${{ runner.os }}-tailwind-${{ env.TAILWIND_VERSION }}-e${{ env.CACHE_EPOCH }}
+          restore-keys: |
+            ${{ runner.os }}-tailwind-${{ env.TAILWIND_VERSION }}-
+            ${{ runner.os }}-tailwind-
+
+      - name: Download Tailwind CLI on miss
+        if: steps.cache-tw.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p .tools
+          curl -fsSL "https://github.com/tailwindlabs/tailwindcss/releases/download/${TAILWIND_VERSION}/tailwindcss-linux-x64" \
+            -o .tools/tailwindcss
+          chmod +x .tools/tailwindcss
+
+      - name: Save Tailwind CLI cache on miss
+        if: steps.cache-tw.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .tools/tailwindcss
+          key: ${{ runner.os }}-tailwind-${{ env.TAILWIND_VERSION }}-e${{ env.CACHE_EPOCH }}
+
+      - name: Verify Tailwind binary
+        run: |
+          test -x .tools/tailwindcss
+          ./.tools/tailwindcss --help >/dev/null
+          echo "tailwind cache-hit=${{ steps.cache-tw.outputs.cache-hit }}"
+
+      - name: Setup Python + restore pip cache
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: scripts/requirements.txt
+
+      - name: pip install (keeps pip cache warm)
+        run: pip install -r scripts/requirements.txt
+
+      - name: Summary
+        run: |
+          echo "Cache keep-alive done (epoch=${CACHE_EPOCH}, tw_hit=${{ steps.cache-tw.outputs.cache-hit }})"

@@ -1,0 +1,124 @@
+name: Publish projects_config
+
+# Safer than writing files from the browser via Contents API:
+# 1) Admin UI sends repository_dispatch with client_payload.config
+# 2) This workflow validates payload and commits with GITHUB_TOKEN
+# 3) Optional: set repo secret PUBLISH_SECRET and send the same value in payload.secret
+#
+# Limits (GitHub): client_payload ≤ 64 KB, ≤ 10 top-level keys.
+# projects_config.json is typically ~30–40 KB → OK as a single key.
+
+on:
+  repository_dispatch:
+    types: [publish-projects-config]
+  workflow_dispatch:
+    inputs:
+      note:
+        description: "Optional commit note (manual run does not change config)"
+        required: false
+        default: "manual trigger only — no config update"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-config
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Guard — only repository_dispatch updates the file
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          echo "Manual workflow_dispatch does not update projects_config.json."
+          echo "Use the portal admin «Опублікувати на GitHub» button (repository_dispatch)."
+          echo "Note: ${{ inputs.note }}"
+
+      - name: Optional shared-secret check
+        if: github.event_name == 'repository_dispatch'
+        env:
+          EXPECTED: ${{ secrets.PUBLISH_SECRET }}
+          GOT: ${{ github.event.client_payload.secret }}
+        run: |
+          if [ -n "$EXPECTED" ]; then
+            if [ "$GOT" != "$EXPECTED" ]; then
+              echo "::error::PUBLISH_SECRET mismatch or missing in client_payload.secret"
+              exit 1
+            fi
+            echo "Shared secret OK"
+          else
+            echo "PUBLISH_SECRET not set — skipping secret check"
+          fi
+
+      - name: Write projects_config.json from payload
+        if: github.event_name == 'repository_dispatch'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const payload = context.payload.client_payload || {};
+            const config = payload.config;
+            if (!config || typeof config !== 'object') {
+              core.setFailed('client_payload.config is missing or not an object');
+              return;
+            }
+            if (!Array.isArray(config.categories) || !Array.isArray(config.projects)) {
+              core.setFailed('config must contain categories[] and projects[]');
+              return;
+            }
+            // Normalize order
+            config.projects = config.projects
+              .slice()
+              .sort((a, b) => (a.order || 0) - (b.order || 0));
+            const text = JSON.stringify(config, null, 2) + '\n';
+            fs.writeFileSync('projects_config.json', text, 'utf8');
+            core.info(`Wrote projects_config.json (${text.length} bytes, ${config.projects.length} projects)`);
+
+      - name: Validate JSON
+        if: github.event_name == 'repository_dispatch'
+        run: |
+          python -m json.tool projects_config.json > /dev/null
+          python - << 'PY'
+          import json
+          data = json.load(open("projects_config.json", encoding="utf-8"))
+          ids = [p.get("id") for p in data["projects"]]
+          if len(ids) != len(set(ids)):
+              raise SystemExit("duplicate project ids")
+          print("validation OK")
+          PY
+
+      - name: Commit and push (with rebase protection)
+        if: github.event_name == 'repository_dispatch'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
+          git add projects_config.json
+          if git diff --staged --quiet; then
+            echo "No changes in projects_config.json"
+          else
+            MSG="${{ github.event.client_payload.message }}"
+            if [ -z "$MSG" ]; then MSG="chore: update projects_config.json via admin dispatch"; fi
+            # sanitize multiline
+            MSG=$(echo "$MSG" | head -c 200 | tr '\n' ' ')
+            git commit -m "$MSG"
+
+            # Rebase and retry push up to 3 times if news/css bot pushed concurrently
+            BRANCH=$(git rev-parse --abbrev-ref HEAD)
+            for i in 1 2 3; do
+              git pull --rebase origin "$BRANCH"
+              if git push origin "$BRANCH"; then
+                echo "Published projects_config.json"
+                exit 0
+              fi
+              echo "Push attempt $i failed, retrying in 2s..."
+              sleep 2
+            done
+            echo "::error::Failed to push projects_config.json after 3 attempts"
+            exit 1
+          fi

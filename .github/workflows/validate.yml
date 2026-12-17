@@ -1,0 +1,66 @@
+name: Validate JSON configs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "projects_config.json"
+      - "news.json"
+      - "fa_icons.json"
+      - ".github/workflows/validate.yml"
+  pull_request:
+    paths:
+      - "projects_config.json"
+      - "news.json"
+      - "fa_icons.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-json:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate projects_config.json
+        run: |
+          python -m json.tool projects_config.json > /tmp/pc.json
+          python - << 'PY'
+          import json, sys
+          data = json.load(open("projects_config.json", encoding="utf-8"))
+          assert "categories" in data, "missing categories"
+          assert "projects" in data, "missing projects"
+          assert isinstance(data["categories"], list)
+          assert isinstance(data["projects"], list)
+          ids = [p.get("id") for p in data["projects"]]
+          assert len(ids) == len(set(ids)), "duplicate project ids"
+          print(f"OK: {len(data['categories'])} categories, {len(data['projects'])} projects")
+          PY
+
+      - name: Validate news.json
+        run: |
+          python -m json.tool news.json > /dev/null
+          python - << 'PY'
+          import json
+          data = json.load(open("news.json", encoding="utf-8"))
+          assert "items" in data
+          assert isinstance(data["items"], list)
+          for i, it in enumerate(data["items"]):
+              assert "title" in it and "url" in it, f"item {i} incomplete"
+          print(f"OK: {len(data['items'])} news items")
+          PY
+
+      - name: Validate fa_icons.json (if present)
+        run: |
+          if [ -f fa_icons.json ]; then
+            python -m json.tool fa_icons.json > /dev/null
+            echo "OK: fa_icons.json"
+          else
+            echo "skip: no fa_icons.json"
+          fi

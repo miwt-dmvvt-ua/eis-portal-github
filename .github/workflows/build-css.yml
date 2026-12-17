@@ -7,44 +7,101 @@ on:
     paths:
       - "index.html"
       - "src/input.css"
+      - "input.css"
+      - "src/**/*.css"
       - ".github/workflows/build-css.yml"
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: build-css-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TAILWIND_VERSION: "v4.3.5"
+  CACHE_EPOCH: "2"
+
 jobs:
   build-css:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Download Tailwind Standalone CLI
+      - name: Restore Tailwind CLI cache
+        id: cache-tw
+        uses: actions/cache/restore@v4
+        with:
+          path: .tools/tailwindcss
+          key: ${{ runner.os }}-tailwind-${{ env.TAILWIND_VERSION }}-e${{ env.CACHE_EPOCH }}
+          restore-keys: |
+            ${{ runner.os }}-tailwind-${{ env.TAILWIND_VERSION }}-
+            ${{ runner.os }}-tailwind-
+
+      - name: Download Tailwind CLI (on cache miss)
+        if: steps.cache-tw.outputs.cache-hit != 'true'
         run: |
-          curl -sL "https://github.com/tailwindlabs/tailwindcss/releases/latest/download/tailwindcss-linux-x64" -o tailwindcss
-          chmod +x tailwindcss
+          mkdir -p .tools
+          curl -fsSL "https://github.com/tailwindlabs/tailwindcss/releases/download/${TAILWIND_VERSION}/tailwindcss-linux-x64" \
+            -o .tools/tailwindcss
+          chmod +x .tools/tailwindcss
+          ./.tools/tailwindcss --help >/dev/null
 
-      - name: Ensure input.css exists
+      - name: Save Tailwind CLI cache
+        if: steps.cache-tw.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .tools/tailwindcss
+          key: ${{ runner.os }}-tailwind-${{ env.TAILWIND_VERSION }}-e${{ env.CACHE_EPOCH }}
+
+      - name: Sync input.css into src/input.css if root input.css is newer
         run: |
           mkdir -p src dist
-          if [ ! -f src/input.css ]; then
-            echo '@import "tailwindcss";' > src/input.css
+          if [ -f "input.css" ]; then
+            cp input.css src/input.css
+          elif [ ! -f "src/input.css" ]; then
+            printf '%s\n' '@import "tailwindcss";' '@source "../index.html";' > src/input.css
           fi
 
       - name: Compile minified CSS
-        run: ./tailwindcss -i ./src/input.css -o ./dist/output.css --minify
+        run: ./.tools/tailwindcss -i ./src/input.css -o ./dist/output.css --minify
 
-      - name: Clean up temporary CLI binary
-        run: rm -f tailwindcss
+      - name: Upload CSS artifact (manual runs only)
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v5
+        with:
+          name: dist-output-css
+          path: dist/output.css
+          retention-days: 3
+          compression-level: 9
+          if-no-files-found: error
+
+      - name: Upload CSS debug on failure
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: css-build-debug
+          path: |
+            src/input.css
+            dist/output.css
+          retention-days: 3
+          compression-level: 9
+          if-no-files-found: warn
 
       - name: Commit updated output.css if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dist/output.css
-          if ! git diff --staged --quiet; then
-            git commit -m "chore: build dist/output.css"
+          grep -qxF '.tools/' .gitignore 2>/dev/null || echo '.tools/' >> .gitignore
+          git add dist/output.css src/input.css .gitignore || true
+          if git diff --staged --quiet; then
+            echo "No CSS changes to commit"
+          else
+            git commit -m "chore: build dist/output.css (${TAILWIND_VERSION})"
             git push
           fi

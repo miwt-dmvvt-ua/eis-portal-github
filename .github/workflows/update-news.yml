@@ -3,24 +3,84 @@ name: Update Water Transport News
 on:
   schedule:
     - cron: "0 * * * *"
-  workflow_dispatch: {}
+  workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: update-news
+  cancel-in-progress: false
+
 jobs:
   update-news:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install requests beautifulsoup4
-      - run: python scripts/fetch_news.py
-      - run: |
+          cache: "pip"
+          cache-dependency-path: scripts/requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r scripts/requirements.txt
+
+      - name: Fetch news
+        id: fetch
+        run: python scripts/fetch_news.py
+
+      - name: Validate news.json
+        run: |
+          python -m json.tool news.json > /dev/null
+          python - << 'PY'
+          import json, sys
+          data = json.load(open("news.json", encoding="utf-8"))
+          items = data.get("items") or []
+          print(f"items={len(items)} updated_at={data.get('updated_at')}")
+          if not isinstance(items, list):
+              sys.exit("items is not a list")
+          for i, it in enumerate(items):
+              if not it.get("title") or not it.get("url"):
+                  sys.exit(f"item {i} missing title/url")
+          PY
+
+      # Success: only on manual dispatch (hourly push already commits news.json)
+      - name: Upload news.json (manual runs only)
+        if: success() && github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v5
+        with:
+          name: news-json
+          path: news.json
+          retention-days: 2
+          compression-level: 9
+          if-no-files-found: warn
+
+      # Failure: minimal debug pack (no full HTML pages)
+      - name: Upload news debug on failure
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: news-fetch-debug
+          path: |
+            news.json
+            scripts/requirements.txt
+          retention-days: 5
+          compression-level: 9
+          if-no-files-found: warn
+
+      - name: Commit if changed
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add news.json
-          git diff --staged --quiet || git commit -m "chore: update 3-day water transport news"
-          git push
+          if git diff --staged --quiet; then
+            echo "No news changes"
+          else
+            git commit -m "chore: update water transport news feed"
+            git push
+          fi
