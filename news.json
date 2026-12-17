@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-17T10:27:09.837471+00:00",
+  "updated_at": "2026-12-17T13:01:49.143227+00:00",
   "window_days": 14,
   "count": 4,
   "items": [
@@ -9,18 +9,18 @@
       "published_at": "2026-12-16T00:00:00+00:00"
     },
     {
+      "title": "Рада ЄС закликала посилити заходи проти \"тіньового флоту\" росії",
+      "url": "https://cfts.org.ua/news/2026/12/17/rada_es_zaklikala_posiliti_zakhodi_proti_tinovogo_flotu_rosi_89178",
+      "published_at": "2026-12-17T00:00:00+00:00"
+    },
+    {
+      "title": "\"Нова пошта\" планує інвестувати в човни та понтонні переправи, щоб забезпечити логістику",
+      "url": "https://cfts.org.ua/news/2026/12/17/nova_poshta_planue_investuvati_v_chovni_ta_pontonni_perepravi_schob_zabezpechiti_logistiku_89172",
+      "published_at": "2026-12-17T00:00:00+00:00"
+    },
+    {
       "title": "У порту Валенсії під час перевантаження лопнув контейнер із 25 тис. літрів вина",
       "url": "https://cfts.org.ua/news/2026/12/16/u_portu_valensi_pid_chas_perevantazhennya_lopnuv_konteyner_iz_25_tis_litriv_vina_89164",
-      "published_at": "2026-12-16T00:00:00+00:00"
-    },
-    {
-      "title": "Royal Caribbean замовила у Фінляндії два круїзні лайнери вартістю 4,3 млрд доларів",
-      "url": "https://cfts.org.ua/news/2026/12/16/royal_caribbean_zamovila_u_finlyandi_dva_kruzni_layneri_vartistyu_43_mlrd_dolariv_89153",
-      "published_at": "2026-12-16T00:00:00+00:00"
-    },
-    {
-      "title": "До порту Гетеборг прибув найпотужніший у світі електричний ескортний буксир",
-      "url": "https://cfts.org.ua/news/2026/12/16/do_portu_geteborg_pribuv_naypotuzhnishiy_u_sviti_elektrichniy_eskortniy_buksir_89152",
       "published_at": "2026-12-16T00:00:00+00:00"
     }
   ]
