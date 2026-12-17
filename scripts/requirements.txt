@@ -1,0 +1,4 @@
+# pip cache key follows this file hash (setup-python).
+# Changing any pin below invalidates the pip cache automatically.
+requests>=2.31.0
+beautifulsoup4>=4.12.0

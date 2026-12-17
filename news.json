@@ -1,6 +1,27 @@
 {
-  "updated_at": "2026-12-17T09:05:58.016050+00:00",
-  "window_days": 3,
-  "count": 0,
-  "items": []
+  "updated_at": "2026-12-17T10:27:09.837471+00:00",
+  "window_days": 14,
+  "count": 4,
+  "items": [
+    {
+      "title": "\"Нібулон\" розробив модульний понтонний міст з секцій, які масштабуються до 500 метрів",
+      "url": "https://cfts.org.ua/news/2026/12/16/nibulon_rozrobiv_modulniy_pontonniy_mist_z_sektsiy_yaki_masshtabuyutsya_do_500_metriv_89159",
+      "published_at": "2026-12-16T00:00:00+00:00"
+    },
+    {
+      "title": "У порту Валенсії під час перевантаження лопнув контейнер із 25 тис. літрів вина",
+      "url": "https://cfts.org.ua/news/2026/12/16/u_portu_valensi_pid_chas_perevantazhennya_lopnuv_konteyner_iz_25_tis_litriv_vina_89164",
+      "published_at": "2026-12-16T00:00:00+00:00"
+    },
+    {
+      "title": "Royal Caribbean замовила у Фінляндії два круїзні лайнери вартістю 4,3 млрд доларів",
+      "url": "https://cfts.org.ua/news/2026/12/16/royal_caribbean_zamovila_u_finlyandi_dva_kruzni_layneri_vartistyu_43_mlrd_dolariv_89153",
+      "published_at": "2026-12-16T00:00:00+00:00"
+    },
+    {
+      "title": "До порту Гетеборг прибув найпотужніший у світі електричний ескортний буксир",
+      "url": "https://cfts.org.ua/news/2026/12/16/do_portu_geteborg_pribuv_naypotuzhnishiy_u_sviti_elektrichniy_eskortniy_buksir_89152",
+      "published_at": "2026-12-16T00:00:00+00:00"
+    }
+  ]
 }

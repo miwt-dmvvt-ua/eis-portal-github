@@ -1,0 +1,224 @@
+@import "tailwindcss";
+@source "../index.html";
+
+/* ═══════════════════════════════════════════════════════════
+   ЄІС ДМВВТ — Уніфікована світла держтема (згідно з index.html)
+   ═══════════════════════════════════════════════════════════ */
+:root {
+  --gov-bg: #f3f5f8;
+  --gov-surface: #ffffff;
+  --gov-border: #e0e4ea;
+  --gov-text: #000000;
+  --gov-muted: #666666;
+  --gov-accent: #0b7a75;
+  --gov-accent-hover: #08625e;
+  --gov-accent-soft: #e4f4f2;
+}
+
+html,
+body {
+  background-color: var(--gov-bg);
+  color: var(--gov-text);
+  padding-bottom: 64px;
+}
+
+/* Шапка порталу */
+header {
+  background-color: var(--gov-surface);
+  color: var(--gov-text);
+  border-bottom: 1px solid var(--gov-border);
+}
+
+header input {
+  background-color: var(--gov-surface);
+  border-color: var(--gov-border);
+  color: var(--gov-text);
+  border-radius: 6px;
+}
+
+header input::placeholder {
+  color: var(--gov-muted);
+}
+
+header button {
+  background-color: var(--gov-surface);
+  border-color: var(--gov-border);
+  color: var(--gov-text);
+  border-radius: 6px;
+}
+
+header button:hover {
+  background-color: var(--gov-bg);
+  border-color: var(--gov-accent);
+  color: var(--gov-accent);
+}
+
+/* Панель управління адміністратора */
+#adminToolbar .flex-wrap > button {
+  background-color: var(--gov-surface);
+  color: var(--gov-text);
+  border: 1px solid var(--gov-border);
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+#adminToolbar .flex-wrap > button:hover {
+  background-color: var(--gov-bg);
+  border-color: var(--gov-accent);
+  color: var(--gov-accent);
+}
+
+/* Головна дія: Додати проєкт */
+button[onclick*="openProjectEditModal"],
+button[onclick*="openProjectModal"],
+button[onclick*="addProject"] {
+  background-color: var(--gov-accent);
+  border-color: var(--gov-accent);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+button[onclick*="openProjectEditModal"]:hover,
+button[onclick*="openProjectModal"]:hover,
+button[onclick*="addProject"]:hover {
+  background-color: var(--gov-accent-hover);
+  border-color: var(--gov-accent-hover);
+}
+
+/* Дія публікації: Опублікувати на GitHub */
+button[onclick*="publishProjectsConfigToGitHub"],
+button[onclick*="publishToGitHub"],
+button[onclick*="publishConfig"] {
+  background-color: var(--gov-text);
+  border-color: var(--gov-text);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+button[onclick*="publishProjectsConfigToGitHub"]:hover,
+button[onclick*="publishToGitHub"]:hover,
+button[onclick*="publishConfig"]:hover {
+  background-color: var(--gov-accent);
+  border-color: var(--gov-accent);
+}
+
+/* Картки проєктів та кнопки відкриття */
+.portal-card {
+  background-color: var(--gov-surface);
+  border-color: var(--gov-border);
+  border-radius: 8px;
+}
+
+.portal-card:hover {
+  border-color: var(--gov-accent);
+}
+
+.portal-card a[target="_blank"] {
+  background-color: var(--gov-accent);
+  color: #ffffff;
+  border-radius: 6px;
+  transition: background-color 0.15s ease;
+}
+
+.portal-card a[target="_blank"]:hover {
+  background-color: var(--gov-accent-hover);
+}
+
+/* Нижній фіксований світлий футер */
+footer,
+.app-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  z-index: 40;
+  background-color: var(--gov-surface);
+  opacity: 1;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  color: var(--gov-muted);
+  border-top: 1px solid var(--gov-border);
+  padding: 8px 16px;
+}
+
+footer > div,
+footer .container {
+  background-color: transparent;
+  opacity: 1;
+}
+
+
+.bg-\[\#0b7a75\] *,
+.bg-\[\#004c94\] *,
+.bg-\[\#08625e\] *,
+.bg-\[\#0b7a75\] *,
+.bg-\[\#0a1628\] * {
+  color: #ffffff !important;
+}
+
+/* Unified marine-teal accent where white text appears across the project */
+.bg-\[\#0055a5\],
+.bg-\[\#004c94\],
+.bg-\[\#003e7a\],
+.bg-\[\#0a1628\],
+.bg-\[\#0b7a75\] {
+  background-color: #0b7a75 !important;
+  border-color: #08625e !important;
+  color: #ffffff !important;
+}
+
+.bg-\[\#0055a5\]:hover,
+.bg-\[\#004c94\]:hover,
+.bg-\[\#003e7a\]:hover,
+.bg-\[\#0a1628\]:hover,
+.bg-\[\#0b7a75\]:hover,
+.hover\:bg-\[\#0055a5\]:hover {
+  background-color: #08625e !important;
+  border-color: #08625e !important;
+  color: #ffffff !important;
+}
+
+.bg-\[\#0055a5\] *,
+.bg-\[\#004c94\] *,
+.bg-\[\#003e7a\] *,
+.bg-\[\#0a1628\] *,
+.bg-\[\#0b7a75\] *,
+.ps-btn-primary,
+.ps-btn-primary *,
+.ps-btn-accent,
+.ps-btn-accent *,
+.ps-ticker-badge,
+.ps-ticker-badge *,
+.ps-brand-mark,
+.ps-brand-mark * {
+  color: #ffffff !important;
+}
+
+.ps-btn-primary,
+.gov-btn {
+  background: linear-gradient(135deg, #0b7a75 0%, #09625e 100%) !important;
+  border-color: #08625e !important;
+}
+
+.ps-btn-primary:hover,
+.gov-btn:hover {
+  background: linear-gradient(135deg, #0d8b85 0%, #08625e 100%) !important;
+  border-color: #08625e !important;
+}
+
+.ps-ticker-badge,
+.ps-brand-mark {
+  background: linear-gradient(135deg, #0b7a75 0%, #06524e 100%) !important;
+}
+
+.text-\[\#0055a5\],
+.ps-accent-text,
+.hover\:text-\[\#0055a5\]:hover {
+  color: #0b7a75 !important;
+}
+
+.border-\[\#0055a5\],
+.hover\:border-\[\#0055a5\]:hover {
+  border-color: #0b7a75 !important;
+}
