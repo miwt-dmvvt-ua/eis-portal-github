@@ -156,22 +156,22 @@
       "visible": false
     },
     {
-      "badge": "Звіти АМПУ та МПРС",
+      "badge": "Нове",
       "category": "dept",
-      "color": "#0055a5",
+      "color": "#0d827d",
       "contactDept": "Департамент морського та внутрішнього водного транспорту",
       "contactEmail": "miwt-dmvvt-ua@proton.me",
       "contactPerson": "Відповідальний за реєстр",
       "contactPhone": "+380 (44) ___-__-__",
-      "desc": "Оперативна звітність та аналітичні зведення підрозділів",
-      "icon": "fa-solid fa-chart-pie",
-      "id": 5,
+      "desc": "Моніторинг пошкоджених суден та плавзасобів унаслідок обстрілів рф",
+      "icon": "fas fa-house-damage",
+      "id": 218,
       "order": 7,
       "siteType": "dept",
       "status": "Працює",
       "tags": [],
-      "title": "Ops-Reporting",
-      "url": "https://miwt-dmvvt-ua.github.io/Ops-Reporting/",
+      "title": "VesselDamageMonitor",
+      "url": "https://miwt-dmvvt-ua.github.io/VesselDamageMonitor/",
       "visible": true
     },
     {
@@ -220,22 +220,22 @@
       "visible": false
     },
     {
-      "badge": "Каталог",
+      "badge": "Звіти АМПУ та МПРС",
       "category": "dept",
-      "color": "#004687",
+      "color": "#0055a5",
       "contactDept": "Департамент морського та внутрішнього водного транспорту",
       "contactEmail": "miwt-dmvvt-ua@proton.me",
       "contactPerson": "Відповідальний за реєстр",
       "contactPhone": "+380 (44) ___-__-__",
-      "desc": "Каталог НПА та НД - МВВТ України · станом на 10.07.2026",
-      "icon": "fas fa-book",
-      "id": 4,
+      "desc": "Оперативна звітність та аналітичні зведення підрозділів",
+      "icon": "fa-solid fa-chart-pie",
+      "id": 5,
       "order": 10,
       "siteType": "dept",
       "status": "Працює",
       "tags": [],
-      "title": "Catalog-UA-MIWT-NPA",
-      "url": "https://miwt-dmvvt-ua.github.io/Catalog-UA-MIWT-NPA/",
+      "title": "Ops-Reporting",
+      "url": "https://miwt-dmvvt-ua.github.io/Ops-Reporting/",
       "visible": true
     },
     {
@@ -286,22 +286,24 @@
       "visible": false
     },
     {
-      "badge": "Технічні роботи",
+      "badge": "Нове",
       "category": "dept",
       "color": "#0b7a75",
       "contactDept": "Департамент морського та внутрішнього водного транспорту",
       "contactEmail": "miwt-dmvvt-ua@proton.me",
       "contactPerson": "Відповідальний за реєстр",
       "contactPhone": "+380 (44) ___-__-__",
-      "desc": "Консолідований довідник : Стан виконання міжнародних інструментів у сфері водного транспорту України · станом на 30.07.2026",
-      "icon": "fa-solid fa-address-book",
-      "id": 3,
+      "desc": "Зведена аналітика вантажообігу морських портів",
+      "icon": "fas fa-balance-scale-left",
+      "id": 208,
       "order": 13,
       "siteType": "dept",
       "status": "Працює",
-      "tags": [],
-      "title": "Directory",
-      "url": "https://miwt-dmvvt-ua.github.io/Directory/",
+      "tags": [
+        "Аналітика"
+      ],
+      "title": "DataPort",
+      "url": "https://miwt-dmvvt-ua.github.io/DataPort/",
       "visible": true
     },
     {
@@ -351,22 +353,22 @@
       "visible": false
     },
     {
-      "badge": "Нове",
+      "badge": "Каталог",
       "category": "dept",
-      "color": "#0d827d",
+      "color": "#004687",
       "contactDept": "Департамент морського та внутрішнього водного транспорту",
       "contactEmail": "miwt-dmvvt-ua@proton.me",
       "contactPerson": "Відповідальний за реєстр",
       "contactPhone": "+380 (44) ___-__-__",
-      "desc": "Глосарій термінів в сфері водного транспорту України",
-      "icon": "fas fa-atlas",
-      "id": 217,
+      "desc": "Каталог НПА та НД - МВВТ України · станом на 10.07.2026",
+      "icon": "fas fa-book",
+      "id": 4,
       "order": 16,
       "siteType": "dept",
       "status": "Працює",
       "tags": [],
-      "title": "UA Water Transport Glossary",
-      "url": "https://miwt-dmvvt-ua.github.io/UA-Water-Transport-Glossary/",
+      "title": "Catalog-UA-MIWT-NPA",
+      "url": "https://miwt-dmvvt-ua.github.io/Catalog-UA-MIWT-NPA/",
       "visible": true
     },
     {
@@ -415,24 +417,22 @@
       "visible": false
     },
     {
-      "badge": "Нове",
+      "badge": "Технічні роботи",
       "category": "dept",
       "color": "#0b7a75",
       "contactDept": "Департамент морського та внутрішнього водного транспорту",
       "contactEmail": "miwt-dmvvt-ua@proton.me",
       "contactPerson": "Відповідальний за реєстр",
       "contactPhone": "+380 (44) ___-__-__",
-      "desc": "Зведена аналітика вантажообігу морських портів",
-      "icon": "fas fa-balance-scale-left",
-      "id": 208,
+      "desc": "Консолідований довідник : Стан виконання міжнародних інструментів у сфері водного транспорту України · станом на 30.07.2026",
+      "icon": "fa-solid fa-address-book",
+      "id": 3,
       "order": 19,
       "siteType": "dept",
       "status": "Працює",
-      "tags": [
-        "Аналітика"
-      ],
-      "title": "DataPort",
-      "url": "https://miwt-dmvvt-ua.github.io/DataPort/",
+      "tags": [],
+      "title": "Directory",
+      "url": "https://miwt-dmvvt-ua.github.io/Directory/",
       "visible": true
     },
     {
@@ -938,6 +938,25 @@
       "visible": true
     },
     {
+      "badge": "Нове",
+      "category": "dept",
+      "color": "#0d827d",
+      "contactDept": "Департамент морського та внутрішнього водного транспорту",
+      "contactEmail": "miwt-dmvvt-ua@proton.me",
+      "contactPerson": "Відповідальний за реєстр",
+      "contactPhone": "+380 (44) ___-__-__",
+      "desc": "Глосарій термінів в сфері водного транспорту України",
+      "icon": "fas fa-atlas",
+      "id": 217,
+      "order": 42,
+      "siteType": "dept",
+      "status": "Працює",
+      "tags": [],
+      "title": "UA Water Transport Glossary",
+      "url": "https://miwt-dmvvt-ua.github.io/UA-Water-Transport-Glossary/",
+      "visible": true
+    },
+    {
       "badge": "Щотижнево ДП",
       "category": "dept",
       "color": "#004687",
@@ -948,7 +967,7 @@
       "desc": "Система обліку запасів пального",
       "icon": "fa-solid fa-gas-pump",
       "id": 6,
-      "order": 42,
+      "order": 43,
       "siteType": "dept",
       "status": "Працює",
       "tags": [],
@@ -967,31 +986,12 @@
       "desc": "Інформація про фінансові результати підприємств щоквартально",
       "icon": "fas fa-calculator",
       "id": 216,
-      "order": 43,
+      "order": 44,
       "siteType": "dept",
       "status": "У розробці",
       "tags": [],
       "title": "Enterprise Q-Metrics",
       "url": "https://blank.page/welcome",
-      "visible": true
-    },
-    {
-      "badge": "Нове",
-      "category": "dept",
-      "color": "#0d827d",
-      "contactDept": "Департамент морського та внутрішнього водного транспорту",
-      "contactEmail": "miwt-dmvvt-ua@proton.me",
-      "contactPerson": "Відповідальний за реєстр",
-      "contactPhone": "+380 (44) ___-__-__",
-      "desc": "Моніторинг пошкоджених суден та плавзасобів унаслідок обстрілів рф",
-      "icon": "fas fa-house-damage",
-      "id": 218,
-      "order": 44,
-      "siteType": "dept",
-      "status": "Працює",
-      "tags": [],
-      "title": "VesselDamageMonitor",
-      "url": "https://miwt-dmvvt-ua.github.io/VesselDamageMonitor/",
       "visible": true
     },
     {
@@ -1030,7 +1030,7 @@
       "tags": [],
       "title": "AutoTranslate",
       "url": "https://script.google.com/macros/s/AKfycbwh4LF5wy5iY0JtCNK_49NSo3FdWMyqyrjcCTpOJbHwpNgqDpbccvfk6EfxYo-r-37B/exec",
-      "visible": true
+      "visible": false
     },
     {
       "badge": "Нове",
@@ -1068,7 +1068,7 @@
       "tags": [],
       "title": "Unified Command Center",
       "url": "https://miwt-dmvvt-ua.github.io/DMVVTUnifiedCommandCenter/",
-      "visible": true
+      "visible": false
     },
     {
       "badge": "Рекомендовано",
