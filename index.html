@@ -1330,19 +1330,36 @@
         function renderTabs() {
             const container = document.getElementById('categoryTabs');
             if (!container) return;
+        
             const visibleCats = normalizeCategories(categories).filter(c => {
                 if (!isAdmin && c.visible === false) return false;
                 if (c.id === 'all' || isAdmin) return true;
                 return projects.some(p => p.category === c.id && p.visible !== false);
             });
-            if (!visibleCats.some(c => c.id === currentCategory) && visibleCats.length) currentCategory = visibleCats[0].id;
+        
+            if (!visibleCats.some(c => c.id === currentCategory) && visibleCats.length) {
+                currentCategory = visibleCats[0].id;
+            }
+        
             container.innerHTML = visibleCats.map(c => {
                 const active = currentCategory === c.id;
                 const hiddenCls = c.visible === false ? 'opacity-55 italic' : '';
-                return '<button type="button" onclick="setCategory('' + escapeHtml(c.id) + '')" class="pb-1.5 transition border-b-2 flex items-center gap-1.5 shrink-0 ' + hiddenCls + ' ' + (active ? 'border-[#0b7a75] text-[#0b7a75] font-semibold' : 'border-transparent ps-text-primary hover:text-[#0b7a75]') + '"><i class="fa-solid ' + escapeHtml(c.icon) + '"></i> <span>' + escapeHtml(c.name) + '</span></button>';
+                const activeCls = active
+                    ? 'border-[#0b7a75] text-[#0b7a75] font-semibold'
+                    : 'border-transparent ps-text-primary hover:text-[#0b7a75]';
+                const safeIdAttr = escapeHtml(String(c.id));
+                const safeIcon = escapeHtml(String(c.icon || 'fa-folder'));
+                const safeName = escapeHtml(String(c.name || c.id));
+        
+                return `<button type="button" data-category="${safeIdAttr}" class="category-tab pb-1.5 transition border-b-2 flex items-center gap-1.5 shrink-0 ${hiddenCls} ${activeCls}"><i class="fa-solid ${safeIcon}"></i> <span>${safeName}</span></button>`;
             }).join('');
+        
+            container.onclick = (e) => {
+                const btn = e.target.closest('.category-tab[data-category]');
+                if (!btn) return;
+                setCategory(btn.dataset.category);
+            };
         }
-
         function setCategory(id) { currentCategory = id; currentSiteType = 'all'; renderTabs(); renderSiteTypeFilter(); renderCards(); }
 
         function buildCardElement(p) {
