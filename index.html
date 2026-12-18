@@ -1,1555 +1,915 @@
 <!DOCTYPE html>
-<html lang="uk" class="h-full scroll-smooth">
+<html lang="uk">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" href="data:,">
-    <title>ЄІС ДМВВТ</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ЄІС ДМВВТ — Міністерство з відновлення, інфраструктури та транспорту України</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root {
+      --bg-page: #eef3f8;
+      --bg-card: #ffffff;
+      --bg-subtle: #f2f6fa;
+      --border-soft: #d6e2ee;
+      --text-main: #102a43;
+      --text-sec: #486581;
+      --accent: #0b7a75;
+      --accent-dark: #085c58;
+      --font-scale: 1;
+    }
+    html { font-size: calc(16px * var(--font-scale)); }
+    body {
+      margin: 0;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+    .ps-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-top: 3px solid var(--accent);
+      border-radius: 0.75rem;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .ps-card:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(16, 42, 67, 0.08); }
+    .ps-text-secondary { color: var(--text-sec); }
+    .ps-input {
+      width: 100%;
+      border: 1px solid var(--border-soft);
+      background: #fff;
+      color: var(--text-main);
+      border-radius: 0.5rem;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.875rem;
+    }
+    .ps-btn {
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-soft);
+      background: #fff;
+      color: var(--text-main);
+    }
+    .ps-btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .ps-btn-primary:hover { background: var(--accent-dark); }
+    .ps-btn-vivid {
+      border-radius: 0.5rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      color: #fff;
+    }
+    .btn-c-rose { background: #be123c; }
+    .btn-c-slate { background: #334155; }
+    .btn-c-teal { background: #0f766e; }
 
-    <link rel="stylesheet" href="./dist/output.css">
-    <script src="./assets/icons.js" defer></script>
+    /* Режими відображення карток */
+    #cardsGrid.ps-tiles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1rem;
+    }
+    #cardsGrid.ps-list-view {
+      display: flex;
+      flex-direction: column;
+      gap: 0.625rem;
+    }
+    #cardsGrid.ps-list-view .ps-card {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.875rem 1.125rem;
+    }
+    #cardsGrid.ps-list-view .ps-card-body { flex: 1; min-width: 0; }
+    #cardsGrid.ps-list-view .ps-card-actions { flex-shrink: 0; }
 
-    <!-- Icons, Charts, Maps, Animations -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
+    #cardsGrid.ps-compact-view {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 0.5rem;
+    }
+    #cardsGrid.ps-compact-view .ps-card {
+      padding: 0.6rem 0.75rem;
+      gap: 0.4rem;
+    }
+    #cardsGrid.ps-compact-view .ps-card-desc,
+    #cardsGrid.ps-compact-view .ps-card-meta { display: none; }
 
-    <style>
-        :root {
-            --gov-bg-primary: #ffffff;
-            --gov-bg-secondary: #f2f6fa;
-            --gov-bg-elevated: #f8fbfe;
-            --gov-bg-footer: #081220;
-
-            --gov-text-primary: #0a1628;
-            --gov-text-secondary: #4a5d75;
-            --gov-text-inverse: #ffffff;
-
-            --gov-accent-blue: #0b7a75;
-            --gov-accent-hover: #08625e;
-            --gov-accent-teal: #0b7a75;
-            --gov-border-color: #d6e2ee;
-
-            --gov-font-main: 'e-Ukraine', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            --gov-font-head: 'e-Ukraine Head', 'e-Ukraine', sans-serif;
-
-            --gov-radius-sm: 6px;
-            --gov-radius-md: 10px;
-            --gov-shadow-card: 0 1px 2px rgba(10, 22, 40, 0.04), 0 6px 18px -4px rgba(0, 85, 165, 0.06);
-            --gov-shadow-hover: 0 12px 26px -8px rgba(10, 22, 40, 0.12), 0 4px 10px -2px rgba(11, 122, 117, 0.11);
-        }
-
-        html, body {
-            height: 100%;
-            margin: 0;
-        }
-
-        body {
-            font-family: var(--gov-font-main);
-            background-color: var(--gov-bg-primary);
-            color: var(--gov-text-primary);
-            font-size: 16px;
-            line-height: 1.5;
-            -webkit-font-smoothing: antialiased;
-            padding-bottom: 64px;
-        }
-
-        body.ministry-theme {
-            background-color: #f3f7fb;
-            background-image:
-                radial-gradient(circle at 12% 0%, rgba(0, 85, 165, 0.07) 0%, transparent 42%),
-                radial-gradient(circle at 88% 6%, rgba(11, 122, 117, 0.07) 0%, transparent 40%),
-                linear-gradient(to right, rgba(0, 85, 165, 0.032) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(11, 122, 117, 0.032) 1px, transparent 1px);
-            background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
-        }
-
-        h1, h2, h3, .font-head { font-family: var(--gov-font-head); }
-
-        .ps-ticker {
-            background: linear-gradient(90deg, #e9f2fa 0%, #e5f4f2 100%);
-            border-bottom: 1px solid var(--gov-border-color);
-            color: var(--gov-text-primary);
-        }
-
-        .ps-ticker-badge {
-            background: linear-gradient(135deg, #0b7a75 0%, #06524e 100%);
-            color: #ffffff;
-            border-radius: var(--gov-radius-sm);
-            letter-spacing: 0.06em;
-        }
-
-        header.ps-header {
-            backdrop-filter: blur(12px);
-            background-color: rgba(255, 255, 255, 0.96);
-            border-bottom: 1px solid var(--gov-border-color);
-            box-shadow: 0 2px 12px rgba(10, 22, 40, 0.03);
-        }
-
-        .ps-header-top {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.875rem 1.25rem;
-        }
-
-        .ps-header-brand {
-            display: flex;
-            align-items: center;
-            gap: 0.875rem;
-            min-width: 0;
-            flex: 1 1 360px;
-        }
-
-        .ps-header-controls {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 0.5rem 0.625rem;
-            flex: 0 1 auto;
-        }
-
-        @media (max-width: 1180px) {
-            .ps-header-controls { width: 100%; justify-content: space-between; }
-        }
-
-        @media (max-width: 640px) {
-            .ps-header-brand { flex-basis: 100%; }
-            .ps-header-controls { justify-content: flex-start; }
-        }
-
-        .ps-kyiv-clock {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            background-color: #f2f6fa;
-            border: 1px solid #d6e2ee;
-            border-radius: var(--gov-radius-md);
-            padding: 0.35rem 0.65rem;
-            line-height: 1.15;
-            white-space: nowrap;
-            flex-shrink: 0;
-        }
-
-        .ps-kyiv-clock .clock-time {
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: 0.875rem;
-            font-weight: 600;
-            color: var(--gov-text-primary);
-        }
-
-        .ps-kyiv-clock .clock-meta { font-size: 0.6875rem; color: #08625e; }
-
-        .ps-brand-mark.no-halo,
-        .ps-brand-mark.no-halo::after {
-            background: transparent !important;
-            border: none !important;
-            box-shadow: none !important;
-            content: none !important;
-        }
-
-        .ps-pill-tag {
-            background-color: #e4f4f2;
-            color: #08625e;
-            border: 1px solid #b8e3de;
-            border-radius: var(--gov-radius-sm);
-        }
-
-        .ps-input {
-            background-color: #ffffff;
-            color: var(--gov-text-primary);
-            border: 1px solid var(--gov-border-color);
-            border-radius: var(--gov-radius-md);
-            transition: border-color 0.15s ease, box-shadow 0.15s ease;
-        }
-
-        .ps-input:focus {
-            outline: none;
-            border-color: #0b7a75;
-            box-shadow: 0 0 0 3px rgba(11, 122, 117, 0.14);
-        }
-
-        .ps-surface {
-            background-color: rgba(255, 255, 255, 0.94);
-            backdrop-filter: blur(8px);
-            border: 1px solid var(--gov-border-color);
-            color: var(--gov-text-primary);
-            border-radius: var(--gov-radius-md);
-            box-shadow: var(--gov-shadow-card);
-        }
-
-        .ps-btn-vivid {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.375rem;
-            color: #ffffff !important;
-            border: 1px solid rgba(0, 0, 0, 0.14);
-            border-radius: var(--gov-radius-md);
-            font-weight: 600;
-            cursor: pointer;
-            text-decoration: none;
-            white-space: nowrap;
-            text-shadow: 0 1px 1px rgba(0, 0, 0, 0.28);
-            box-shadow: 0 1px 3px rgba(10, 22, 40, 0.14);
-            transition: filter 0.15s ease, transform 0.12s ease;
-        }
-        .ps-btn-vivid:hover { filter: brightness(1.08); transform: translateY(-1px); }
-        .ps-btn-vivid i, .ps-btn-vivid span { color: #ffffff !important; }
-
-        .btn-c-teal    { background: linear-gradient(135deg, #0b7a75 0%, #075955 100%); }
-        .btn-c-blue    { background: linear-gradient(135deg, #1d5fa7 0%, #134278 100%); }
-        .btn-c-indigo  { background: linear-gradient(135deg, #4338ca 0%, #312e81 100%); }
-        .btn-c-violet  { background: linear-gradient(135deg, #6d28d9 0%, #4c1d95 100%); }
-        .btn-c-emerald { background: linear-gradient(135deg, #047857 0%, #064e3b 100%); }
-        .btn-c-amber   { background: linear-gradient(135deg, #b45309 0%, #78350f 100%); }
-        .btn-c-rose    { background: linear-gradient(135deg, #be123c 0%, #881337 100%); }
-        .btn-c-slate   { background: linear-gradient(135deg, #334155 0%, #0f172a 100%); }
-        .btn-c-cyan    { background: linear-gradient(135deg, #0e7490 0%, #155e75 100%); }
-
-        .ps-btn-primary {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.375rem;
-            background: linear-gradient(135deg, #0b7a75 0%, #075955 100%);
-            color: #ffffff !important;
-            border: 1px solid #06524e;
-            border-radius: var(--gov-radius-md);
-            font-weight: 600;
-            cursor: pointer;
-            text-decoration: none;
-            white-space: nowrap;
-            text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
-        }
-        .ps-btn-primary:hover { filter: brightness(1.08); }
-        .ps-btn-primary * { color: #ffffff !important; }
-
-        .ps-btn-ghost {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.375rem;
-            background-color: #ffffff;
-            color: var(--gov-text-primary);
-            border: 1px solid var(--gov-border-color);
-            border-radius: var(--gov-radius-md);
-            font-weight: 500;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-        .ps-btn-ghost:hover { border-color: #0b7a75; color: #0b7a75; background-color: #f4f9fd; }
-
-        .ps-card {
-            min-width: 0;
-            background-color: var(--gov-bg-secondary);
-            border: 1px solid var(--gov-border-color);
-            color: var(--gov-text-primary);
-            border-radius: var(--gov-radius-md);
-            transition: border-color 0.16s ease, transform 0.18s ease, box-shadow 0.18s ease;
-        }
-
-        body.ministry-theme .ps-card {
-            position: relative;
-            overflow: hidden;
-            min-width: 0;
-            background: linear-gradient(180deg, var(--card-tint, #f3f8fd) 0%, #ffffff 84%);
-            border: 1px solid var(--card-border-muted, #d4e2ef);
-            border-top: 3px solid var(--card-accent, #0b7a75);
-            box-shadow: var(--gov-shadow-card);
-        }
-
-        body.ministry-theme .ps-card:hover {
-            background: linear-gradient(180deg, var(--card-tint-hover, #e7f1fb) 0%, #ffffff 90%);
-            border-color: var(--card-accent, #0b7a75);
-            box-shadow: var(--gov-shadow-hover);
-            transform: translateY(-2px);
-        }
-
-        body.ministry-theme .ps-card .ps-card-icon {
-            background-color: var(--card-accent-soft, #e4f4f2);
-            color: var(--card-accent, #0b7a75);
-            border: 1px solid var(--card-accent-border, #b8e3de);
-        }
-
-        #cardsGrid.ps-tiles-grid {
-            display: grid;
-            grid-template-columns: repeat(1, minmax(0, 1fr));
-            gap: 1rem;
-        }
-        @media (min-width: 640px)  { #cardsGrid.ps-tiles-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-        @media (min-width: 1180px) { #cardsGrid.ps-tiles-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-        @media (min-width: 1440px) { #cardsGrid.ps-tiles-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.125rem; } }
-
-        .ps-text-primary { color: var(--gov-text-primary); }
-        .ps-text-secondary { color: var(--gov-text-secondary); }
-        .ps-accent-text { color: #0b7a75; }
-
-        footer.ps-footer {
-            position: fixed;
-            bottom: 0; left: 0; right: 0; width: 100%; z-index: 40;
-            background: linear-gradient(90deg, #081322 0%, #091d2e 55%, #072229 100%);
-            color: #ffffff;
-            border-top: 1px solid rgba(11, 122, 117, 0.35);
-        }
-
-        .ticker-wrap { overflow: hidden; white-space: nowrap; flex: 1; }
-        .ticker-content { display: inline-block; padding-left: 100%; animation: tickerMove 34s linear infinite; }
-        .ticker-wrap:hover .ticker-content { animation-play-state: paused; }
-        @keyframes tickerMove {
-            0%   { transform: translate3d(0, 0, 0); }
-            100% { transform: translate3d(-100%, 0, 0); }
-        }
-
-        #aisMap { min-height: 240px; height: 280px; width: 100%; }
-        @media (min-width: 640px) { #aisMap { min-height: 300px; height: 320px; } }
-
-        .safe-pb { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
-    </style>
+    .view-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .nav-tab.active { background: #102a43; color: #fff; }
+    .admin-tab.active { border-bottom: 2px solid var(--accent); color: var(--accent); font-weight: 700; }
+    #aisMap { height: 290px; border-radius: 0.75rem; border: 1px solid var(--border-soft); z-index: 1; }
+  </style>
 </head>
-<body class="ministry-theme flex flex-col min-h-screen antialiased">
+<body>
+  <!-- Стрічка новин -->
+  <div class="bg-[#102a43] text-white text-xs px-4 py-2 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-2 min-w-0">
+      <span class="px-2 py-0.5 rounded bg-emerald-600 font-semibold shrink-0">НОВИНИ ГАЛУЗІ</span>
+      <span id="newsTickerText" class="truncate">Оновлення новин водного транспорту...</span>
+    </div>
+    <button id="refreshNewsBtn" type="button" class="underline shrink-0 cursor-pointer">Оновити</button>
+  </div>
 
-    <!-- NEWS TICKER BAR -->
-    <div id="tickerBar" class="ps-ticker px-4 sm:px-6 lg:px-8 py-1.5 text-xs flex items-center justify-between">
-        <div class="max-w-[1600px] w-full mx-auto flex items-center justify-between gap-2">
-            <div class="flex items-center space-x-3 overflow-hidden w-full">
-                <span class="ps-ticker-badge px-2.5 py-0.5 font-medium text-[10px] uppercase tracking-wider shrink-0 flex items-center gap-1">
-                    <i class="fa-solid fa-shield-halved"></i> НОВИНИ ГАЛУЗІ
-                </span>
-                <div class="ticker-wrap">
-                    <span id="tickerMarquee" class="ticker-content font-normal text-xs tracking-wide">
-                        Оновлення інформації...
-                    </span>
-                </div>
-            </div>
-            <button type="button" onclick="renderTicker(true)" title="Оновити стрічку" class="ml-2 ps-text-secondary hover:text-[#0b7a75] text-xs shrink-0 p-1 transition">
-                <i class="fa-solid fa-rotate"></i>
-            </button>
+  <!-- Шапка порталу -->
+  <header class="bg-white border-b border-[#d6e2ee] sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-[#0b7a75] text-white flex items-center justify-center font-bold text-sm">
+          ДМВВТ
         </div>
+        <div>
+          <div class="text-[11px] uppercase tracking-wider ps-text-secondary font-semibold">
+            Міністерство з відновлення, інфраструктури та транспорту України
+          </div>
+          <h1 class="text-lg font-bold leading-tight">Єдина Інформаційна Система ДМВВТ</h1>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <input id="searchInput" type="search" class="ps-input w-56" placeholder="Пошук систем, підрозділу..." />
+        <div class="flex items-center gap-1">
+          <button type="button" data-font="0.92" class="ps-btn font-btn">A-</button>
+          <button type="button" data-font="1" class="ps-btn font-btn">A</button>
+          <button type="button" data-font="1.08" class="ps-btn font-btn">A+</button>
+        </div>
+        <button id="openAdminBtn" type="button" class="ps-btn ps-btn-primary">Вхід Адміністратора</button>
+        <div id="clockBadge" class="px-3 py-1.5 rounded-lg bg-[#f2f6fa] border border-[#d6e2ee] text-xs font-mono"></div>
+      </div>
     </div>
 
-    <!-- MAIN HEADER -->
-    <header class="ps-header sticky top-0 z-40">
-        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-3">
-            <div class="ps-header-top">
-                <!-- BRAND BLOCK -->
-                <div class="ps-header-brand">
-                    <div class="ps-brand-mark no-halo w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center shrink-0 overflow-hidden">
-                        <img data-emblem alt="ЄІС ДМВВТ" class="w-14 h-14 sm:w-16 sm:h-16 object-contain">
-                    </div>
-                    <div class="min-w-0">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span class="ps-pill-tag px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider shrink-0">
-                                ЄІС ДМВВТ
-                            </span>
-                            <span id="adminBadge" class="hidden text-xs text-[#0b7a75] font-medium items-center gap-1 shrink-0">
-                                <i class="fa-solid fa-user-shield"></i> Режим Адміністратора
-                            </span>
-                        </div>
-                        <h1 class="text-sm sm:text-base lg:text-lg font-semibold tracking-tight ps-text-primary mt-1 leading-snug">
-                            <span class="block">Єдина Інформаційна Система</span>
-                            <span class="block text-xs sm:text-sm lg:text-[15px] font-medium ps-text-secondary">Департаменту морського та внутрішнього водного транспорту</span>
-                        </h1>
-                    </div>
-                </div>
+    <!-- Навігація розділами -->
+    <div class="max-w-7xl mx-auto px-4 pb-2.5 flex flex-wrap items-center justify-between gap-2">
+      <nav id="sectionNav" class="flex flex-wrap items-center gap-1.5">
+        <button type="button" data-section="all" class="ps-btn nav-tab active">Усі ресурси</button>
+        <button type="button" data-section="dept" class="ps-btn nav-tab">Проєкти Департаменту</button>
+        <button type="button" data-section="sites" class="ps-btn nav-tab">Галузеві сайти</button>
+        <button type="button" data-section="ucc" class="ps-btn nav-tab">UCC-Директор</button>
+        <button type="button" data-section="ais" class="ps-btn nav-tab">AIS / Метео</button>
+        <button type="button" data-section="sla_imo" class="ps-btn nav-tab">SLA та Конвенції IMO</button>
+      </nav>
 
-                <!-- CONTROLS & KYIV CLOCK -->
-                <div class="ps-header-controls">
-                    <div class="relative flex-grow sm:flex-grow-0 min-w-[180px]">
-                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 ps-text-secondary text-xs"></i>
-                        <input type="search" id="searchInput" name="eis_filter_query"
-                               oninput="handleSearch()"
-                               onfocus="this.removeAttribute('readonly'); if(this.value.includes('@')) this.value='';"
-                               readonly
-                               placeholder="Пошук систем, підрозділу, URL..."
-                               autocomplete="off" spellcheck="false"
-                               class="ps-input w-full sm:w-56 lg:w-60 pl-9 pr-3 py-1.5 text-xs">
-                    </div>
-
-                    <div class="flex items-center bg-[#f2f6fa] border border-[#d6e2ee] rounded-lg p-0.5 text-xs font-medium ps-text-primary shrink-0">
-                        <button type="button" onclick="adjustFont(-10)" title="Зменшити шрифт" class="px-2 py-1 hover:bg-white rounded transition">A-</button>
-                        <button type="button" onclick="resetFont()" title="Скинути шрифт" class="px-2 py-1 hover:bg-white rounded border-x border-[#d6e2ee] transition">A</button>
-                        <button type="button" onclick="adjustFont(10)" title="Збільшити шрифт" class="px-2 py-1 hover:bg-white rounded transition">A+</button>
-                    </div>
-
-                    <button type="button" id="authBtn" onclick="openLoginModal()"
-                            class="ps-btn-vivid btn-c-slate px-3 py-1.5 text-xs shrink-0">
-                        <i class="fa-solid fa-lock"></i> <span>Вхід Адміністратора</span>
-                    </button>
-
-                    <!-- KYIV CLOCK -->
-                    <div id="kyivClock" class="ps-kyiv-clock" title="Київський час (Europe/Kyiv)">
-                        <i class="fa-regular fa-clock text-[#0b7a75] text-sm"></i>
-                        <span id="kyivClockTime" class="clock-time">--:--</span>
-                        <span id="kyivClockSub" class="clock-meta font-medium">---, --.--</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- CATEGORY TABS + PINNED RESOURCES DROPDOWN -->
-        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 py-2 border-t border-[#d6e2ee]">
-            <div class="flex items-center space-x-5 text-xs font-medium overflow-x-auto min-w-0 flex-1" id="categoryTabs"></div>
-
-            <div class="relative shrink-0" id="pinnedDropdownWrapper">
-                <button type="button" id="pinnedDropdownBtn" onclick="togglePinnedDropdown(event)"
-                        class="ps-btn-vivid btn-c-teal px-3 py-1.5 text-xs">
-                    <i class="fa-solid fa-thumbtack"></i>
-                    <span>Закріплені</span>
-                    <span id="pinnedCountBadge" class="px-1.5 py-0.5 rounded-full bg-black/25 text-[10px]">0</span>
-                    <i class="fa-solid fa-chevron-down text-[10px]"></i>
-                </button>
-                <div id="pinnedDropdownMenu"
-                     class="hidden absolute right-0 mt-1.5 w-80 max-w-[90vw] bg-white border border-[#d6e2ee] rounded-lg shadow-xl z-50 p-2 space-y-1 max-h-96 overflow-y-auto">
-                    <div class="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider ps-text-secondary border-b border-[#d6e2ee] flex items-center justify-between">
-                        <span>Видимі / закріплені ресурси</span>
-                        <span id="pinnedMenuHint" class="text-[10px] font-normal">📌 — обрані</span>
-                    </div>
-                    <div id="pinnedDropdownList" class="space-y-1 pt-1"></div>
-                </div>
-            </div>
-        </div>
-    </header>
-
-    <!-- OFFICIAL ANNOUNCEMENT BANNER -->
-    <div id="announcementBanner" class="hidden max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4">
-        <div class="p-4 rounded-lg border border-[#d6e2ee] bg-[#f2f6fa] flex justify-between items-start">
-            <div class="flex gap-3">
-                <i class="fa-solid fa-circle-info text-[#0b7a75] text-lg mt-0.5"></i>
-                <div>
-                    <h3 id="annTitle" class="font-semibold text-sm ps-text-primary"></h3>
-                    <p id="annBody" class="text-xs mt-1 leading-relaxed ps-text-secondary"></p>
-                </div>
-            </div>
-            <button type="button" onclick="dismissAnnouncement()" class="ps-text-secondary hover:text-[#0b7a75] text-sm p-1">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-        </div>
+      <div class="relative">
+        <button id="pinnedToggleBtn" type="button" class="ps-btn ps-btn-vivid btn-c-teal px-3 py-1.5">
+          Закріплені <span id="pinnedCount">0</span>
+        </button>
+        <div id="pinnedDropdown" class="hidden absolute right-0 mt-1.5 w-72 bg-white border border-[#d6e2ee] rounded-xl shadow-lg p-2 z-40"></div>
+      </div>
     </div>
+  </header>
 
-    <!-- MAIN CONTENT AREA -->
-    <main class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-grow">
-
-        <!-- ADMIN TOOLBAR -->
-        <section id="adminToolbar" class="hidden ps-surface p-4 space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-[#0b7a75]"></span>
-                    <h2 class="text-xs font-semibold uppercase tracking-wider text-[#0b7a75]">
-                        Панель управління адміністратора
-                    </h2>
-                </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" onclick="openProjectEditModal(null)" class="ps-btn-vivid btn-c-emerald px-3 py-1.5 text-xs">
-                        <i class="fa-solid fa-plus"></i> <span>Додати проєкт</span>
-                    </button>
-                    <button type="button" onclick="exportProjectsConfigJson()" class="ps-btn-vivid btn-c-blue px-3 py-1.5 text-xs">
-                        <i class="fa-solid fa-file-export"></i> <span>Експорт JSON</span>
-                    </button>
-                    <button type="button" onclick="publishProjectsConfigToGitHub()" class="ps-btn-vivid btn-c-violet px-3 py-1.5 text-xs">
-                        <i class="fa-brands fa-github"></i> <span>Опублікувати на GitHub</span>
-                    </button>
-                    <button type="button" onclick="triggerImportJson()" class="ps-btn-vivid btn-c-cyan px-3 py-1.5 text-xs">
-                        <i class="fa-solid fa-file-import"></i> <span>Імпорт JSON</span>
-                    </button>
-                    <input type="file" id="importJsonInput" accept=".json,application/json" class="hidden" onchange="handleImportJsonFile(event)">
-                    <button type="button" onclick="syncFromServerJson(true)" class="ps-btn-vivid btn-c-indigo px-3 py-1.5 text-xs">
-                        <i class="fa-solid fa-cloud-arrow-down"></i> <span>Оновити з сервера</span>
-                    </button>
-                    <button type="button" onclick="openAdminPanelModal('categories')" class="ps-btn-vivid btn-c-amber px-3 py-1.5 text-xs">
-                        <i class="fa-solid fa-folder-tree"></i> <span>Розділи та вкладки</span>
-                    </button>
-                    <button type="button" onclick="openAdminPanelModal('content')" class="ps-btn-vivid btn-c-teal px-3 py-1.5 text-xs">
-                        <i class="fa-solid fa-pen-to-square"></i> <span>AIS / Метео</span>
-                    </button>
-                    <button type="button" onclick="openAdminPanelModal('modules')" class="ps-btn-vivid btn-c-rose px-3 py-1.5 text-xs">
-                        <i class="fa-solid fa-sliders"></i> <span>Модулі</span>
-                    </button>
-                    <button type="button" onclick="openAdminPanelModal('projects')" class="ps-btn-vivid btn-c-slate px-3 py-1.5 text-xs">
-                        <i class="fa-solid fa-gear"></i> <span>Усі налаштування</span>
-                    </button>
-                </div>
-            </div>
-            <p class="text-xs ps-text-secondary">
-                На кожній плитці доступні кнопки 📌 ▲ ▼ 👁️ ✏️ 🗑️. Зміни зберігаються локально. Для постійного зберігання: <strong class="ps-text-primary">Опублікувати на GitHub</strong> або <strong class="ps-text-primary">Експорт JSON</strong>.
-            </p>
-        </section>
-
-        <!-- PORTAL CARDS / LIST -->
-        <section class="space-y-3">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#d6e2ee] pb-2.5">
-                <h2 class="text-sm font-semibold ps-text-primary flex items-center gap-2">
-                    <i class="fa-solid fa-cubes ps-accent-text"></i> <span id="sectionTitle">Інформаційні ресурси та реєстри</span>
-                </h2>
-                <div class="flex flex-wrap items-center gap-2">
-                    <div class="flex items-center bg-[#f2f6fa] border border-[#d6e2ee] rounded-lg p-0.5 text-xs font-medium">
-                        <button type="button" onclick="setViewMode('tiles')" id="viewBtn-tiles" class="px-2.5 py-1 rounded bg-[#0b7a75] text-white">Плитки</button>
-                        <button type="button" onclick="setViewMode('list')" id="viewBtn-list" class="px-2.5 py-1 rounded ps-text-secondary hover:text-[#0b7a75]">Список</button>
-                        <button type="button" onclick="setViewMode('compact')" id="viewBtn-compact" class="px-2.5 py-1 rounded ps-text-secondary hover:text-[#0b7a75]">Компакт</button>
-                    </div>
-                    <span id="cardsCount" class="text-xs font-mono ps-text-secondary">...</span>
-                </div>
-            </div>
-
-            <div id="siteTypeFilterBar" class="flex flex-wrap gap-1.5 text-xs"></div>
-            <div id="cardsGrid" class="ps-tiles-grid"></div>
-        </section>
-
-        <!-- SECTORIAL MODULES AREA -->
-        <div id="systemModulesContainer" class="space-y-5">
-            <section id="aisMapSection" class="ps-surface p-4 sm:p-5 space-y-3 hidden">
-                <div class="flex flex-wrap items-start justify-between gap-3">
-                    <div class="min-w-0 flex-1">
-                        <h2 class="text-sm font-semibold ps-text-primary flex items-center gap-2">
-                            <i class="fa-solid fa-map-location-dot ps-accent-text"></i> AIS Дислокація суден у портах України
-                        </h2>
-                        <p class="text-xs ps-text-secondary mt-0.5">Мапа акваторій + зведена таблиця. Оперативні координати приховано (воєнний стан).</p>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <a href="https://www.marinetraffic.com/" target="_blank" rel="noopener" class="ps-btn-ghost px-2.5 py-1 text-xs">MarineTraffic</a>
-                        <a href="https://www.vesselfinder.com/" target="_blank" rel="noopener" class="ps-btn-ghost px-2.5 py-1 text-xs">VesselFinder</a>
-                        <a href="https://www.uspa.gov.ua/" target="_blank" rel="noopener" class="ps-btn-ghost px-2.5 py-1 text-xs">АМПУ</a>
-                        <button type="button" onclick="refreshAisMap()" class="ps-btn-primary px-2.5 py-1 text-xs"><i class="fa-solid fa-rotate-right"></i></button>
-                    </div>
-                </div>
-                <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
-                    <div class="xl:col-span-2"><div id="aisMap" class="rounded-lg border border-[#d6e2ee] bg-white"></div></div>
-                    <div class="xl:col-span-1">
-                        <div class="text-xs font-medium ps-text-secondary mb-2">Зведення по портах</div>
-                        <div id="aisPortsSummary" class="space-y-1.5 text-xs max-h-[300px] overflow-y-auto pr-1"></div>
-                    </div>
-                </div>
-            </section>
-
-            <section id="weatherSection" class="ps-surface p-4 sm:p-5 hidden">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <h2 class="text-sm font-semibold ps-text-primary flex items-center gap-2">
-                        <i class="fa-solid fa-cloud-sun-rain ps-accent-text"></i> Гідрометеомоніторинг портів
-                    </h2>
-                    <div class="flex items-center gap-3 text-xs">
-                        <span id="weatherUpdatedAt" class="ps-text-secondary">Оновлення...</span>
-                        <span id="weatherNavStatus" class="text-[#0b7a75] font-medium">● Навігація відкрита</span>
-                        <button type="button" onclick="refreshWeatherData(true)" class="ps-btn-primary px-2.5 py-1 text-xs"><i class="fa-solid fa-rotate-right"></i> Оновити</button>
-                    </div>
-                </div>
-                <div id="weatherPortsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs"></div>
-            </section>
-
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <section id="analyticsSection" class="ps-surface p-5 hidden">
-                    <h2 class="text-sm font-semibold ps-text-primary mb-3 flex items-center gap-2">
-                        <i class="fa-solid fa-chart-line ps-accent-text"></i> Моніторинг активності систем
-                    </h2>
-                    <div class="h-44 w-full bg-white p-2 rounded-lg border border-[#d6e2ee]">
-                        <canvas id="analyticsChart"></canvas>
-                    </div>
-                </section>
-
-                <section id="logsSection" class="lg:col-span-2 ps-surface p-5 hidden">
-                    <div class="flex justify-between items-center mb-3">
-                        <h2 class="text-sm font-semibold ps-text-primary flex items-center gap-2">
-                            <i class="fa-solid fa-list-check ps-accent-text"></i> Журнал відвідувань & Переходів
-                        </h2>
-                        <button type="button" onclick="clearLogs()" class="text-xs text-[#0b7a75] hover:underline font-medium">Очистити лог</button>
-                    </div>
-                    <div class="overflow-x-auto rounded-lg border border-[#d6e2ee] bg-white">
-                        <table class="w-full text-left text-xs">
-                            <thead class="bg-[#f2f6fa] ps-text-secondary font-medium text-[11px] uppercase border-b border-[#d6e2ee]">
-                                <tr>
-                                    <th class="p-2.5">Час</th>
-                                    <th class="p-2.5">Ресурс</th>
-                                    <th class="p-2.5">URL</th>
-                                    <th class="p-2.5">Статус</th>
-                                </tr>
-                            </thead>
-                            <tbody id="logsTableBody" class="divide-y divide-[#d6e2ee] font-mono text-xs ps-text-primary"></tbody>
-                        </table>
-                    </div>
-                </section>
-            </div>
+  <main class="max-w-7xl mx-auto px-4 py-5 space-y-6">
+    <!-- Каталог проєктів -->
+    <section id="catalogSection" class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 id="sectionTitle" class="text-xl font-bold">Інформаційні ресурси та реєстри</h2>
+          <p class="text-xs ps-text-secondary">
+            Статуси, швидкий доступ та закріплення робочих інструментів
+          </p>
         </div>
-    </main>
-
-    <!-- ADMIN PANEL MODAL -->
-    <div id="adminPanelModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-2 sm:p-4 z-50">
-        <div class="bg-white border border-[#d6e2ee] rounded-lg max-w-4xl w-full p-4 sm:p-6 space-y-4 sm:space-y-5 max-h-[92vh] overflow-y-auto text-[#0a1628]">
-            <div class="flex justify-between items-center border-b border-[#d6e2ee] pb-3">
-                <h3 class="text-base font-semibold ps-text-primary flex items-center gap-2">
-                    <i class="fa-solid fa-user-gear text-[#0b7a75]"></i> Панель Адміністрування Порталу
-                </h3>
-                <button type="button" onclick="closeAdminPanelModal()" class="ps-text-secondary hover:text-[#0b7a75] p-1">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-
-            <div class="flex flex-wrap border-b border-[#d6e2ee] text-xs font-medium gap-4 ps-text-secondary">
-                <button type="button" onclick="setAdminTab('projects')" id="adminTab-projects" class="pb-2 border-b-2 border-[#0b7a75] text-[#0b7a75]">Проєкти</button>
-                <button type="button" onclick="setAdminTab('categories')" id="adminTab-categories" class="pb-2 border-b-2 border-transparent hover:text-[#0b7a75]">Розділи та вкладки</button>
-                <button type="button" onclick="setAdminTab('modules')" id="adminTab-modules" class="pb-2 border-b-2 border-transparent hover:text-[#0b7a75]">Модулі</button>
-                <button type="button" onclick="setAdminTab('content')" id="adminTab-content" class="pb-2 border-b-2 border-transparent hover:text-[#0b7a75]">Контент AIS/Метео</button>
-                <button type="button" onclick="setAdminTab('announcement')" id="adminTab-announcement" class="pb-2 border-b-2 border-transparent hover:text-[#0b7a75]">Новини та GitHub</button>
-            </div>
-
-            <!-- TAB 1: PROJECTS -->
-            <div id="adminTabContent-projects" class="space-y-4">
-                <div class="flex flex-wrap justify-between items-center gap-2">
-                    <h4 class="text-xs font-medium uppercase ps-text-secondary">Список Проєктів та Карток</h4>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" onclick="exportProjectsConfigJson()" class="ps-btn-vivid btn-c-blue px-3 py-1.5 text-xs">Експорт JSON</button>
-                        <button type="button" onclick="publishProjectsConfigToGitHub()" class="ps-btn-vivid btn-c-violet px-3 py-1.5 text-xs">Опублікувати на GitHub</button>
-                        <button type="button" onclick="openProjectEditModal(null)" class="ps-btn-vivid btn-c-emerald px-3 py-1.5 text-xs">+ Додати проєкт</button>
-                    </div>
-                </div>
-                <div id="adminProjectsList" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
-            </div>
-
-            <!-- TAB 2: CATEGORIES & TABS ORDER/VISIBILITY -->
-            <div id="adminTabContent-categories" class="space-y-4 hidden">
-                <div class="flex flex-wrap justify-between items-center gap-2">
-                    <div>
-                        <h4 class="text-xs font-medium uppercase ps-text-secondary">Порядок та відображення вкладок розділів</h4>
-                        <p class="text-[11px] ps-text-secondary">Використовуйте ▲ ▼ для зміни позиції та 👁️ для приховування/показу вкладки.</p>
-                    </div>
-                    <button type="button" onclick="addNewCategoryPrompt()" class="ps-btn-vivid btn-c-emerald px-3 py-1.5 text-xs">
-                        <i class="fa-solid fa-plus"></i> Додати розділ
-                    </button>
-                </div>
-                <div id="adminCategoriesList" class="space-y-2"></div>
-            </div>
-
-            <!-- TAB 3: MODULES -->
-            <div id="adminTabContent-modules" class="space-y-4 hidden text-xs">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 border border-[#d6e2ee] rounded-lg bg-[#f2f6fa]">
-                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="modShowAis" onchange="updateModuleConfigState()"><span>AIS Дислокація суден у портах</span></label>
-                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="modShowWeather" onchange="updateModuleConfigState()"><span>Гідрометеомоніторинг портів</span></label>
-                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="modShowAnalytics" onchange="updateModuleConfigState()"><span>Моніторинг активності систем</span></label>
-                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="modShowLogs" onchange="updateModuleConfigState()"><span>Журнал відвідувань & Переходів</span></label>
-                </div>
-            </div>
-
-            <!-- TAB 4: CONTENT AIS / WEATHER -->
-            <div id="adminTabContent-content" class="space-y-5 hidden text-xs">
-                <div>
-                    <h4 class="text-xs font-medium uppercase ps-text-secondary mb-2">AIS — порти та дислокація</h4>
-                    <div id="adminAisPortsList" class="space-y-2 max-h-64 overflow-y-auto"></div>
-                    <button type="button" onclick="addAisPort()" class="mt-2 ps-btn-ghost px-3 py-1.5 text-xs">+ Додати порт</button>
-                    <button type="button" onclick="saveAisPorts()" class="mt-2 ml-2 ps-btn-vivid btn-c-teal px-3 py-1.5 text-xs">Зберегти AIS</button>
-                </div>
-                <div class="pt-3 border-t border-[#d6e2ee] space-y-2">
-                    <h4 class="text-xs font-medium uppercase ps-text-secondary">Гідрометео — примітки та статус</h4>
-                    <input type="text" id="adminWeatherNavStatus" class="ps-input w-full p-2" placeholder="Статус навігації">
-                    <input type="text" id="adminWeatherNote" class="ps-input w-full p-2" placeholder="Примітка до даних">
-                    <div id="adminWeatherPortsList" class="space-y-2 mt-2"></div>
-                    <button type="button" onclick="saveWeatherContent()" class="ps-btn-vivid btn-c-cyan px-3 py-1.5 text-xs">Зберегти метео-контент</button>
-                </div>
-            </div>
-
-            <!-- TAB 5: NEWS & GITHUB -->
-            <div id="adminTabContent-announcement" class="space-y-4 hidden text-xs">
-                <div class="space-y-2">
-                    <label class="font-medium">Новинна бігуча стрічка:</label>
-                    <textarea id="adminTickerInput" rows="2" class="ps-input w-full p-2"></textarea>
-                    <button type="button" onclick="saveTickerText()" class="ps-btn-vivid btn-c-teal px-3 py-1.5 text-xs">Зберегти новину</button>
-                </div>
-
-                <div class="space-y-2 pt-4 border-t border-[#d6e2ee]">
-                    <label class="font-medium flex items-center gap-2"><i class="fa-brands fa-github"></i> Автопублікація через repository_dispatch</label>
-                    <input type="password" id="ghTokenInput" placeholder="ghp_..." class="ps-input w-full p-2 text-xs" autocomplete="off">
-                    <input type="text" id="ghRepoInput" placeholder="miwt-dmvvt-ua/eis-portal-github" class="ps-input w-full p-2 text-xs">
-                    <input type="text" id="ghPathInput" placeholder="projects_config.json" class="ps-input w-full p-2 text-xs">
-                    <input type="password" id="ghPublishSecretInput" placeholder="shared secret" class="ps-input w-full p-2 text-xs" autocomplete="off">
-                    <div class="flex flex-wrap gap-2">
-                        <button type="button" onclick="saveGitHubSettingsFromForm()" class="ps-btn-vivid btn-c-slate px-3 py-1.5 text-xs">Зберегти налаштування GitHub</button>
-                        <button type="button" onclick="publishProjectsConfigToGitHub()" class="ps-btn-vivid btn-c-violet px-3 py-1.5 text-xs">Опублікувати зараз</button>
-                    </div>
-                </div>
-
-                <div class="space-y-3 pt-4 border-t border-[#d6e2ee]">
-                    <label class="flex items-center gap-2 font-medium cursor-pointer">
-                        <input type="checkbox" id="annActiveToggle" onchange="updateAnnState()">
-                        <span>Увімкнути Важливе Сповіщення для користувачів</span>
-                    </label>
-                    <input type="text" id="annTitleInput" class="ps-input w-full p-2" placeholder="Заголовок сповіщення">
-                    <textarea id="annBodyInput" rows="2" class="ps-input w-full p-2" placeholder="Текст сповіщення"></textarea>
-                    <button type="button" onclick="saveAnnState()" class="ps-btn-vivid btn-c-blue px-3 py-1.5 text-xs">Зберегти сповіщення</button>
-                </div>
-            </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="statusFilter" class="ps-input w-44">
+            <option value="all">Усі статуси</option>
+            <option value="Працює">Працює</option>
+            <option value="Обмежено">Обмежено</option>
+            <option value="Тестування">Тестування</option>
+          </select>
+          <div class="flex items-center gap-1">
+            <button type="button" data-view="tiles" class="ps-btn view-btn active">Плитки</button>
+            <button type="button" data-view="list" class="ps-btn view-btn">Список</button>
+            <button type="button" data-view="compact" class="ps-btn view-btn">Компакт</button>
+          </div>
+          <span id="visibleCount" class="text-xs ps-text-secondary">Відображено: 0</span>
         </div>
+      </div>
+
+      <div id="cardsGrid" class="ps-tiles-grid"></div>
+    </section>
+
+    <!-- Модуль AIS / Метео -->
+    <section id="aisSection" class="hidden space-y-4">
+      <div class="bg-white border border-[#d6e2ee] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold">AIS — Порти та дислокація</h2>
+            <p class="text-xs ps-text-secondary">Оперативна дислокація та статус навігації по ключових портах</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <span id="weatherNavStatus" class="px-2.5 py-1 rounded bg-[#eef3f8] font-semibold">Статус: Штатно</span>
+            <span id="weatherNoteText" class="ps-text-secondary"></span>
+          </div>
+        </div>
+        <div id="aisMap"></div>
+        <div id="aisPortsSummary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- Модуль SLA та Конвенції IMO -->
+    <section id="slaImoSection" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="bg-white border border-[#d6e2ee] rounded-xl p-4 lg:col-span-2 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold">Матриця SLA та доступності сервісів</h2>
+              <p class="text-xs ps-text-secondary">Контроль статусів реєстрів і локальна перевірка доступності</p>
+            </div>
+            <button id="runSlaCheckBtn" type="button" class="ps-btn ps-btn-primary">Перевірити доступність</button>
+          </div>
+          <div id="slaSummaryBar" class="grid grid-cols-3 gap-2 text-center"></div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm border-collapse">
+              <thead>
+                <tr class="border-b border-[#d6e2ee] text-left text-xs ps-text-secondary">
+                  <th class="py-2 pr-3">Система</th>
+                  <th class="py-2 pr-3">Розділ</th>
+                  <th class="py-2 pr-3">Статус</th>
+                  <th class="py-2 pr-3">Перевірка</th>
+                </tr>
+              </thead>
+              <tbody id="slaTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white border border-[#d6e2ee] rounded-xl p-4 space-y-3">
+          <h2 class="text-lg font-bold">Реєстр конвенцій IMO / Acquis</h2>
+          <input id="imoSearchInput" type="search" class="ps-input" placeholder="Пошук: SOLAS, MARPOL, STCW, MLC..." />
+          <div id="imoList" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-[#d6e2ee] bg-white mt-10">
+    <div class="max-w-7xl mx-auto px-4 py-4 text-xs ps-text-secondary flex flex-wrap items-center justify-between gap-2">
+      <span>Міністерство з відновлення, інфраструктури та транспорту України — Департамент морського та внутрішнього водного транспорту</span>
+      <span id="lastSyncLabel">Локальна конфігурація активна</span>
     </div>
+  </footer>
 
-    <!-- PROJECT ADD / EDIT MODAL -->
-    <div id="projectEditModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
-        <div class="bg-white border border-[#d6e2ee] rounded-lg max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto text-[#0a1628]">
-            <div class="flex justify-between items-center border-b border-[#d6e2ee] pb-2">
-                <h3 id="projEditModalTitle" class="text-sm font-semibold ps-text-primary">Редагувати проєкт</h3>
-                <button type="button" onclick="closeProjectEditModal()" class="ps-text-secondary hover:text-[#0b7a75]"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <form onsubmit="saveProjectForm(event)" class="space-y-3 text-xs">
-                <input type="hidden" id="editProjId">
-                <div><label class="block font-medium mb-1">Назва проєкту / Реєстру</label><input type="text" id="editProjTitle" required class="ps-input w-full p-2"></div>
-                <div><label class="block font-medium mb-1">URL-Адреса</label><input type="url" id="editProjUrl" required class="ps-input w-full p-2"></div>
-                <div><label class="block font-medium mb-1">Опис проєкту</label><textarea id="editProjDesc" rows="2" required class="ps-input w-full p-2"></textarea></div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div><label class="block font-medium mb-1">Розділ / Категорія</label><select id="editProjCategory" class="ps-input w-full p-2"></select></div>
-                    <div>
-                        <label class="block font-medium mb-1">Статус сервісу</label>
-                        <select id="editProjStatus" class="ps-input w-full p-2">
-                            <option value="Працює">Працює</option>
-                            <option value="Технічні роботи">Технічні роботи</option>
-                            <option value="Очікується запуск">Очікується запуск</option>
-                            <option value="У розробці">У розробці</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="grid grid-cols-3 gap-2">
-                    <div><label class="block font-medium mb-1">Тип ресурсу</label><select id="editProjSiteType" class="ps-input w-full p-2"></select></div>
-                    <div>
-                        <label class="block font-medium mb-1">Іконка (FA)</label>
-                        <input type="text" id="editProjIcon" value="fas fa-globe" class="ps-input w-full p-2">
-                    </div>
-                    <div><label class="block font-medium mb-1">Акцент картки</label><input type="color" id="editProjColor" value="#0b7a75" class="ps-input w-full h-9 p-1"></div>
-                </div>
-                <div><label class="block font-medium mb-1">Теги (через кому)</label><input type="text" id="editProjTags" class="ps-input w-full p-2"></div>
-                <div class="border-t border-[#d6e2ee] pt-3 space-y-2">
-                    <input type="text" id="editProjDept" placeholder="Підрозділ" class="ps-input w-full p-2">
-                    <div class="grid grid-cols-2 gap-2">
-                        <input type="text" id="editProjPerson" placeholder="Відповідальна особа" class="ps-input w-full p-2">
-                        <input type="text" id="editProjPhone" placeholder="Телефон" class="ps-input w-full p-2">
-                    </div>
-                    <input type="email" id="editProjEmail" placeholder="Email" class="ps-input w-full p-2">
-                </div>
-                <div class="flex justify-end gap-2 pt-2 border-t border-[#d6e2ee]">
-                    <button type="button" onclick="closeProjectEditModal()" class="ps-btn-ghost px-3 py-1.5">Скасувати</button>
-                    <button type="submit" class="ps-btn-vivid btn-c-emerald px-4 py-1.5">Зберегти</button>
-                </div>
-            </form>
+  <!-- Модалка входу адміністратора -->
+  <div id="loginModal" class="hidden fixed inset-0 bg-black/45 z-50 flex items-center justify-center p-4">
+    <div class="bg-white border border-[#d6e2ee] rounded-xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base">Авторизація Адміністратора</h3>
+        <button id="closeLoginBtn" type="button" class="ps-btn">✕</button>
+      </div>
+      <form id="loginForm" class="space-y-3">
+        <input
+          id="adminPasswordInput"
+          type="password"
+          autocomplete="current-password"
+          class="ps-input"
+          placeholder="Введіть пароль адміністратора"
+          required
+        />
+        <p id="loginError" class="text-xs text-rose-700 hidden">Невірний пароль.</p>
+        <div class="flex justify-end gap-2">
+          <button type="button" id="cancelLoginBtn" class="ps-btn">Скасувати</button>
+          <button type="submit" class="ps-btn ps-btn-primary">Увійти</button>
         </div>
+      </form>
     </div>
+  </div>
 
-    <!-- CONTACT MODAL -->
-    <div id="contactDetailsModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
-        <div class="bg-white border border-[#d6e2ee] rounded-lg max-w-md w-full p-6 space-y-4 text-[#0a1628]">
-            <div class="flex justify-between items-center border-b border-[#d6e2ee] pb-2">
-                <h3 id="contactModalTitle" class="text-sm font-semibold ps-text-primary">Контакти підтримки</h3>
-                <button type="button" onclick="closeContactModal()" class="ps-text-secondary"><i class="fa-solid fa-xmark"></i></button>
+  <!-- Модалка адмін-панелі -->
+  <div id="adminModal" class="hidden fixed inset-0 bg-black/45 z-50 flex items-center justify-center p-4">
+    <div class="bg-white border border-[#d6e2ee] rounded-xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-[#d6e2ee] flex items-center justify-between">
+        <h3 class="font-bold text-base">Панель Адміністрування Порталу</h3>
+        <button id="closeAdminBtn" type="button" class="ps-btn">✕</button>
+      </div>
+
+      <div class="px-5 border-b border-[#d6e2ee] flex flex-wrap gap-4 text-sm">
+        <button type="button" data-admin-tab="projects" class="py-2.5 admin-tab active">Проєкти</button>
+        <button type="button" data-admin-tab="ais" class="py-2.5 admin-tab">Контент AIS/Метео</button>
+        <button type="button" data-admin-tab="validator" class="py-2.5 admin-tab">Валідатор JSON</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 flex-1">
+        <!-- Вкладка Проєкти -->
+        <div id="adminTabProjects" class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-sm font-semibold">Список систем і реєстрів</span>
+            <div class="flex gap-2">
+              <button id="exportJsonBtn" type="button" class="ps-btn">Експорт JSON</button>
+              <button id="resetCacheBtn" type="button" class="ps-btn ps-btn-vivid btn-c-rose px-3 py-1.5">Скинути кеш</button>
             </div>
-            <div class="space-y-2 text-xs">
-                <div class="p-3 bg-[#f2f6fa] rounded-lg border border-[#d6e2ee]"><p id="cModalDept" class="font-medium"></p></div>
-                <div class="p-3 bg-[#f2f6fa] rounded-lg border border-[#d6e2ee]"><p id="cModalPerson" class="font-medium"></p></div>
-                <div class="grid grid-cols-2 gap-2">
-                    <div class="p-2.5 bg-[#f2f6fa] rounded-lg border border-[#d6e2ee]"><p id="cModalPhone" class="font-medium text-[#0b7a75]"></p></div>
-                    <div class="p-2.5 bg-[#f2f6fa] rounded-lg border border-[#d6e2ee]"><p id="cModalEmail" class="font-medium text-[#0b7a75] truncate"></p></div>
-                </div>
-            </div>
-            <button type="button" onclick="closeContactModal()" class="w-full py-2 ps-btn-vivid btn-c-teal text-xs">Закрити</button>
+          </div>
+          <div id="adminProjectsList" class="space-y-2"></div>
         </div>
-    </div>
 
-    <!-- LOGIN MODAL -->
-    <div id="loginModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
-        <div class="bg-white border border-[#d6e2ee] rounded-lg max-w-sm w-full p-6 space-y-4 text-[#0a1628]">
-            <div class="flex justify-between items-center border-b border-[#d6e2ee] pb-2">
-                <h3 class="text-sm font-semibold ps-text-primary"><i class="fa-solid fa-lock text-[#0b7a75]"></i> Авторизація Адміністратора</h3>
-                <button type="button" onclick="closeLoginModal()" class="ps-text-secondary"><i class="fa-solid fa-xmark"></i></button>
+        <!-- Вкладка AIS / Метео -->
+        <div id="adminTabAis" class="hidden space-y-4">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h4 class="font-semibold text-sm">AIS — Порти та дислокація</h4>
+              <div class="flex gap-2">
+                <button id="addAisPortBtn" type="button" class="ps-btn">+ Додати порт</button>
+                <button id="saveAisPortsBtn" type="button" class="ps-btn ps-btn-primary">Зберегти AIS</button>
+              </div>
             </div>
-            <form onsubmit="verifyAdminPass(event)" class="space-y-3 text-xs" autocomplete="off">
-                <input type="password" id="adminPassInput" required autocomplete="off" placeholder="Пароль (2101–2110)" class="ps-input w-full p-2.5">
-                <p id="loginError" class="text-red-700 font-medium hidden text-xs">Невірний пароль!</p>
-                <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeLoginModal()" class="ps-btn-ghost px-3 py-1.5">Скасувати</button>
-                    <button type="submit" class="ps-btn-vivid btn-c-teal px-4 py-1.5">Увійти</button>
-                </div>
-            </form>
+            <div id="adminAisPortsList" class="space-y-2"></div>
+          </div>
+
+          <div class="border-t border-[#d6e2ee] pt-4 space-y-2">
+            <h4 class="font-semibold text-sm">Гідрометео — примітки та статус</h4>
+            <input id="adminWeatherNavStatus" class="ps-input" placeholder="Статус навігації (наприклад: Штатно)" />
+            <input id="adminWeatherNote" class="ps-input" placeholder="Примітка до даних" />
+            <button id="saveWeatherBtn" type="button" class="ps-btn ps-btn-primary">Зберегти метео-контент</button>
+          </div>
         </div>
-    </div>
 
-    <!-- TOAST -->
-    <div id="toastNotification" class="fixed bottom-14 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-lg bg-[#0a1628] text-white text-xs font-medium border border-[#0b7a75]">
-        <i class="fa-solid fa-circle-check text-white text-sm"></i>
-        <span id="toastMessage">Збережено</span>
-    </div>
-
-    <!-- FOOTER -->
-    <footer class="ps-footer py-2.5 px-4 sm:px-6 lg:px-8 text-xs safe-pb">
-        <div class="max-w-[1600px] mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
-            <p class="leading-relaxed">
-                <span class="font-medium">ЄІС ДМВВТ</span> | Міністерство з відновлення, інфраструктури та транспорту України | Департамент морського та внутрішнього водного транспорту | © 2026
-            </p>
-            <div id="adminFooterAction" class="hidden">
-                <button type="button" onclick="openAdminPanelModal('projects')" class="ps-btn-vivid btn-c-teal px-3 py-1 text-xs">
-                    <i class="fa-solid fa-sliders"></i> <span>Панель Керування</span>
-                </button>
+        <!-- Вкладка Валідатор JSON -->
+        <div id="adminTabValidator" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-semibold text-sm">Перевірка цілісності конфігурації проєктів (JSON)</h4>
+            <div class="flex gap-2">
+              <button id="loadCurrentJsonBtn" type="button" class="ps-btn">Завантажити поточний</button>
+              <button id="runValidatorBtn" type="button" class="ps-btn ps-btn-primary">Перевірити та застосувати</button>
             </div>
+          </div>
+          <textarea id="validatorJsonArea" rows="11" class="ps-input font-mono text-xs"></textarea>
+          <div id="validatorReport" class="space-y-1.5 text-xs"></div>
         </div>
-    </footer>
+      </div>
+    </div>
+  </div>
 
-    <script>
-        const ADMIN_PASS_MIN = 2101;
-        const ADMIN_PASS_MAX = 2110;
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 bg-[#102a43] text-white text-sm px-4 py-2.5 rounded-lg shadow-lg z-50"></div>
 
-        const STORAGE_KEYS = {
-            categories: 'eis_categories_v18',
-            projects: 'eis_projects_v18',
-            pinned: 'eis_pinned_ids_v18',
-            logs: 'eis_logs_v18',
-            moduleConfig: 'eis_module_config_v18',
-            aisPorts: 'eis_ais_ports_v17',
-            weatherPorts: 'eis_weather_ports_v17',
-            weatherCache: 'eis_weather_cache_v17',
-            weatherLast: 'eis_weather_last_v17',
-            isAdmin: 'eis_is_admin',
-            viewMode: 'eis_view_mode',
-            fontScale: 'eis_font_scale',
-            ghToken: 'eis_gh_token',
-            ghRepo: 'eis_gh_repo',
-            ghPath: 'eis_gh_path',
-            ghPublishSecret: 'eis_gh_publish_secret'
-        };
+  <script>
+    const STORAGE_KEYS = {
+      projects: 'eis_dmvvt_projects_v1',
+      pinned: 'eis_dmvvt_pinned_v1',
+      aisPorts: 'eis_dmvvt_ais_ports_v1',
+      moduleConfig: 'eis_dmvvt_module_cfg_v1',
+      slaChecks: 'eis_dmvvt_sla_checks_v1',
+      adminAuth: 'eis_dmvvt_admin_auth_v1'
+    };
 
-        const SITE_TYPE_LABELS = {
-            all: 'Усі типи', dept: 'Проєкти ДМВВТ', gov: 'Державні UA', port: 'Порти',
-            intl: 'Міжнародні', danube: 'Дунай', psc: 'PSC / контроль', ais: 'AIS / трекери',
-            iww: 'Внутрішні водні', ref: 'Довідники', other: 'Інше'
-        };
+    const DEFAULT_PROJECTS = [
+      { id: 'needs-list', title: 'NeedsList', section: 'dept', status: 'Працює', desc: 'Перелік потреб для залучення міжнародної допомоги.', url: 'https://example.org/needs' },
+      { id: 'vessel-damage', title: 'VesselDamageMonitor', section: 'dept', status: 'Працює', desc: 'Моніторинг пошкоджених суден та плавзасобів.', url: 'https://example.org/vessels' },
+      { id: 'ops-reporting', title: 'Ops-Reporting', section: 'dept', status: 'Працює', desc: 'Оперативна звітність та аналітичні зведення підрозділів.', url: 'https://example.org/ops' },
+      { id: 'dataport', title: 'DataPort', section: 'sites', status: 'Працює', desc: 'Зведена аналітика вантажообігу морських портів.', url: 'https://example.org/dataport' },
+      { id: 'glossary', title: 'UA Water Transport Glossary', section: 'sites', status: 'Тестування', desc: 'Термінологічний довідник водного транспорту України.', url: 'https://example.org/glossary' },
+      { id: 'ucc-dir', title: 'UCC-Реєстр', section: 'ucc', status: 'Працює', desc: 'Контрольні документи та координаційні матеріали.', url: 'https://example.org/ucc' }
+    ];
 
-        const DEFAULT_CATEGORIES = [
-            { id: 'all', name: 'Усі ресурси', icon: 'fa-layer-group', visible: true, order: 1 },
-            { id: 'dept', name: 'Проєкти Департаменту', icon: 'fa-building-columns', visible: true, order: 2 },
-            { id: 'industry', name: 'Галузеві сайти', icon: 'fa-globe', visible: true, order: 3 },
-            { id: 'devtools', name: 'DevTools Екосистема', icon: 'fa-code-branch', visible: true, order: 4 }
-        ];
+    const DEFAULT_AIS_PORTS = [
+      { id: 'odesa', name: 'МТП Одеса', lat: 46.489, lng: 30.743, ships: 14, status: 'Обмежений режим' },
+      { id: 'chornomorsk', name: 'МТП Чорноморськ', lat: 46.301, lng: 30.654, ships: 9, status: 'Штатно' },
+      { id: 'pivdennyi', name: 'МТП Південний', lat: 46.622, lng: 31.015, ships: 11, status: 'Штатно' },
+      { id: 'izmail', name: 'МТП Ізмаїл', lat: 45.346, lng: 28.838, ships: 18, status: 'Інтенсивний рух' },
+      { id: 'reni', name: 'МТП Рені', lat: 45.452, lng: 28.287, ships: 7, status: 'Штатно' }
+    ];
 
-        const DEFAULT_MODULE_CONFIG = {
-            showAis: false, showWeather: false, showAnalytics: false, showLogs: false,
-            showTicker: true, tickerText: 'Оновлення новин водного транспорту...',
-            annActive: false, annTitle: 'Офіційне повідомлення ДМВВТ',
-            annBody: 'Зверніть увагу: оновлено порядок подання звітів.',
-            weatherNavStatus: '● Навігація відкрита',
-            weatherNote: 'Дані з Open-Meteo (повітря). Температура води — оціночна.'
-        };
+    const IMO_CONVENTIONS = [
+      { code: 'SOLAS 1974', title: 'Міжнародна конвенція з охорони людського життя на морі', status: 'Чинна / Моніторинг' },
+      { code: 'MARPOL 73/78', title: 'Запобігання забрудненню з суден', status: 'Чинна / Додатки I–VI' },
+      { code: 'STCW 1978', title: 'Підготовка, дипломування моряків та несення вахти', status: 'Чинна / Аудит' },
+      { code: 'MLC 2006', title: 'Конвенція про працю у морському судноплавстві', status: 'Чинна' },
+      { code: 'COLREG 1972', title: 'Міжнародні правила запобігання зіткненню суден у морі', status: 'Чинна' },
+      { code: 'Athens 1974 / 2002', title: 'Перевезення морем пасажирів та їх багажу', status: 'Правовий супровід' }
+    ];
 
-        function loadJson(key, fallback) {
-            try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
-            catch (_) { return fallback; }
-        }
+    // Безпечне екранування без «висячих» одинарних лапок у літералах
+    function escapeHtml(str) {
+      const quoteChar = String.fromCharCode(39);
+      const map = {
+        '&': '&',
+        '<': '<',
+        '>': '>',
+        '"': '"'
+      };
+      map[quoteChar] = ''';
+      const pattern = new RegExp('[&<>"' + quoteChar + ']', 'g');
+      return String(str ?? '').replace(pattern, ch => map[ch] || ch);
+    }
 
-        function normalizeCategories(list) {
-            return (Array.isArray(list) ? list : DEFAULT_CATEGORIES).map((c, i) => ({
-                id: c.id,
-                name: c.name,
-                icon: c.icon || 'fa-folder',
-                visible: c.visible !== false,
-                order: Number.isFinite(Number(c.order)) ? Number(c.order) : i + 1
-            })).sort((a, b) => a.order - b.order);
-        }
+    function isSafeUrl(url) {
+      try {
+        const parsed = new URL(url);
+        return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+      } catch {
+        return false;
+      }
+    }
 
-        let categories = normalizeCategories(loadJson(STORAGE_KEYS.categories, DEFAULT_CATEGORIES));
-        let projects = loadJson(STORAGE_KEYS.projects, []);
-        let pinnedIds = new Set(loadJson(STORAGE_KEYS.pinned, []));
-        let logs = loadJson(STORAGE_KEYS.logs, []);
-        let moduleConfig = Object.assign({}, DEFAULT_MODULE_CONFIG, loadJson(STORAGE_KEYS.moduleConfig, {}));
-        let aisPorts = loadJson(STORAGE_KEYS.aisPorts, []);
-        let weatherPorts = loadJson(STORAGE_KEYS.weatherPorts, []);
-        let weatherCache = loadJson(STORAGE_KEYS.weatherCache, {});
-        let weatherLastFetch = localStorage.getItem(STORAGE_KEYS.weatherLast) || null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
 
-        let isAdmin = localStorage.getItem(STORAGE_KEYS.isAdmin) === 'true';
-        let currentCategory = 'dept';
-        let currentSiteType = 'all';
-        let viewMode = localStorage.getItem(STORAGE_KEYS.viewMode) || 'tiles';
-        let fontScale = Number(localStorage.getItem(STORAGE_KEYS.fontScale)) || 100;
-        let mapInited = false, mapInitializing = false, leafletMap = null, analyticsChartInstance = null, searchDebounceTimer = null;
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
 
-        function updateKyivClock() {
-            const timeEl = document.getElementById('kyivClockTime');
-            const subEl = document.getElementById('kyivClockSub');
-            if (!timeEl || !subEl) return;
-            const now = new Date();
-            try {
-                timeEl.textContent = new Intl.DateTimeFormat('uk-UA', { timeZone: 'Europe/Kyiv', hour: '2-digit', minute: '2-digit', hour12: false }).format(now);
-                const weekday = new Intl.DateTimeFormat('uk-UA', { timeZone: 'Europe/Kyiv', weekday: 'short' }).format(now).replace('.', '');
-                const dayMonth = new Intl.DateTimeFormat('uk-UA', { timeZone: 'Europe/Kyiv', day: '2-digit', month: '2-digit' }).format(now);
-                subEl.textContent = (weekday.charAt(0).toUpperCase() + weekday.slice(1)) + ', ' + dayMonth;
-            } catch (_) {
-                timeEl.textContent = now.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
-                subEl.textContent = now.toLocaleDateString('uk-UA', { weekday: 'short', day: '2-digit', month: '2-digit' });
-            }
-        }
+    let projects = loadJson(STORAGE_KEYS.projects, DEFAULT_PROJECTS.slice());
+    let pinnedIds = new Set(loadJson(STORAGE_KEYS.pinned, ['needs-list', 'dataport']));
+    let aisPorts = loadJson(STORAGE_KEYS.aisPorts, DEFAULT_AIS_PORTS.slice());
+    let moduleConfig = loadJson(STORAGE_KEYS.moduleConfig, { weatherNavStatus: 'Штатно', weatherNote: '' });
+    let slaChecks = loadJson(STORAGE_KEYS.slaChecks, {});
 
-        function escapeHtml(str) {
-            const map = {
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                '"': '&quot;'
-            };
-            map[String.fromCharCode(39)] = '&#39;';
-            return String(str ?? '').replace(
-                new RegExp('[&<>"' + String.fromCharCode(39) + ']', 'g'),
-                ch => map[ch] || ch
-            );
-        }
+    let currentSection = 'all';
+    let currentView = 'tiles';
+    let leafletMap = null;
+    let aisMarkersLayer = null;
 
-        function showToast(msg) {
-            const toast = document.getElementById('toastNotification');
-            const label = document.getElementById('toastMessage');
-            if (!toast || !label) return;
-            label.textContent = msg;
-            toast.classList.remove('hidden'); toast.classList.add('flex');
-            clearTimeout(toast._timer);
-            toast._timer = setTimeout(() => { toast.classList.add('hidden'); toast.classList.remove('flex'); }, 3000);
-        }
+    function updateClock() {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const days = ['Нд', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+      document.getElementById('clockBadge').textContent =
+        `${pad(now.getHours())}:${pad(now.getMinutes())} ${days[now.getDay()]}, ${pad(now.getDate())}.${pad(now.getMonth() + 1)}`;
+    }
 
-        function normalizeFaClass(iconStr) {
-            const val = (iconStr || 'fas fa-globe').trim();
-            return /^(fas|far|fab|fa-solid|fa-regular|fa-brands)\s+/.test(val) ? val : 'fa-solid ' + val;
-        }
+    function saveProjects() {
+      localStorage.setItem(STORAGE_KEYS.projects, JSON.stringify(projects));
+    }
 
-        function togglePinnedDropdown(e) {
-            e.stopPropagation();
-            const menu = document.getElementById('pinnedDropdownMenu');
-            if (!menu) return;
-            if (menu.classList.contains('hidden')) {
-                renderPinnedDropdown();
-                menu.classList.remove('hidden');
-            } else {
-                menu.classList.add('hidden');
-            }
-        }
+    function savePinned() {
+      localStorage.setItem(STORAGE_KEYS.pinned, JSON.stringify([...pinnedIds]));
+    }
 
-        function togglePinProject(id) {
-            const numId = Number(id);
-            if (pinnedIds.has(numId)) pinnedIds.delete(numId);
-            else pinnedIds.add(numId);
-            localStorage.setItem(STORAGE_KEYS.pinned, JSON.stringify([...pinnedIds]));
-            renderCards();
-            renderPinnedDropdown();
-            showToast(pinnedIds.has(numId) ? 'Ресурс закріплено у списку' : 'Ресурс відкріплено');
-        }
+    function renderPinned() {
+      document.getElementById('pinnedCount').textContent = String(pinnedIds.size);
+      const drop = document.getElementById('pinnedDropdown');
+      const items = projects.filter(p => pinnedIds.has(p.id));
+      if (!items.length) {
+        drop.innerHTML = '<div class="p-2 text-xs ps-text-secondary">Немає закріплених систем</div>';
+        return;
+      }
+      drop.innerHTML = items.map(p =>
+        `<div class="flex items-center justify-between gap-2 p-2 rounded hover:bg-[#f2f6fa]">
+          <a href="${isSafeUrl(p.url) ? escapeHtml(p.url) : '#'}" target="_blank" rel="noopener noreferrer" class="text-sm font-medium truncate">${escapeHtml(p.title)}</a>
+          <button type="button" data-unpin="${escapeHtml(p.id)}" class="text-xs text-rose-700 cursor-pointer">✕</button>
+        </div>`
+      ).join('');
+    }
 
-        function renderPinnedDropdown() {
-            const list = document.getElementById('pinnedDropdownList');
-            const badge = document.getElementById('pinnedCountBadge');
-            const hint = document.getElementById('pinnedMenuHint');
-            if (!list) return;
+    function renderCards() {
+      const grid = document.getElementById('cardsGrid');
+      grid.className = currentView === 'list' ? 'ps-list-view' : currentView === 'compact' ? 'ps-compact-view' : 'ps-tiles-grid';
 
-            const visibleProjects = projects.filter(p => p.visible !== false);
-            const pinnedOnly = visibleProjects.filter(p => pinnedIds.has(Number(p.id)));
-            const displayList = pinnedOnly.length > 0 ? pinnedOnly : visibleProjects;
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const status = document.getElementById('statusFilter').value;
 
-            if (badge) badge.textContent = String(pinnedOnly.length > 0 ? pinnedOnly.length : visibleProjects.length);
-            if (hint) hint.textContent = pinnedOnly.length > 0 ? 'Закріплені (' + pinnedOnly.length + ')' : 'Усі видимі (' + visibleProjects.length + ')';
+      const filtered = projects.filter(p => {
+        const matchSec = currentSection === 'all' || p.section === currentSection;
+        const matchStatus = status === 'all' || p.status === status;
+        const matchQ = !q || `${p.title} ${p.desc} ${p.section}`.toLowerCase().includes(q);
+        return matchSec && matchStatus && matchQ;
+      });
 
-            if (!displayList.length) {
-                list.innerHTML = '<div class="p-3 text-xs text-center ps-text-secondary">Немає видимих ресурсів</div>';
-                return;
-            }
+      document.getElementById('visibleCount').textContent = `Відображено: ${filtered.length}`;
 
-            list.innerHTML = displayList.map(p => {
-                const isPinned = pinnedIds.has(Number(p.id));
-                return (
-                    '<div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-md hover:bg-[#f2f6fa] text-xs">' +
-                    '<a href="' + escapeHtml(p.url) + '" target="_blank" rel="noopener" onclick="logVisit(\'' + escapeHtml(p.title) + '\', \'' + escapeHtml(p.url) + '\')" class="flex items-center gap-2 min-w-0 flex-1 ps-text-primary hover:text-[#0b7a75]">' +
-                    '<i class="' + escapeHtml(normalizeFaClass(p.icon)) + ' text-[#0b7a75] shrink-0"></i>' +
-                    '<span class="truncate font-medium">' + escapeHtml(p.title) + '</span>' +
-                    '</a>' +
-                    '<button type="button" onclick="event.stopPropagation(); togglePinProject(' + p.id + ')" title="' + (isPinned ? 'Відкріпити' : 'Закріпити') + '" class="p-1 rounded ' + (isPinned ? 'text-[#0b7a75]' : 'ps-text-secondary hover:text-[#0b7a75]') + '">' +
-                    '<i class="fa-solid fa-thumbtack text-[11px]"></i></button>' +
-                    '</div>'
-                );
-            }).join('');
-        }
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="bg-white border border-[#d6e2ee] rounded-xl p-6 text-sm ps-text-secondary">Нічого не знайдено за заданими фільтрами.</div>';
+        return;
+      }
 
-        document.addEventListener('click', (e) => {
-            const wrap = document.getElementById('pinnedDropdownWrapper');
-            const menu = document.getElementById('pinnedDropdownMenu');
-            if (wrap && menu && !wrap.contains(e.target)) menu.classList.add('hidden');
+      grid.innerHTML = filtered.map(p => {
+        const isPinned = pinnedIds.has(p.id);
+        const safeUrl = isSafeUrl(p.url) ? escapeHtml(p.url) : '#';
+        return `
+          <article class="ps-card">
+            <div class="ps-card-body space-y-1.5">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="font-bold text-base truncate">${escapeHtml(p.title)}</h3>
+                <button type="button" data-pin="${escapeHtml(p.id)}" title="Закріпити" class="text-sm cursor-pointer ${isPinned ? 'text-[#0b7a75] font-bold' : 'text-slate-400'}">📌</button>
+              </div>
+              <div class="ps-card-meta flex flex-wrap gap-1.5 text-xs">
+                <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">${escapeHtml(p.status)}</span>
+                <span class="px-2 py-0.5 rounded bg-[#f2f6fa] ps-text-secondary">${escapeHtml(p.section)}</span>
+              </div>
+              <p class="ps-card-desc text-sm ps-text-secondary">${escapeHtml(p.desc)}</p>
+            </div>
+            <div class="ps-card-actions flex items-center justify-end gap-2">
+              <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="ps-btn ps-btn-primary">Відкрити ↗</a>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function switchSection(section) {
+      currentSection = section;
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-section') === section);
+      });
+
+      const catalog = document.getElementById('catalogSection');
+      const ais = document.getElementById('aisSection');
+      const slaImo = document.getElementById('slaImoSection');
+
+      catalog.classList.toggle('hidden', section === 'ais' || section === 'sla_imo');
+      ais.classList.toggle('hidden', section !== 'ais');
+      slaImo.classList.toggle('hidden', section !== 'sla_imo');
+
+      if (section === 'ais') {
+        initOrRefreshMap();
+        renderAisMarkers();
+      } else if (section === 'sla_imo') {
+        renderSlaAndImo();
+      } else {
+        renderCards();
+      }
+    }
+
+    function initOrRefreshMap() {
+      if (typeof L === 'undefined') return;
+      if (!leafletMap) {
+        leafletMap = L.map('aisMap').setView([46.15, 30.1], 7);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '© OpenStreetMap'
+        }).addTo(leafletMap);
+      } else {
+        setTimeout(() => leafletMap.invalidateSize(), 120);
+      }
+    }
+
+    function ensureAisDefaults() {
+      if (!Array.isArray(aisPorts) || !aisPorts.length) {
+        aisPorts = DEFAULT_AIS_PORTS.slice();
+        localStorage.setItem(STORAGE_KEYS.aisPorts, JSON.stringify(aisPorts));
+      }
+    }
+
+    function renderAisMarkers() {
+      ensureAisDefaults();
+      document.getElementById('weatherNavStatus').textContent = `Статус: ${moduleConfig.weatherNavStatus || 'Штатно'}`;
+      document.getElementById('weatherNoteText').textContent = moduleConfig.weatherNote || '';
+
+      const sum = document.getElementById('aisPortsSummary');
+      sum.innerHTML = aisPorts.map(p =>
+        `<div class="p-2.5 rounded-lg border border-[#d6e2ee] bg-[#f8fafc] flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-semibold text-sm truncate">${escapeHtml(p.name)}</div>
+            <div class="text-xs ps-text-secondary">${escapeHtml(p.status || '—')}</div>
+          </div>
+          <div class="font-mono font-bold text-sm">${Number(p.ships || 0)}</div>
+        </div>`
+      ).join('');
+
+      if (leafletMap && typeof L !== 'undefined') {
+        if (aisMarkersLayer) aisMarkersLayer.clearLayers();
+        else aisMarkersLayer = L.layerGroup().addTo(leafletMap);
+
+        aisPorts.forEach(p => {
+          if (typeof p.lat === 'number' && typeof p.lng === 'number') {
+            L.circleMarker([p.lat, p.lng], { radius: 7, color: '#0b7a75', fillColor: '#0b7a75', fillOpacity: 0.8 })
+              .bindPopup(`<strong>${escapeHtml(p.name)}</strong><br>Статус: ${escapeHtml(p.status || '—')}<br>Суден: ${Number(p.ships || 0)}`)
+              .addTo(aisMarkersLayer);
+          }
         });
+      }
+    }
 
-        window.addEventListener('DOMContentLoaded', () => {
-            applyFontScale();
-            updateKyivClock();
-            setInterval(updateKyivClock, 1000);
-            initUI();
-            syncFromServerJson(false);
-            loadWaterTransportNews(false);
-            setInterval(() => loadWaterTransportNews(false), 15 * 60 * 1000);
+    function renderSlaAndImo() {
+      const total = projects.length;
+      const working = projects.filter(p => p.status === 'Працює').length;
+      const ratio = total ? Math.round((working / total) * 100) : 0;
 
-            const tickerEl = document.getElementById('tickerMarquee');
-            if (tickerEl) {
-                tickerEl.addEventListener('click', () => {
-                    const u = tickerEl.getAttribute('data-url');
-                    if (u) window.open(u, '_blank', 'noopener');
-                });
-            }
-        });
+      document.getElementById('slaSummaryBar').innerHTML = `
+        <div class="p-2.5 rounded-lg bg-[#f2f6fa]"><div class="text-xs ps-text-secondary">Активних</div><div class="text-lg font-bold">${working}/${total}</div></div>
+        <div class="p-2.5 rounded-lg bg-[#f2f6fa]"><div class="text-xs ps-text-secondary">SLA-індекс</div><div class="text-lg font-bold">${ratio}%</div></div>
+        <div class="p-2.5 rounded-lg bg-[#f2f6fa]"><div class="text-xs ps-text-secondary">Конвенцій</div><div class="text-lg font-bold">${IMO_CONVENTIONS.length}</div></div>
+      `;
 
-        async function syncFromServerJson(forceNotify = false) {
-            try {
-                const res = await fetch('./projects_config.json?v=' + Date.now(), { cache: 'no-store' });
-                if (!res.ok) throw new Error('HTTP ' + res.status);
-                const data = await res.json();
-                const serverProjects = Array.isArray(data) ? data : (data.projects || []);
-                const serverCategories = normalizeCategories(data.categories || categories);
+      document.getElementById('slaTableBody').innerHTML = projects.map(p => {
+        const chk = slaChecks[p.id] || { label: 'Не перевірялось', ok: p.status === 'Працює' };
+        return `
+          <tr class="border-b border-[#eef3f8]">
+            <td class="py-2 pr-3 font-medium">${escapeHtml(p.title)}</td>
+            <td class="py-2 pr-3 text-xs ps-text-secondary">${escapeHtml(p.section)}</td>
+            <td class="py-2 pr-3 text-xs">${escapeHtml(p.status)}</td>
+            <td class="py-2 pr-3 text-xs ${chk.ok ? 'text-emerald-700' : 'text-amber-700'}">${escapeHtml(chk.label)}</td>
+          </tr>
+        `;
+      }).join('');
 
-                if (!isAdmin || projects.length === 0 || forceNotify) {
-                    if (forceNotify && isAdmin && !confirm('Перезаписати локальні зміни даними з серверного projects_config.json?')) return;
-                    projects = serverProjects;
-                    categories = serverCategories;
-                    saveProjects();
-                    saveCategories();
-                    initUI();
-                    if (forceNotify) showToast('Дані синхронізовано з projects_config.json');
-                }
-            } catch (err) {
-                if (forceNotify) showToast('Не вдалося завантажити projects_config.json');
-            }
+      renderImoList();
+    }
+
+    function renderImoList() {
+      const q = (document.getElementById('imoSearchInput').value || '').trim().toLowerCase();
+      const list = IMO_CONVENTIONS.filter(c => !q || `${c.code} ${c.title} ${c.status}`.toLowerCase().includes(q));
+      document.getElementById('imoList').innerHTML = list.map(c =>
+        `<div class="p-2.5 rounded-lg border border-[#d6e2ee] bg-[#f8fafc]">
+          <div class="font-semibold text-sm">${escapeHtml(c.code)}</div>
+          <div class="text-xs ps-text-secondary">${escapeHtml(c.title)}</div>
+          <div class="text-[11px] text-[#0b7a75] mt-1">${escapeHtml(c.status)}</div>
+        </div>`
+      ).join('');
+    }
+
+    async function runSlaChecks() {
+      const nowStr = new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+      for (const p of projects) {
+        let ok = p.status === 'Працює';
+        let label = `Статус: ${p.status} (${nowStr})`;
+        if (isSafeUrl(p.url)) {
+          try {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 2500);
+            await fetch(p.url, { mode: 'no-cors', signal: ctrl.signal });
+            clearTimeout(timer);
+            ok = true;
+            label = `Доступно (${nowStr})`;
+          } catch {
+            label = `Локальний статус: ${p.status} (${nowStr})`;
+          }
         }
+        slaChecks[p.id] = { ok, label };
+      }
+      localStorage.setItem(STORAGE_KEYS.slaChecks, JSON.stringify(slaChecks));
+      renderSlaAndImo();
+      showToast('Перевірку SLA завершено');
+    }
 
-        function saveCategories() {
-            categories = normalizeCategories(categories);
-            localStorage.setItem(STORAGE_KEYS.categories, JSON.stringify(categories));
+    // Адмін-панель
+    function renderAdminProjects() {
+      document.getElementById('adminProjectsList').innerHTML = projects.map((p, idx) =>
+        `<div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded border border-[#d6e2ee] bg-[#f8fafc]">
+          <div>
+            <div class="font-semibold text-sm">${escapeHtml(p.title)} <span class="text-xs ps-text-secondary">(${escapeHtml(p.section)})</span></div>
+            <div class="text-xs ps-text-secondary">${escapeHtml(p.url)}</div>
+          </div>
+          <button type="button" data-del-proj="${idx}" class="ps-btn ps-btn-vivid btn-c-rose px-2.5 py-1">Видалити</button>
+        </div>`
+      ).join('');
+    }
+
+    function renderAdminContentEditors() {
+      ensureAisDefaults();
+      document.getElementById('adminAisPortsList').innerHTML = aisPorts.map((p, idx) =>
+        `<div class="grid grid-cols-1 sm:grid-cols-12 gap-2 p-2 rounded border border-[#d6e2ee] bg-[#f2f6fa]">
+          <input data-ais-idx="${idx}" data-field="name" value="${escapeHtml(p.name)}" class="ps-input sm:col-span-4" placeholder="Назва порту" />
+          <input data-ais-idx="${idx}" data-field="status" value="${escapeHtml(p.status || '')}" class="ps-input sm:col-span-4" placeholder="Статус" />
+          <input type="number" data-ais-idx="${idx}" data-field="ships" value="${Number(p.ships || 0)}" class="ps-input sm:col-span-2" placeholder="Суден" />
+          <button type="button" data-del-ais="${idx}" class="ps-btn ps-btn-vivid btn-c-rose sm:col-span-2">Видалити</button>
+        </div>`
+      ).join('');
+      document.getElementById('adminWeatherNavStatus').value = moduleConfig.weatherNavStatus || '';
+      document.getElementById('adminWeatherNote').value = moduleConfig.weatherNote || '';
+    }
+
+    function validateProjectsJson(rawText) {
+      const issues = [];
+      let parsed;
+      try {
+        parsed = JSON.parse(rawText);
+      } catch (e) {
+        return { ok: false, parsed: null, issues: [`Синтаксична помилка JSON: ${e.message}`] };
+      }
+      if (!Array.isArray(parsed)) {
+        return { ok: false, parsed: null, issues: ['Кореневий елемент має бути масивом об’єктів проєктів.'] };
+      }
+      const seenIds = new Set();
+      parsed.forEach((item, i) => {
+        if (!item || typeof item !== 'object') {
+          issues.push(`Елемент #${i}: має бути об’єктом.`);
+          return;
         }
+        if (!item.id || typeof item.id !== 'string') issues.push(`Елемент #${i}: відсутній коректний id.`);
+        if (seenIds.has(item.id)) issues.push(`Дублікат id: "${item.id}".`);
+        seenIds.add(item.id);
+        if (!item.title || !String(item.title).trim()) issues.push(`Елемент #${i}: порожній title.`);
+        if (!['dept', 'sites', 'ucc'].includes(item.section)) issues.push(`Елемент #${i}: нетиповий section "${item.section}".`);
+        if (item.url && !isSafeUrl(item.url)) issues.push(`Елемент #${i}: небезпечний або некоректний URL "${item.url}".`);
+      });
+      return { ok: issues.length === 0, parsed, issues };
+    }
 
-        function exportProjectsConfigJson() {
-            const payload = { categories, projects: projects.slice().sort((a, b) => (a.order || 0) - (b.order || 0)) };
-            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url; a.download = 'projects_config.json';
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast('Файл projects_config.json експортовано!');
-        }
+    function renderValidatorReport(result) {
+      const box = document.getElementById('validatorReport');
+      if (result.ok) {
+        box.innerHTML = `<div class="p-2.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">JSON валідний. Перевірено записів: ${result.parsed.length}.</div>`;
+      } else {
+        box.innerHTML = result.issues.map(err =>
+          `<div class="p-2 rounded bg-rose-50 text-rose-800 border border-rose-200">${escapeHtml(err)}</div>`
+        ).join('');
+      }
+    }
 
-        function getGitHubSettings() {
-            return {
-                token: localStorage.getItem(STORAGE_KEYS.ghToken) || '',
-                repo: localStorage.getItem(STORAGE_KEYS.ghRepo) || 'miwt-dmvvt-ua/eis-portal-github',
-                path: localStorage.getItem(STORAGE_KEYS.ghPath) || 'projects_config.json',
-                publishSecret: localStorage.getItem(STORAGE_KEYS.ghPublishSecret) || ''
-            };
-        }
+    // Події
+    document.getElementById('sectionNav').addEventListener('click', e => {
+      const btn = e.target.closest('.nav-tab');
+      if (btn) switchSection(btn.getAttribute('data-section'));
+    });
 
-        function saveGitHubSettingsFromForm() {
-            const t = (document.getElementById('ghTokenInput')?.value || '').trim();
-            const r = (document.getElementById('ghRepoInput')?.value || '').trim() || 'miwt-dmvvt-ua/eis-portal-github';
-            const p = (document.getElementById('ghPathInput')?.value || '').trim() || 'projects_config.json';
-            const s = (document.getElementById('ghPublishSecretInput')?.value || '').trim();
-            if (t && t !== '********') localStorage.setItem(STORAGE_KEYS.ghToken, t);
-            if (s && s !== '********') localStorage.setItem(STORAGE_KEYS.ghPublishSecret, s);
-            localStorage.setItem(STORAGE_KEYS.ghRepo, r);
-            localStorage.setItem(STORAGE_KEYS.ghPath, p);
-            showToast('Налаштування GitHub збережено');
-            fillGitHubSettingsForm();
-        }
+    document.querySelectorAll('.view-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentView = btn.getAttribute('data-view');
+        document.querySelectorAll('.view-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderCards();
+      });
+    });
 
-        function fillGitHubSettingsForm() {
-            const s = getGitHubSettings();
-            if (document.getElementById('ghTokenInput')) document.getElementById('ghTokenInput').value = s.token ? '********' : '';
-            if (document.getElementById('ghRepoInput')) document.getElementById('ghRepoInput').value = s.repo;
-            if (document.getElementById('ghPathInput')) document.getElementById('ghPathInput').value = s.path;
-            if (document.getElementById('ghPublishSecretInput')) document.getElementById('ghPublishSecretInput').value = s.publishSecret ? '********' : '';
-        }
+    document.querySelectorAll('.font-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.documentElement.style.setProperty('--font-scale', btn.getAttribute('data-font'));
+      });
+    });
 
-        async function publishProjectsConfigToGitHub() {
-            const s = getGitHubSettings();
-            if (!s.token) { showToast('Спочатку вкажіть GitHub PAT'); openAdminPanelModal('announcement'); return; }
-            if (!confirm('Опублікувати projects_config.json у ' + s.repo + '?')) return;
-            try {
-                const payloadConfig = { categories, projects: projects.slice().sort((a, b) => (a.order || 0) - (b.order || 0)) };
-                const res = await fetch('https://api.github.com/repos/' + s.repo + '/dispatches', {
-                    method: 'POST',
-                    headers: { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + s.token, 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ event_type: 'publish-projects-config', client_payload: { config: payloadConfig, secret: s.publishSecret || undefined } })
-                });
-                if (res.status === 204 || res.ok) showToast('Dispatch надіслано');
-                else throw new Error('HTTP ' + res.status);
-            } catch (err) { showToast('Помилка dispatch: ' + err.message); }
-        }
+    document.getElementById('searchInput').addEventListener('input', renderCards);
+    document.getElementById('statusFilter').addEventListener('change', renderCards);
+    document.getElementById('imoSearchInput').addEventListener('input', renderImoList);
+    document.getElementById('runSlaCheckBtn').addEventListener('click', runSlaChecks);
 
-        function triggerImportJson() { const i = document.getElementById('importJsonInput'); if (i) { i.value = ''; i.click(); } }
+    document.getElementById('cardsGrid').addEventListener('click', e => {
+      const pinBtn = e.target.closest('[data-pin]');
+      if (!pinBtn) return;
+      const id = pinBtn.getAttribute('data-pin');
+      if (pinnedIds.has(id)) pinnedIds.delete(id);
+      else pinnedIds.add(id);
+      savePinned();
+      renderPinned();
+      renderCards();
+    });
 
-        function handleImportJsonFile(e) {
-            const file = e.target.files?.[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = ev => {
-                try {
-                    const parsed = JSON.parse(ev.target.result);
-                    const imported = Array.isArray(parsed) ? parsed : parsed.projects;
-                    if (!Array.isArray(imported)) throw new Error('Невірний JSON');
-                    if (Array.isArray(parsed.categories) && parsed.categories.length) { categories = normalizeCategories(parsed.categories); saveCategories(); }
-                    projects = imported; saveProjects(); initUI();
-                    showToast('Імпортовано ' + projects.length + ' проєктів');
-                } catch (err) { alert('Помилка JSON: ' + err.message); }
-            };
-            reader.readAsText(file);
-        }
+    document.getElementById('pinnedToggleBtn').addEventListener('click', () => {
+      document.getElementById('pinnedDropdown').classList.toggle('hidden');
+    });
 
-        function initUI() {
-            renderTabs();
-            renderSiteTypeFilter();
-            updateViewSwitcherUI();
-            renderCards();
-            renderPinnedDropdown();
-            updateModulesVisibility();
-            updateRoleUI();
-            renderTicker();
-            renderAnnouncement();
-        }
+    document.getElementById('pinnedDropdown').addEventListener('click', e => {
+      const btn = e.target.closest('[data-unpin]');
+      if (!btn) return;
+      pinnedIds.delete(btn.getAttribute('data-unpin'));
+      savePinned();
+      renderPinned();
+      renderCards();
+    });
 
-        function handleSearch() { clearTimeout(searchDebounceTimer); searchDebounceTimer = setTimeout(() => renderCards(), 120); }
-        function setViewMode(mode) { viewMode = mode; localStorage.setItem(STORAGE_KEYS.viewMode, mode); updateViewSwitcherUI(); renderCards(); }
+    // Вхід та адмін-панель
+    document.getElementById('openAdminBtn').addEventListener('click', () => {
+      if (sessionStorage.getItem(STORAGE_KEYS.adminAuth) === '1') {
+        openAdminModal();
+      } else {
+        document.getElementById('loginError').classList.add('hidden');
+        document.getElementById('adminPasswordInput').value = '';
+        document.getElementById('loginModal').classList.remove('hidden');
+      }
+    });
 
-        function updateViewSwitcherUI() {
-            ['tiles', 'list', 'compact'].forEach(m => {
-                const btn = document.getElementById('viewBtn-' + m);
-                if (!btn) return;
-                btn.className = m === viewMode ? 'px-2.5 py-1 rounded bg-[#0b7a75] text-white font-medium' : 'px-2.5 py-1 rounded ps-text-secondary hover:text-[#0b7a75]';
-            });
-        }
+    const closeLogin = () => document.getElementById('loginModal').classList.add('hidden');
+    document.getElementById('closeLoginBtn').addEventListener('click', closeLogin);
+    document.getElementById('cancelLoginBtn').addEventListener('click', closeLogin);
 
-        function setSiteTypeFilter(t) { currentSiteType = t; renderSiteTypeFilter(); renderCards(); }
+    document.getElementById('loginForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const val = document.getElementById('adminPasswordInput').value.trim();
+      if (val.length >= 4) {
+        sessionStorage.setItem(STORAGE_KEYS.adminAuth, '1');
+        closeLogin();
+        openAdminModal();
+      } else {
+        document.getElementById('loginError').classList.remove('hidden');
+      }
+    });
 
-        function renderSiteTypeFilter() {
-            const bar = document.getElementById('siteTypeFilterBar');
-            if (!bar) return;
-            let pool = projects.slice();
-            if (!isAdmin) pool = pool.filter(p => p.visible !== false);
-            if (currentCategory !== 'all') pool = pool.filter(p => p.category === currentCategory);
-            const types = new Set(pool.map(p => p.siteType).filter(Boolean));
-            const ordered = ['all', ...Object.keys(SITE_TYPE_LABELS).filter(k => k !== 'all' && types.has(k))];
-            if (ordered.length <= 2) { bar.innerHTML = ''; bar.classList.add('hidden'); return; }
-            bar.classList.remove('hidden');
-            bar.innerHTML = ordered.map(t => {
-                const active = currentSiteType === t;
-                return '<button type="button" onclick="setSiteTypeFilter(\'' + t + '\')" class="px-2.5 py-1 rounded border text-xs ' + (active ? 'bg-[#0b7a75] text-white border-[#06524e] font-medium' : 'bg-[#f2f6fa] border-[#d6e2ee] ps-text-secondary hover:text-[#0b7a75]') + '">' + escapeHtml(SITE_TYPE_LABELS[t] || t) + '</button>';
-            }).join('');
-        }
+    function openAdminModal() {
+      renderAdminProjects();
+      renderAdminContentEditors();
+      document.getElementById('validatorJsonArea').value = JSON.stringify(projects, null, 2);
+      document.getElementById('adminModal').classList.remove('hidden');
+    }
 
-        function updateRoleUI() {
-            const authBtn = document.getElementById('authBtn');
-            const adminBadge = document.getElementById('adminBadge');
-            const adminFooterAction = document.getElementById('adminFooterAction');
-            const adminToolbar = document.getElementById('adminToolbar');
+    document.getElementById('closeAdminBtn').addEventListener('click', () => {
+      document.getElementById('adminModal').classList.add('hidden');
+    });
 
-            if (isAdmin) {
-                authBtn.innerHTML = '<i class="fa-solid fa-right-from-bracket"></i> <span>Вийти (Адмін)</span>';
-                authBtn.onclick = logoutAdmin;
-                adminBadge.classList.remove('hidden'); adminBadge.classList.add('flex');
-                adminFooterAction?.classList.remove('hidden');
-                adminToolbar?.classList.remove('hidden');
-            } else {
-                authBtn.innerHTML = '<i class="fa-solid fa-lock"></i> <span>Вхід Адміністратора</span>';
-                authBtn.onclick = openLoginModal;
-                adminBadge.classList.add('hidden'); adminBadge.classList.remove('flex');
-                adminFooterAction?.classList.add('hidden');
-                adminToolbar?.classList.add('hidden');
-            }
-            renderTabs();
-            renderCards();
-            renderPinnedDropdown();
-            updateModulesVisibility();
-        }
+    document.querySelectorAll('.admin-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        const name = tab.getAttribute('data-admin-tab');
+        document.querySelectorAll('.admin-tab').forEach(t => t.classList.toggle('active', t === tab));
+        document.getElementById('adminTabProjects').classList.toggle('hidden', name !== 'projects');
+        document.getElementById('adminTabAis').classList.toggle('hidden', name !== 'ais');
+        document.getElementById('adminTabValidator').classList.toggle('hidden', name !== 'validator');
+      });
+    });
 
-        function adjustFont(d) { fontScale = Math.min(130, Math.max(85, fontScale + d)); localStorage.setItem(STORAGE_KEYS.fontScale, fontScale); applyFontScale(); }
-        function resetFont() { fontScale = 100; localStorage.setItem(STORAGE_KEYS.fontScale, fontScale); applyFontScale(); }
-        function applyFontScale() { document.documentElement.style.fontSize = fontScale + '%'; }
+    document.getElementById('adminProjectsList').addEventListener('click', e => {
+      const btn = e.target.closest('[data-del-proj]');
+      if (!btn) return;
+      projects.splice(Number(btn.getAttribute('data-del-proj')), 1);
+      saveProjects();
+      renderAdminProjects();
+      renderCards();
+    });
 
-        function renderTabs() {
-            const container = document.getElementById('categoryTabs');
-            if (!container) return;
-            const visibleCats = normalizeCategories(categories).filter(c => {
-                if (!isAdmin && c.visible === false) return false;
-                if (c.id === 'all' || isAdmin) return true;
-                return projects.some(p => p.category === c.id && p.visible !== false);
-            });
-            if (!visibleCats.some(c => c.id === currentCategory) && visibleCats.length) {
-                currentCategory = visibleCats[0].id;
-            }
-            container.innerHTML = visibleCats.map(c => {
-                const active = currentCategory === c.id;
-                const hiddenCls = c.visible === false ? 'opacity-55 italic' : '';
-                return '<button type="button" onclick="setCategory(\'' + escapeHtml(c.id) + '\')" class="pb-1.5 transition border-b-2 flex items-center gap-1.5 shrink-0 ' + hiddenCls + ' ' + (active ? 'border-[#0b7a75] text-[#0b7a75] font-semibold' : 'border-transparent ps-text-primary hover:text-[#0b7a75]') + '"><i class="fa-solid ' + escapeHtml(c.icon) + '"></i> <span>' + escapeHtml(c.name) + '</span></button>';
-            }).join('');
-        }
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(projects, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'projects_config.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
 
-        function setCategory(id) { currentCategory = id; currentSiteType = 'all'; renderTabs(); renderSiteTypeFilter(); renderCards(); }
+    document.getElementById('resetCacheBtn').addEventListener('click', () => {
+      Object.values(STORAGE_KEYS).forEach(k => localStorage.removeItem(k));
+      projects = DEFAULT_PROJECTS.slice();
+      aisPorts = DEFAULT_AIS_PORTS.slice();
+      pinnedIds = new Set(['needs-list', 'dataport']);
+      slaChecks = {};
+      renderPinned();
+      renderCards();
+      renderAdminProjects();
+      renderAdminContentEditors();
+      showToast('Локальний кеш скинуто');
+    });
 
-        function renderCards() {
-            const grid = document.getElementById('cardsGrid');
-            if (!grid) return;
-            const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+    document.getElementById('addAisPortBtn').addEventListener('click', () => {
+      ensureAisDefaults();
+      aisPorts.push({ id: 'port_' + Date.now(), name: 'Новий порт', lat: 46.4, lng: 30.7, ships: 0, status: 'Штатно' });
+      renderAdminContentEditors();
+    });
 
-            let items = projects.slice();
-            if (!isAdmin) items = items.filter(p => p.visible !== false);
-            if (currentCategory !== 'all') items = items.filter(p => p.category === currentCategory);
-            if (currentSiteType !== 'all') items = items.filter(p => (p.siteType || 'other') === currentSiteType);
-            if (q) {
-                items = items.filter(p =>
-                    (p.title || '').toLowerCase().includes(q) ||
-                    (p.desc || '').toLowerCase().includes(q) ||
-                    (p.contactDept || '').toLowerCase().includes(q) ||
-                    (p.url || '').toLowerCase().includes(q)
-                );
-            }
-            items.sort((a, b) => (a.order || 0) - (b.order || 0));
+    document.getElementById('adminAisPortsList').addEventListener('click', e => {
+      const btn = e.target.closest('[data-del-ais]');
+      if (!btn) return;
+      aisPorts.splice(Number(btn.getAttribute('data-del-ais')), 1);
+      renderAdminContentEditors();
+    });
 
-            const countEl = document.getElementById('cardsCount');
-            if (countEl) countEl.innerText = 'Відображено: ' + items.length;
+    document.getElementById('saveAisPortsBtn').addEventListener('click', () => {
+      document.querySelectorAll('#adminAisPortsList [data-ais-idx]').forEach(el => {
+        const idx = Number(el.getAttribute('data-ais-idx'));
+        const field = el.getAttribute('data-field');
+        if (!aisPorts[idx] || !field) return;
+        aisPorts[idx][field] = field === 'ships' ? Number(el.value || 0) : el.value.trim();
+      });
+      localStorage.setItem(STORAGE_KEYS.aisPorts, JSON.stringify(aisPorts));
+      renderAisMarkers();
+      showToast('Дані AIS збережено');
+    });
 
-            grid.className = (viewMode === 'list' || viewMode === 'compact') ? 'flex flex-col gap-2' : 'ps-tiles-grid';
-            if (!items.length) {
-                grid.innerHTML = '<div class="col-span-full py-12 text-center ps-text-secondary ps-surface text-xs">Жодного проєкту не знайдено</div>';
-                return;
-            }
+    document.getElementById('saveWeatherBtn').addEventListener('click', () => {
+      moduleConfig.weatherNavStatus = document.getElementById('adminWeatherNavStatus').value.trim();
+      moduleConfig.weatherNote = document.getElementById('adminWeatherNote').value.trim();
+      localStorage.setItem(STORAGE_KEYS.moduleConfig, JSON.stringify(moduleConfig));
+      renderAisMarkers();
+      showToast('Метео-примітки збережено');
+    });
 
-            const renderAdminBtns = (p, visible) => isAdmin
-                ? '<div class="flex items-center gap-0.5 text-xs shrink-0">' +
-                    '<button type="button" onclick="moveProjectOrder(' + p.id + ', -1)" class="p-1.5 rounded hover:bg-[#d6e2ee]"><i class="fa-solid fa-arrow-up"></i></button>' +
-                    '<button type="button" onclick="moveProjectOrder(' + p.id + ', 1)" class="p-1.5 rounded hover:bg-[#d6e2ee]"><i class="fa-solid fa-arrow-down"></i></button>' +
-                    '<button type="button" onclick="toggleVisibility(' + p.id + ')" class="p-1.5 rounded hover:bg-[#d6e2ee]"><i class="fa-solid ' + (visible ? 'fa-eye text-[#0b7a75]' : 'fa-eye-slash ps-text-secondary') + '"></i></button>' +
-                    '<button type="button" onclick="openProjectEditModal(' + p.id + ')" class="p-1.5 rounded hover:bg-[#d6e2ee] text-[#1d5fa7]"><i class="fa-solid fa-pen"></i></button>' +
-                    '<button type="button" onclick="deleteProject(' + p.id + ')" class="p-1.5 rounded hover:bg-[#d6e2ee] text-[#be123c]"><i class="fa-solid fa-trash"></i></button>' +
-                  '</div>'
-                : '';
+    document.getElementById('loadCurrentJsonBtn').addEventListener('click', () => {
+      document.getElementById('validatorJsonArea').value = JSON.stringify(projects, null, 2);
+      renderValidatorReport(validateProjectsJson(JSON.stringify(projects)));
+    });
 
-            grid.innerHTML = items.map(p => {
-                const visible = p.visible !== false;
-                const isPinned = pinnedIds.has(Number(p.id));
-                const typeLabel = SITE_TYPE_LABELS[p.siteType] || '';
-                const cardAccent = /^#[0-9a-fA-F]{6}$/.test(p.color || '') ? p.color : '#0b7a75';
+    document.getElementById('runValidatorBtn').addEventListener('click', () => {
+      const raw = document.getElementById('validatorJsonArea').value;
+      const result = validateProjectsJson(raw);
+      renderValidatorReport(result);
+      if (result.ok) {
+        projects = result.parsed;
+        saveProjects();
+        renderPinned();
+        renderCards();
+        renderAdminProjects();
+        showToast('Конфігурацію застосовано');
+      }
+    });
 
-                const adminBar = isAdmin
-                    ? '<div class="flex items-center justify-between gap-1 mt-2.5 pt-2 border-t border-dashed border-[#d6e2ee] text-xs"><span class="text-[11px] ps-text-secondary">Керування:</span>' + renderAdminBtns(p, visible) + '</div>'
-                    : '';
+    document.getElementById('refreshNewsBtn').addEventListener('click', () => {
+      document.getElementById('newsTickerText').textContent = 'Актуальні зведення ДМВВТ синхронізовано (локальний режим).';
+      showToast('Новини оновлено');
+    });
 
-                return (
-                    '<div style="--card-accent:' + escapeHtml(cardAccent) + ';" class="ps-card p-4 flex flex-col justify-between min-w-0 ' + (!visible ? 'opacity-65 border-dashed' : '') + '">' +
-                    '<div class="flex items-start gap-3 min-w-0">' +
-                    '<div class="ps-card-icon w-9 h-9 rounded flex items-center justify-center text-sm shrink-0"><i class="' + escapeHtml(normalizeFaClass(p.icon)) + '"></i></div>' +
-                    '<div class="min-w-0 flex-1">' +
-                    '<div class="flex items-start justify-between gap-1.5">' +
-                    '<a href="' + escapeHtml(p.url) + '" target="_blank" rel="noopener" onclick="logVisit(\'' + escapeHtml(p.title) + '\', \'' + escapeHtml(p.url) + '\')" class="text-sm font-medium ps-text-primary hover:text-[#0b7a75] leading-snug line-clamp-1 min-w-0" title="' + escapeHtml(p.title) + '">' + escapeHtml(p.title) + '</a>' +
-                    '<button type="button" onclick="togglePinProject(' + p.id + ')" title="' + (isPinned ? 'Відкріпити' : 'Закріпити') + '" class="p-1 rounded ' + (isPinned ? 'text-[#0b7a75]' : 'ps-text-secondary hover:text-[#0b7a75]') + ' shrink-0"><i class="fa-solid fa-thumbtack text-xs"></i></button>' +
-                    '</div>' +
-                    '<div class="flex items-center gap-2 mt-0.5 flex-wrap">' +
-                    '<span class="text-[11px] px-1.5 py-0.5 rounded border border-[#d6e2ee] bg-white text-[#0b7a75] font-medium">' + escapeHtml(p.status || 'Працює') + '</span>' +
-                    (typeLabel ? '<span class="text-xs ps-text-secondary">' + escapeHtml(typeLabel) + '</span>' : '') +
-                    '</div>' +
-                    '<p class="text-xs ps-text-secondary mt-1.5 line-clamp-2 leading-relaxed">' + escapeHtml(p.desc || '') + '</p>' +
-                    '</div>' +
-                    '</div>' +
-                    '<div class="mt-3.5 pt-2.5 border-t border-[#d6e2ee]">' +
-                    '<div class="flex items-center justify-between gap-2 text-xs">' +
-                    '<button type="button" onclick="openContactModal(' + p.id + ')" class="ps-text-secondary hover:text-[#0b7a75] font-medium flex items-center gap-1 whitespace-nowrap shrink-0"><i class="fa-solid fa-headset"></i> Підтримка</button>' +
-                    '<a href="' + escapeHtml(p.url) + '" target="_blank" rel="noopener" onclick="logVisit(\'' + escapeHtml(p.title) + '\', \'' + escapeHtml(p.url) + '\')" class="ps-btn-vivid btn-c-teal px-3 py-1 text-xs whitespace-nowrap shrink-0">Відкрити <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i></a>' +
-                    '</div>' +
-                    adminBar +
-                    '</div>' +
-                    '</div>'
-                );
-            }).join('');
-        }
-
-        function renderAdminCategoriesList() {
-            const container = document.getElementById('adminCategoriesList');
-            if (!container) return;
-            categories = normalizeCategories(categories);
-            container.innerHTML = categories.map((c, idx) => {
-                const isVis = c.visible !== false;
-                return (
-                    '<div class="p-2.5 border border-[#d6e2ee] rounded-lg flex justify-between items-center gap-2 text-xs bg-[#f2f6fa] ' + (!isVis ? 'opacity-65' : '') + '">' +
-                    '<span class="font-medium flex items-center gap-2 min-w-0"><span class="font-mono text-[#0b7a75]">#' + (idx + 1) + '</span><i class="fa-solid ' + escapeHtml(c.icon) + '"></i><span class="truncate">' + escapeHtml(c.name) + '</span><span class="text-[11px] ps-text-secondary">(' + escapeHtml(c.id) + ')</span></span>' +
-                    '<div class="flex items-center gap-1 shrink-0">' +
-                    '<button type="button" onclick="moveCategoryOrder(\'' + escapeHtml(c.id) + '\', -1)" class="p-1.5 rounded hover:bg-[#d6e2ee]"><i class="fa-solid fa-arrow-up"></i></button>' +
-                    '<button type="button" onclick="moveCategoryOrder(\'' + escapeHtml(c.id) + '\', 1)" class="p-1.5 rounded hover:bg-[#d6e2ee]"><i class="fa-solid fa-arrow-down"></i></button>' +
-                    '<button type="button" onclick="toggleCategoryVisibility(\'' + escapeHtml(c.id) + '\')" class="p-1.5 rounded hover:bg-[#d6e2ee]" title="' + (isVis ? 'Приховати вкладку' : 'Показати вкладку') + '"><i class="fa-solid ' + (isVis ? 'fa-eye text-[#0b7a75]' : 'fa-eye-slash ps-text-secondary') + '"></i></button>' +
-                    (c.id !== 'all' ? '<button type="button" onclick="editCategoryPrompt(\'' + escapeHtml(c.id) + '\')" class="p-1.5 rounded hover:bg-[#d6e2ee] text-[#1d5fa7]"><i class="fa-solid fa-pen"></i></button><button type="button" onclick="deleteCategory(\'' + escapeHtml(c.id) + '\')" class="p-1.5 rounded hover:bg-[#d6e2ee] text-[#be123c]"><i class="fa-solid fa-trash"></i></button>' : '') +
-                    '</div>' +
-                    '</div>'
-                );
-            }).join('');
-        }
-
-        function moveCategoryOrder(id, delta) {
-            categories = normalizeCategories(categories);
-            const idx = categories.findIndex(c => c.id === id);
-            const target = idx + delta;
-            if (idx === -1 || target < 0 || target >= categories.length) return;
-            const tmp = categories[idx];
-            categories[idx] = categories[target];
-            categories[target] = tmp;
-            categories.forEach((c, i) => { c.order = i + 1; });
-            saveCategories();
-            renderTabs();
-            renderAdminCategoriesList();
-        }
-
-        function toggleCategoryVisibility(id) {
-            const c = categories.find(item => item.id === id);
-            if (!c) return;
-            c.visible = !(c.visible !== false);
-            saveCategories();
-            renderTabs();
-            renderAdminCategoriesList();
-            showToast(c.visible ? 'Вкладку «' + c.name + '» показано' : 'Вкладку «' + c.name + '» приховано');
-        }
-
-        function addNewCategoryPrompt() {
-            const name = prompt('Назва нового розділу:');
-            if (name && name.trim()) {
-                categories.push({ id: 'cat_' + Date.now(), name: name.trim(), icon: 'fa-folder', visible: true, order: categories.length + 1 });
-                saveCategories(); renderTabs(); renderAdminCategoriesList(); showToast('Розділ додано');
-            }
-        }
-
-        function editCategoryPrompt(id) {
-            const c = categories.find(item => item.id === id);
-            if (!c) return;
-            const name = prompt('Нова назва розділу:', c.name);
-            if (name && name.trim()) { c.name = name.trim(); saveCategories(); renderTabs(); renderAdminCategoriesList(); showToast('Розділ оновлено'); }
-        }
-
-        function deleteCategory(id) {
-            if (confirm("Видалити розділ? Проєкти буде перенесено до 'dept'.")) {
-                categories = categories.filter(c => c.id !== id);
-                projects.forEach(p => { if (p.category === id) p.category = 'dept'; });
-                saveCategories(); saveProjects(); renderTabs(); renderAdminCategoriesList(); renderCards();
-            }
-        }
-
-        function openContactModal(id) {
-            const p = projects.find(item => item.id === id); if (!p) return;
-            document.getElementById('contactModalTitle').innerText = 'Підтримка: ' + p.title;
-            document.getElementById('cModalDept').innerText = p.contactDept || 'Департамент морського та внутрішнього водного транспорту';
-            document.getElementById('cModalPerson').innerText = p.contactPerson || 'Черговий адміністратор';
-            document.getElementById('cModalPhone').innerText = p.contactPhone || '+380 (44) 351-40-00';
-            document.getElementById('cModalEmail').innerText = p.contactEmail || 'support@dmvvt.gov.ua';
-            const m = document.getElementById('contactDetailsModal'); m.classList.remove('hidden'); m.classList.add('flex');
-        }
-        function closeContactModal() { const m = document.getElementById('contactDetailsModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
-
-        function updateModulesVisibility() {
-            const a = document.getElementById('aisMapSection'), w = document.getElementById('weatherSection'), an = document.getElementById('analyticsSection'), l = document.getElementById('logsSection');
-            if (isAdmin || moduleConfig.showAis) { a.classList.remove('hidden'); initAisMap(); } else a.classList.add('hidden');
-            if (isAdmin || moduleConfig.showWeather) { w.classList.remove('hidden'); refreshWeatherData(); } else w.classList.add('hidden');
-            if (isAdmin || moduleConfig.showAnalytics) { an.classList.remove('hidden'); initChart(); } else an.classList.add('hidden');
-            if (isAdmin || moduleConfig.showLogs) { l.classList.remove('hidden'); renderLogs(); } else l.classList.add('hidden');
-        }
-
-        function initAisMap() {
-            const el = document.getElementById('aisMap');
-            if (!el || mapInited || mapInitializing || el._leaflet_id) return;
-            mapInitializing = true;
-            setTimeout(() => {
-                try {
-                    leafletMap = L.map('aisMap').setView([46.35, 30.5], 7);
-                    mapInited = true;
-                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18 }).addTo(leafletMap);
-                    renderAisMarkers();
-                } finally { mapInitializing = false; }
-            }, 250);
-        }
-
-        function renderAisMarkers() {
-            const sum = document.getElementById('aisPortsSummary');
-            if (sum) {
-                sum.innerHTML = aisPorts.map(p => '<div class="flex items-center justify-between gap-2 p-2.5 rounded-lg border border-[#d6e2ee] bg-white"><div class="min-w-0"><div class="font-medium truncate">' + escapeHtml(p.name) + '</div><div class="text-xs ps-text-secondary">' + escapeHtml(p.status || '—') + '</div></div><div class="font-mono font-semibold text-sm">' + escapeHtml(p.ships) + '</div></div>').join('');
-            }
-        }
-        function refreshAisMap() { renderAisMarkers(); if (leafletMap) leafletMap.invalidateSize(); }
-
-        async function refreshWeatherData(force = false) {
-            const listEl = document.getElementById('weatherPortsList');
-            if (!listEl || !weatherPorts.length) return;
-            const now = Date.now();
-            if (!force && weatherLastFetch && (now - Number(weatherLastFetch) < 15 * 60 * 1000) && Object.keys(weatherCache).length) { renderWeatherUI(); return; }
-            const results = {};
-            for (const p of weatherPorts) {
-                try {
-                    const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + p.lat + '&longitude=' + p.lng + '¤t=temperature_2m,wind_speed_10m&timezone=Europe/Kyiv&wind_speed_unit=ms');
-                    if (res.ok) { const d = await res.json(); results[p.id] = { temp: d.current?.temperature_2m, wind: d.current?.wind_speed_10m }; }
-                } catch (_) {}
-            }
-            weatherCache = results; weatherLastFetch = String(now);
-            localStorage.setItem(STORAGE_KEYS.weatherCache, JSON.stringify(weatherCache));
-            localStorage.setItem(STORAGE_KEYS.weatherLast, weatherLastFetch);
-            renderWeatherUI();
-        }
-
-        function renderWeatherUI() {
-            const listEl = document.getElementById('weatherPortsList');
-            if (!listEl) return;
-            listEl.innerHTML = weatherPorts.map(p => {
-                const d = weatherCache[p.id];
-                const tempStr = d && d.temp != null ? (d.temp > 0 ? '+' : '') + Math.round(d.temp) + '°C' : '—';
-                const windStr = d && d.wind != null ? d.wind.toFixed(1) + ' м/с' : '—';
-                return '<div class="p-3 rounded-lg border border-[#d6e2ee] bg-white flex items-end justify-between gap-2"><div><div class="font-medium text-xs">' + escapeHtml(p.name) + '</div><div class="text-xs ps-text-secondary">Вітер: ' + windStr + '</div></div><div class="font-mono font-semibold text-xl">' + tempStr + '</div></div>';
-            }).join('');
-        }
-
-        let tickerNewsQueue = [], tickerNewsIndex = 0, tickerRotateTimer = null;
-        function showNextTickerItem() {
-            const el = document.getElementById('tickerMarquee');
-            if (!el) return;
-            if (!tickerNewsQueue.length) { el.textContent = moduleConfig.tickerText || DEFAULT_MODULE_CONFIG.tickerText; return; }
-            const cur = tickerNewsQueue[tickerNewsIndex % tickerNewsQueue.length];
-            el.textContent = '[' + ((tickerNewsIndex % tickerNewsQueue.length) + 1) + '/' + tickerNewsQueue.length + '] ' + cur.title;
-            if (cur.url) el.setAttribute('data-url', cur.url); else el.removeAttribute('data-url');
-            tickerNewsIndex = (tickerNewsIndex + 1) % tickerNewsQueue.length;
-        }
-        async function loadWaterTransportNews(notifyUser = false) {
-            try {
-                const res = await fetch('./news.json?v=' + Date.now(), { cache: 'no-store' });
-                if (!res.ok) throw new Error('HTTP ' + res.status);
-                const data = await res.json();
-                tickerNewsQueue = (Array.isArray(data) ? data : (data.items || [])).filter(x => x && x.title);
-                tickerNewsIndex = 0; showNextTickerItem();
-                clearInterval(tickerRotateTimer);
-                if (tickerNewsQueue.length > 1) tickerRotateTimer = setInterval(showNextTickerItem, 12000);
-                if (notifyUser) showToast('Новини оновлено');
-            } catch (_) { showNextTickerItem(); }
-        }
-        function renderTicker(force = false) { if (force) return loadWaterTransportNews(true); showNextTickerItem(); }
-        function renderAnnouncement() {
-            const b = document.getElementById('announcementBanner');
-            if (moduleConfig.annActive) { document.getElementById('annTitle').innerText = moduleConfig.annTitle || ''; document.getElementById('annBody').innerText = moduleConfig.annBody || ''; b.classList.remove('hidden'); }
-            else b.classList.add('hidden');
-        }
-        function dismissAnnouncement() { document.getElementById('announcementBanner').classList.add('hidden'); }
-
-        function openLoginModal() { document.getElementById('adminPassInput').value = ''; document.getElementById('loginError').classList.add('hidden'); const m = document.getElementById('loginModal'); m.classList.remove('hidden'); m.classList.add('flex'); }
-        function closeLoginModal() { const m = document.getElementById('loginModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
-        function verifyAdminPass(e) {
-            e.preventDefault();
-            const n = Number((document.getElementById('adminPassInput').value || '').trim());
-            if (Number.isInteger(n) && n >= ADMIN_PASS_MIN && n <= ADMIN_PASS_MAX) { isAdmin = true; localStorage.setItem(STORAGE_KEYS.isAdmin, 'true'); closeLoginModal(); updateRoleUI(); showToast('Режим адміністратора активовано'); }
-            else document.getElementById('loginError').classList.remove('hidden');
-        }
-        function logoutAdmin() { isAdmin = false; localStorage.setItem(STORAGE_KEYS.isAdmin, 'false'); updateRoleUI(); showToast('Вихід з режиму адміністратора'); }
-
-        function openAdminPanelModal(tab = 'projects') {
-            renderAdminProjectsList(); renderAdminCategoriesList(); fillGitHubSettingsForm();
-            document.getElementById('modShowAis').checked = moduleConfig.showAis;
-            document.getElementById('modShowWeather').checked = moduleConfig.showWeather;
-            document.getElementById('modShowAnalytics').checked = moduleConfig.showAnalytics;
-            document.getElementById('modShowLogs').checked = moduleConfig.showLogs;
-            document.getElementById('adminTickerInput').value = moduleConfig.tickerText || '';
-            document.getElementById('annActiveToggle').checked = moduleConfig.annActive;
-            document.getElementById('annTitleInput').value = moduleConfig.annTitle || '';
-            document.getElementById('annBodyInput').value = moduleConfig.annBody || '';
-            const m = document.getElementById('adminPanelModal'); m.classList.remove('hidden'); m.classList.add('flex');
-            setAdminTab(tab);
-        }
-        function closeAdminPanelModal() { const m = document.getElementById('adminPanelModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
-        function setAdminTab(tab) {
-            ['projects', 'categories', 'modules', 'content', 'announcement'].forEach(t => {
-                document.getElementById('adminTab-' + t)?.classList.remove('border-[#0b7a75]', 'text-[#0b7a75]');
-                document.getElementById('adminTabContent-' + t)?.classList.add('hidden');
-            });
-            document.getElementById('adminTab-' + tab)?.classList.add('border-[#0b7a75]', 'text-[#0b7a75]');
-            document.getElementById('adminTabContent-' + tab)?.classList.remove('hidden');
-        }
-
-        function renderAdminProjectsList() {
-            const c = document.getElementById('adminProjectsList'); if (!c) return;
-            const sorted = projects.slice().sort((a, b) => (a.order || 0) - (b.order || 0));
-            c.innerHTML = sorted.map((p, i) => '<div class="p-3 border border-[#d6e2ee] rounded-lg flex items-center justify-between gap-3 text-xs bg-[#f2f6fa]"><div class="min-w-0"><span class="font-mono text-[#0b7a75] mr-1.5">#' + (i + 1) + '</span><span class="font-medium">' + escapeHtml(p.title) + '</span></div><div class="flex items-center gap-1.5 shrink-0"><button type="button" onclick="moveProjectOrder(' + p.id + ',-1)" class="p-1"><i class="fa-solid fa-arrow-up"></i></button><button type="button" onclick="moveProjectOrder(' + p.id + ',1)" class="p-1"><i class="fa-solid fa-arrow-down"></i></button><button type="button" onclick="toggleVisibility(' + p.id + ')" class="p-1">' + (p.visible !== false ? '👁️' : '🙈') + '</button><button type="button" onclick="openProjectEditModal(' + p.id + ')" class="p-1 text-[#1d5fa7]"><i class="fa-solid fa-pen"></i></button><button type="button" onclick="deleteProject(' + p.id + ')" class="p-1 text-[#be123c]"><i class="fa-solid fa-trash"></i></button></div></div>').join('');
-        }
-
-        function moveProjectOrder(id, delta) {
-            projects.sort((a, b) => (a.order || 0) - (b.order || 0));
-            const scope = currentCategory === 'all' ? projects : projects.filter(p => p.category === currentCategory);
-            const pos = scope.findIndex(p => p.id === id);
-            const target = pos + delta;
-            if (pos === -1 || target < 0 || target >= scope.length) return;
-            const a = projects.indexOf(scope[pos]), b = projects.indexOf(scope[target]);
-            [projects[a], projects[b]] = [projects[b], projects[a]];
-            projects.forEach((p, i) => { p.order = i + 1; });
-            saveProjects(); renderAdminProjectsList(); renderCards();
-        }
-
-        function toggleVisibility(id) { const p = projects.find(x => x.id === id); if (!p) return; p.visible = !(p.visible !== false); saveProjects(); renderAdminProjectsList(); renderCards(); renderPinnedDropdown(); }
-        function updateModuleConfigState() { moduleConfig.showAis = document.getElementById('modShowAis').checked; moduleConfig.showWeather = document.getElementById('modShowWeather').checked; moduleConfig.showAnalytics = document.getElementById('modShowAnalytics').checked; moduleConfig.showLogs = document.getElementById('modShowLogs').checked; localStorage.setItem(STORAGE_KEYS.moduleConfig, JSON.stringify(moduleConfig)); updateModulesVisibility(); }
-        function saveTickerText() { moduleConfig.tickerText = document.getElementById('adminTickerInput').value; localStorage.setItem(STORAGE_KEYS.moduleConfig, JSON.stringify(moduleConfig)); renderTicker(); showToast('Новину збережено'); }
-        function updateAnnState() { moduleConfig.annActive = document.getElementById('annActiveToggle').checked; localStorage.setItem(STORAGE_KEYS.moduleConfig, JSON.stringify(moduleConfig)); renderAnnouncement(); }
-        function saveAnnState() { moduleConfig.annActive = document.getElementById('annActiveToggle').checked; moduleConfig.annTitle = document.getElementById('annTitleInput').value; moduleConfig.annBody = document.getElementById('annBodyInput').value; localStorage.setItem(STORAGE_KEYS.moduleConfig, JSON.stringify(moduleConfig)); renderAnnouncement(); showToast('Сповіщення збережено'); }
-
-        function openProjectEditModal(id) {
-            document.getElementById('editProjCategory').innerHTML = categories.filter(c => c.id !== 'all').map(c => '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.name) + '</option>').join('');
-            document.getElementById('editProjSiteType').innerHTML = Object.entries(SITE_TYPE_LABELS).filter(([k]) => k !== 'all').map(([k, v]) => '<option value="' + k + '">' + escapeHtml(v) + '</option>').join('');
-            if (id) {
-                const p = projects.find(x => x.id === id); if (!p) return;
-                document.getElementById('editProjId').value = p.id;
-                document.getElementById('editProjTitle').value = p.title || '';
-                document.getElementById('editProjUrl').value = p.url || '';
-                document.getElementById('editProjDesc').value = p.desc || '';
-                document.getElementById('editProjCategory').value = p.category || 'dept';
-                document.getElementById('editProjStatus').value = p.status || 'Працює';
-                document.getElementById('editProjSiteType').value = p.siteType || 'dept';
-                document.getElementById('editProjIcon').value = p.icon || 'fas fa-globe';
-                document.getElementById('editProjColor').value = p.color || '#0b7a75';
-                document.getElementById('editProjTags').value = (p.tags || []).join(', ');
-                document.getElementById('editProjDept').value = p.contactDept || '';
-                document.getElementById('editProjPerson').value = p.contactPerson || '';
-                document.getElementById('editProjPhone').value = p.contactPhone || '';
-                document.getElementById('editProjEmail').value = p.contactEmail || '';
-            } else {
-                document.getElementById('editProjId').value = '';
-                ['editProjTitle','editProjUrl','editProjDesc','editProjTags','editProjDept','editProjPerson','editProjPhone','editProjEmail'].forEach(k => document.getElementById(k).value = '');
-            }
-            const m = document.getElementById('projectEditModal'); m.classList.remove('hidden'); m.classList.add('flex');
-        }
-        function closeProjectEditModal() { const m = document.getElementById('projectEditModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
-
-        function saveProjectForm(e) {
-            e.preventDefault();
-            const id = document.getElementById('editProjId').value;
-            const data = {
-                title: document.getElementById('editProjTitle').value.trim(),
-                url: document.getElementById('editProjUrl').value.trim(),
-                desc: document.getElementById('editProjDesc').value.trim(),
-                category: document.getElementById('editProjCategory').value,
-                status: document.getElementById('editProjStatus').value,
-                siteType: document.getElementById('editProjSiteType').value,
-                icon: document.getElementById('editProjIcon').value.trim() || 'fas fa-globe',
-                color: document.getElementById('editProjColor').value || '#0b7a75',
-                tags: document.getElementById('editProjTags').value.split(',').map(t => t.trim()).filter(Boolean),
-                contactDept: document.getElementById('editProjDept').value.trim(),
-                contactPerson: document.getElementById('editProjPerson').value.trim(),
-                contactPhone: document.getElementById('editProjPhone').value.trim(),
-                contactEmail: document.getElementById('editProjEmail').value.trim()
-            };
-            if (id) {
-                const i = projects.findIndex(p => String(p.id) === String(id));
-                if (i !== -1) projects[i] = Object.assign({}, projects[i], data);
-            } else {
-                const nextId = projects.reduce((m, p) => Math.max(m, Number(p.id) || 0), 0) + 1;
-                projects.push(Object.assign({ id: nextId, visible: true, order: projects.length + 1 }, data));
-            }
-            saveProjects(); closeProjectEditModal(); renderAdminProjectsList(); renderCards(); renderPinnedDropdown(); showToast('Збережено');
-        }
-
-        function deleteProject(id) { if (confirm('Видалити проєкт?')) { projects = projects.filter(p => p.id !== id); saveProjects(); renderAdminProjectsList(); renderCards(); renderPinnedDropdown(); } }
-        function saveProjects() { localStorage.setItem(STORAGE_KEYS.projects, JSON.stringify(projects)); }
-        function logVisit(title, url) { logs.unshift({ time: new Date().toLocaleTimeString('uk-UA'), title, url, status: 'OK' }); if (logs.length > 30) logs.pop(); localStorage.setItem(STORAGE_KEYS.logs, JSON.stringify(logs)); renderLogs(); }
-        function renderLogs() { const b = document.getElementById('logsTableBody'); if (!b) return; b.innerHTML = logs.length ? logs.slice(0, 8).map(l => '<tr><td class="p-2.5">' + escapeHtml(l.time) + '</td><td class="p-2.5">' + escapeHtml(l.title) + '</td><td class="p-2.5 text-[#0b7a75] truncate max-w-xs">' + escapeHtml(l.url) + '</td><td class="p-2.5">' + escapeHtml(l.status) + '</td></tr>').join('') : '<tr><td colspan="4" class="p-3 text-center ps-text-secondary">Журнал порожній</td></tr>'; }
-        function clearLogs() { logs = []; localStorage.removeItem(STORAGE_KEYS.logs); renderLogs(); }
-        function initChart() {
-            const c = document.getElementById('analyticsChart'); if (!c) return;
-            if (analyticsChartInstance) analyticsChartInstance.destroy();
-            analyticsChartInstance = new Chart(c.getContext('2d'), {
-                type: 'line',
-                data: { labels: ['08:00','10:00','12:00','14:00','16:00','18:00','20:00'], datasets: [{ label: 'Переходи', data: [12,45,89,134,178,210,195], borderColor: '#0b7a75', backgroundColor: 'rgba(11,122,117,0.1)', fill: true, tension: 0.3 }] },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
-            });
-        }
-    </script>
+    // Ініціалізація
+    updateClock();
+    setInterval(updateClock, 30000);
+    renderPinned();
+    renderCards();
+    document.getElementById('newsTickerText').textContent = 'Портал готовий до роботи — перевірте SLA та конвенції IMO у відповідній вкладці.';
+  </script>
 </body>
 </html>
