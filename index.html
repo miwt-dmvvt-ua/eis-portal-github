@@ -1474,20 +1474,50 @@
         function renderAdminCategoriesList() {
             const container = document.getElementById('adminCategoriesList');
             if (!container) return;
+        
             categories = normalizeCategories(categories);
+        
             container.innerHTML = categories.map((c, idx) => {
                 const isVis = c.visible !== false;
+                const safeId = escapeHtml(String(c.id));
+                const safeIcon = escapeHtml(String(c.icon || 'fa-folder'));
+                const safeName = escapeHtml(String(c.name || c.id));
+                const eyeCls = isVis ? 'fa-eye text-[#0b7a75]' : 'fa-eye-slash ps-text-secondary';
+        
+                const extraBtns = c.id !== 'all'
+                    ? `<button type="button" data-cat-action="edit" data-cat-id="${safeId}" class="p-1.5 rounded hover:bg-[#d6e2ee] text-[#1d5fa7]" title="Перейменувати"><i class="fa-solid fa-pen"></i></button>` +
+                      `<button type="button" data-cat-action="delete" data-cat-id="${safeId}" class="p-1.5 rounded hover:bg-[#d6e2ee] text-[#be123c]" title="Видалити"><i class="fa-solid fa-trash"></i></button>`
+                    : '';
+        
                 return (
-                    '<div class="p-2.5 border border-[#d6e2ee] rounded-lg flex justify-between items-center gap-2 text-xs bg-[#f2f6fa] ' + (!isVis ? 'opacity-65' : '') + '">' +
-                    '<span class="font-medium flex items-center gap-2 min-w-0"><span class="font-mono text-[#0b7a75]">#' + (idx + 1) + '</span><i class="fa-solid ' + escapeHtml(c.icon) + '"></i><span class="truncate">' + escapeHtml(c.name) + '</span><span class="text-[11px] ps-text-secondary">(' + escapeHtml(c.id) + ')</span></span>' +
-                    '<div class="flex items-center gap-1 shrink-0">' +
-                    '<button type="button" onclick="moveCategoryOrder('' + escapeHtml(c.id) + '', -1)" class="p-1.5 rounded hover:bg-[#d6e2ee]"><i class="fa-solid fa-arrow-up"></i></button>' +
-                    '<button type="button" onclick="moveCategoryOrder('' + escapeHtml(c.id) + '', 1)" class="p-1.5 rounded hover:bg-[#d6e2ee]"><i class="fa-solid fa-arrow-down"></i></button>' +
-                    '<button type="button" onclick="toggleCategoryVisibility('' + escapeHtml(c.id) + '')" class="p-1.5 rounded hover:bg-[#d6e2ee]"><i class="fa-solid ' + (isVis ? 'fa-eye text-[#0b7a75]' : 'fa-eye-slash ps-text-secondary') + '"></i></button>' +
-                    (c.id !== 'all' ? '<button type="button" onclick="editCategoryPrompt('' + escapeHtml(c.id) + '')" class="p-1.5 rounded hover:bg-[#d6e2ee] text-[#1d5fa7]"><i class="fa-solid fa-pen"></i></button><button type="button" onclick="deleteCategory('' + escapeHtml(c.id) + '')" class="p-1.5 rounded hover:bg-[#d6e2ee] text-[#be123c]"><i class="fa-solid fa-trash"></i></button>' : '') +
-                    '</div></div>'
+                    `<div class="p-2.5 border border-[#d6e2ee] rounded-lg flex justify-between items-center gap-2 text-xs bg-[#f2f6fa] ${!isVis ? 'opacity-65' : ''}">` +
+                    `<span class="font-medium flex items-center gap-2 min-w-0">` +
+                    `<span class="font-mono text-[#0b7a75]">#${idx + 1}</span>` +
+                    `<i class="fa-solid ${safeIcon}"></i>` +
+                    `<span class="truncate">${safeName}</span>` +
+                    `<span class="text-[11px] ps-text-secondary">(${safeId})</span>` +
+                    `</span>` +
+                    `<div class="flex items-center gap-1 shrink-0">` +
+                    `<button type="button" data-cat-action="move-up" data-cat-id="${safeId}" class="p-1.5 rounded hover:bg-[#d6e2ee]" title="Вгору"><i class="fa-solid fa-arrow-up"></i></button>` +
+                    `<button type="button" data-cat-action="move-down" data-cat-id="${safeId}" class="p-1.5 rounded hover:bg-[#d6e2ee]" title="Вниз"><i class="fa-solid fa-arrow-down"></i></button>` +
+                    `<button type="button" data-cat-action="toggle-vis" data-cat-id="${safeId}" class="p-1.5 rounded hover:bg-[#d6e2ee]" title="Видимість"><i class="fa-solid ${eyeCls}"></i></button>` +
+                    extraBtns +
+                    `</div></div>`
                 );
             }).join('');
+        
+            container.onclick = (e) => {
+                const btn = e.target.closest('[data-cat-action][data-cat-id]');
+                if (!btn) return;
+                const id = btn.dataset.catId;
+                const action = btn.dataset.catAction;
+        
+                if (action === 'move-up') moveCategoryOrder(id, -1);
+                else if (action === 'move-down') moveCategoryOrder(id, 1);
+                else if (action === 'toggle-vis') toggleCategoryVisibility(id);
+                else if (action === 'edit') editCategoryPrompt(id);
+                else if (action === 'delete') deleteCategory(id);
+            };
         }
 
         function moveCategoryOrder(id, delta) {
