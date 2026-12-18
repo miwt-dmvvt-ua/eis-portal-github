@@ -3,27 +3,37 @@
     {
       "icon": "fa-layer-group",
       "id": "all",
-      "name": "Усі ресурси"
+      "name": "Усі ресурси",
+      "order": 1,
+      "visible": true
     },
     {
       "icon": "fa-building-columns",
       "id": "dept",
-      "name": "Проєкти Департаменту"
+      "name": "Проєкти Департаменту",
+      "order": 2,
+      "visible": true
     },
     {
       "icon": "fa-globe",
       "id": "industry",
-      "name": "Галузеві сайти"
+      "name": "Галузеві сайти",
+      "order": 3,
+      "visible": true
     },
     {
       "icon": "fa-code-branch",
       "id": "devtools",
-      "name": "DevTools Екосистема"
+      "name": "DevTools Екосистема",
+      "order": 4,
+      "visible": true
     },
     {
       "icon": "fa-folder",
       "id": "cat_1796636566965",
-      "name": "UCC-Директор"
+      "name": "UCC-Директор",
+      "order": 5,
+      "visible": true
     }
   ],
   "projects": [
