@@ -1271,8 +1271,11 @@
             bar.classList.remove('hidden');
             bar.innerHTML = ordered.map(t => {
                 const active = currentSiteType === t;
-                return '<button type="button" onclick="setSiteTypeFilter('' + t + '')" class="px-2.5 py-1 rounded border text-xs ' + (active ? 'bg-[#0b7a75] text-white border-[#06524e] font-medium' : 'bg-[#f2f6fa] border-[#d6e2ee] ps-text-secondary hover:text-[#0b7a75]') + '">' + escapeHtml(SITE_TYPE_LABELS[t] || t) + '</button>';
-            }).join('');
+            return `<button type="button" onclick="setSiteTypeFilter('${t}')" class="px-2.5 py-1 rounded border text-xs ${
+                active
+                    ? 'bg-[#0b7a75] text-white border-[#06524e] font-medium'
+                    : 'bg-[#f2f6fa] border-[#d6e2ee] ps-text-secondary hover:text-[#0b7a75]'
+            }">${escapeHtml(SITE_TYPE_LABELS[t] || t)}</button>`;
         }
 
         function updateRoleUI() {
