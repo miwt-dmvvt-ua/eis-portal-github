@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="data:,">
-    <title>ЄІС ДМВВТ · Міністерство з відновлення, інфраструктури та транспорту України</title>
+    <title>ЄІС ДМВВТ</title>
 
     <link rel="stylesheet" href="./dist/output.css">
     <script src="./assets/icons.js" defer></script>
@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="icon" href="data:," />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
 
@@ -368,7 +369,7 @@
                         </div>
                         <h1 class="text-sm sm:text-base lg:text-lg font-semibold tracking-tight ps-text-primary mt-1 leading-snug">
                             <span class="block">Єдина Інформаційна Система</span>
-                            <span class="block text-xs sm:text-sm lg:text-[15px] font-medium ps-text-secondary">Міністерство з відновлення, інфраструктури та транспорту України · ДМВВТ</span>
+                            <span class="block text-xs sm:text-sm lg:text-[15px] font-medium ps-text-secondary">Департаменту морського та внутрішнього водного транспорту</span>
                         </h1>
                     </div>
                 </div>
@@ -1262,20 +1263,33 @@
         function renderSiteTypeFilter() {
             const bar = document.getElementById('siteTypeFilterBar');
             if (!bar) return;
+        
             let pool = projects.slice();
             if (!isAdmin) pool = pool.filter(p => p.visible !== false);
             if (currentCategory !== 'all') pool = pool.filter(p => p.category === currentCategory);
+        
             const types = new Set(pool.map(p => p.siteType).filter(Boolean));
             const ordered = ['all', ...Object.keys(SITE_TYPE_LABELS).filter(k => k !== 'all' && types.has(k))];
-            if (ordered.length <= 2) { bar.innerHTML = ''; bar.classList.add('hidden'); return; }
+        
+            if (ordered.length <= 2) {
+                currentSiteType = 'all';
+                bar.innerHTML = '';
+                bar.classList.add('hidden');
+                return;
+            }
+        
+            if (!ordered.includes(currentSiteType)) {
+                currentSiteType = 'all';
+            }
+        
             bar.classList.remove('hidden');
             bar.innerHTML = ordered.map(t => {
                 const active = currentSiteType === t;
-            return `<button type="button" onclick="setSiteTypeFilter('${t}')" class="px-2.5 py-1 rounded border text-xs ${
-                active
+                const cls = active
                     ? 'bg-[#0b7a75] text-white border-[#06524e] font-medium'
-                    : 'bg-[#f2f6fa] border-[#d6e2ee] ps-text-secondary hover:text-[#0b7a75]'
-            }">${escapeHtml(SITE_TYPE_LABELS[t] || t)}</button>`;
+                    : 'bg-[#f2f6fa] border-[#d6e2ee] ps-text-secondary hover:text-[#0b7a75]';
+                return '<button type="button" onclick="setSiteTypeFilter(\'' + escapeHtml(t) + '\')" class="px-2.5 py-1 rounded border text-xs ' + cls + '">' + escapeHtml(SITE_TYPE_LABELS[t] || t) + '</button>';
+            }).join('');
         }
 
         function updateRoleUI() {
@@ -1283,18 +1297,30 @@
             const adminBadge = document.getElementById('adminBadge');
             const adminFooterAction = document.getElementById('adminFooterAction');
             const adminToolbar = document.getElementById('adminToolbar');
-            if (isAdmin) {
-                authBtn.innerHTML = '<i class="fa-solid fa-right-from-bracket"></i> <span>Вийти (Адмін)</span>';
-                authBtn.onclick = logoutAdmin;
-                adminBadge.classList.remove('hidden'); adminBadge.classList.add('flex');
-                adminFooterAction?.classList.remove('hidden'); adminToolbar?.classList.remove('hidden');
-            } else {
-                authBtn.innerHTML = '<i class="fa-solid fa-lock"></i> <span>Вхід Адміністратора</span>';
-                authBtn.onclick = openLoginModal;
-                adminBadge.classList.add('hidden'); adminBadge.classList.remove('flex');
-                adminFooterAction?.classList.add('hidden'); adminToolbar?.classList.add('hidden');
+        
+            if (authBtn) {
+                if (isAdmin) {
+                    authBtn.innerHTML = '<i class="fa-solid fa-right-from-bracket"></i> <span>Вийти (Адмін)</span>';
+                    authBtn.onclick = logoutAdmin;
+                } else {
+                    authBtn.innerHTML = '<i class="fa-solid fa-lock"></i> <span>Вхід Адміністратора</span>';
+                    authBtn.onclick = openLoginModal;
+                }
             }
-            renderTabs(); renderCards(); renderPinnedDropdown(); updateModulesVisibility();
+        
+            if (adminBadge) {
+                adminBadge.classList.toggle('hidden', !isAdmin);
+                adminBadge.classList.toggle('flex', isAdmin);
+            }
+        
+            adminFooterAction?.classList.toggle('hidden', !isAdmin);
+            adminToolbar?.classList.toggle('hidden', !isAdmin);
+        
+            renderTabs();
+            renderSiteTypeFilter();
+            renderCards();
+            renderPinnedDropdown();
+            updateModulesVisibility();
         }
 
         function adjustFont(d) { fontScale = Math.min(130, Math.max(85, fontScale + d)); localStorage.setItem(STORAGE_KEYS.fontScale, fontScale); applyFontScale(); }
