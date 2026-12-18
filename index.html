@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="data:,">
-    <title> · ЄІС ДМВВТ · </title>
+    <title>ЄІС ДМВВТ</title>
 
     <link rel="stylesheet" href="./dist/output.css">
     <script src="./assets/icons.js" defer></script>
@@ -182,7 +182,6 @@
             box-shadow: var(--gov-shadow-card);
         }
 
-        /* Різнокольорові кнопки з гарантовано читабельним білим текстом */
         .ps-btn-vivid {
             display: inline-flex;
             align-items: center;
@@ -345,7 +344,7 @@
                     <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-2">
                             <span class="ps-pill-tag px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider shrink-0">
-                                · ЄІС ДМВВТ ·
+                                ЄІС ДМВВТ
                             </span>
                             <span id="adminBadge" class="hidden text-xs text-[#0b7a75] font-medium items-center gap-1 shrink-0">
                                 <i class="fa-solid fa-user-shield"></i> Режим Адміністратора
@@ -401,7 +400,7 @@
                         class="ps-btn-vivid btn-c-teal px-3 py-1.5 text-xs">
                     <i class="fa-solid fa-thumbtack"></i>
                     <span>Закріплені</span>
-                    <span id="pinnedCountBadge" class="px-1.5 py-0.2 rounded-full bg-black/25 text-[10px]">0</span>
+                    <span id="pinnedCountBadge" class="px-1.5 py-0.5 rounded-full bg-black/25 text-[10px]">0</span>
                     <i class="fa-solid fa-chevron-down text-[10px]"></i>
                 </button>
                 <div id="pinnedDropdownMenu"
@@ -778,7 +777,7 @@
     <footer class="ps-footer py-2.5 px-4 sm:px-6 lg:px-8 text-xs safe-pb">
         <div class="max-w-[1600px] mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
             <p class="leading-relaxed">
-                <span class="font-medium">ЄІС ДМВВТ · </span>  Міністерство з відновлення, інфраструктури та транспорту України · Департамент морського та внутрішнього водного транспорту · © 2026
+                <span class="font-medium">ЄІС ДМВВТ</span> | Міністерство з відновлення, інфраструктури та транспорту України | Департамент морського та внутрішнього водного транспорту | © 2026
             </p>
             <div id="adminFooterAction" class="hidden">
                 <button type="button" onclick="openAdminPanelModal('projects')" class="ps-btn-vivid btn-c-teal px-3 py-1 text-xs">
@@ -882,7 +881,17 @@
         }
 
         function escapeHtml(str) {
-            return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&','<':'<','>':'>','"':'"',"'":''' }[m]));
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;'
+            };
+            map[String.fromCharCode(39)] = '&#39;';
+            return String(str ?? '').replace(
+                new RegExp('[&<>"' + String.fromCharCode(39) + ']', 'g'),
+                ch => map[ch] || ch
+            );
         }
 
         function showToast(msg) {
@@ -900,7 +909,6 @@
             return /^(fas|far|fab|fa-solid|fa-regular|fa-brands)\s+/.test(val) ? val : 'fa-solid ' + val;
         }
 
-        /* Закріплені / видимі ресурси — спадаючий список */
         function togglePinnedDropdown(e) {
             e.stopPropagation();
             const menu = document.getElementById('pinnedDropdownMenu');
@@ -1231,7 +1239,7 @@
                     '<button type="button" onclick="togglePinProject(' + p.id + ')" title="' + (isPinned ? 'Відкріпити' : 'Закріпити') + '" class="p-1 rounded ' + (isPinned ? 'text-[#0b7a75]' : 'ps-text-secondary hover:text-[#0b7a75]') + ' shrink-0"><i class="fa-solid fa-thumbtack text-xs"></i></button>' +
                     '</div>' +
                     '<div class="flex items-center gap-2 mt-0.5 flex-wrap">' +
-                    '<span class="text-[11px] px-1.5 py-0.2 rounded border border-[#d6e2ee] bg-white text-[#0b7a75] font-medium">' + escapeHtml(p.status || 'Працює') + '</span>' +
+                    '<span class="text-[11px] px-1.5 py-0.5 rounded border border-[#d6e2ee] bg-white text-[#0b7a75] font-medium">' + escapeHtml(p.status || 'Працює') + '</span>' +
                     (typeLabel ? '<span class="text-xs ps-text-secondary">' + escapeHtml(typeLabel) + '</span>' : '') +
                     '</div>' +
                     '<p class="text-xs ps-text-secondary mt-1.5 line-clamp-2 leading-relaxed">' + escapeHtml(p.desc || '') + '</p>' +
@@ -1249,7 +1257,6 @@
             }).join('');
         }
 
-        /* Адмін-панель: порядок і видимість вкладок */
         function renderAdminCategoriesList() {
             const container = document.getElementById('adminCategoriesList');
             if (!container) return;
@@ -1317,7 +1324,6 @@
             }
         }
 
-        /* Решта службових функцій */
         function openContactModal(id) {
             const p = projects.find(item => item.id === id); if (!p) return;
             document.getElementById('contactModalTitle').innerText = 'Підтримка: ' + p.title;
