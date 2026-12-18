@@ -6,6 +6,7 @@
   <title>ЄІС ДМВВТ — Міністерство з відновлення, інфраструктури та транспорту України</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="icon" href="data:," />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     :root {
@@ -393,17 +394,19 @@
 
     // Безпечне екранування без «висячих» одинарних лапок у літералах
     function escapeHtml(str) {
-      const quoteChar = String.fromCharCode(39);
-      const map = {
-        '&': '&',
-        '<': '<',
-        '>': '>',
-        '"': '"'
+      const amp = String.fromCharCode(38);
+      const apos = String.fromCharCode(39);
+      const table = {
+        '&': amp + 'amp;',
+        '<': amp + 'lt;',
+        '>': amp + 'gt;',
+        '"': amp + 'quot;'
       };
-      map[quoteChar] = ''';
-      const pattern = new RegExp('[&<>"' + quoteChar + ']', 'g');
-      return String(str ?? '').replace(pattern, ch => map[ch] || ch);
+      table[apos] = amp + '#39;';
+      const rx = new RegExp('[&<>"' + apos + ']', 'g');
+      return String(str ?? '').replace(rx, ch => table[ch] || ch);
     }
+
 
     function isSafeUrl(url) {
       try {
