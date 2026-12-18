@@ -1,8 +1,18 @@
 {
-  "updated_at": "2026-12-18T06:04:57.669504+00:00",
+  "updated_at": "2026-12-18T13:32:04.620849+00:00",
   "window_days": 14,
-  "count": 3,
+  "count": 4,
   "items": [
+    {
+      "title": "Понад 30 танкерів VLCC виведено з експлуатації під час конфлікту на Близькому Сході",
+      "url": "https://cfts.org.ua/news/2026/12/17/ponad_30_tankeriv_vlcc_vivedeno_z_ekspluatatsi_pid_chas_konfliktu_na_blizkomu_skhodi_89179",
+      "published_at": "2026-12-18T00:00:00+00:00"
+    },
+    {
+      "title": "Порт Курик збільшив перевалку вантажів до 1,7 млн тонн за",
+      "url": "https://cfts.org.ua/news/2026/12/17/port_kurik_zbilshiv_perevalku_vantazhiv_do_17_mln_tonn_za_11_misyatsiv_2026_roku_89186",
+      "published_at": "2026-12-18T00:00:00+00:00"
+    },
     {
       "title": "ЄС посилює боротьбу з тіньовим флотом рф: під санкціями страховики, оператори і порти",
       "url": "https://cfts.org.ua/news/2026/12/17/es_posilyue_borotbu_z_tinovim_flotom_rf_pid_sanktsiyami_strakhoviki_operatori_i_porti_89188",
@@ -11,11 +21,6 @@
     {
       "title": "Рада ЄС закликала посилити заходи проти \"тіньового флоту\" росії",
       "url": "https://cfts.org.ua/news/2026/12/17/rada_es_zaklikala_posiliti_zakhodi_proti_tinovogo_flotu_rosi_89178",
-      "published_at": "2026-12-17T00:00:00+00:00"
-    },
-    {
-      "title": "\"Нова пошта\" планує інвестувати в човни та понтонні переправи, щоб забезпечити логістику",
-      "url": "https://cfts.org.ua/news/2026/12/17/nova_poshta_planue_investuvati_v_chovni_ta_pontonni_perepravi_schob_zabezpechiti_logistiku_89172",
       "published_at": "2026-12-17T00:00:00+00:00"
     }
   ]
