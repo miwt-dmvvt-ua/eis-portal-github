@@ -13,7 +13,6 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <link rel="icon" href="data:," />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
 
@@ -356,7 +355,7 @@
             <div class="ps-header-top">
                 <div class="ps-header-brand">
                     <div class="ps-brand-mark no-halo w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center shrink-0 overflow-hidden">
-                        <img data-emblem alt="ЄІС ДМВВТ" class="w-14 h-14 sm:w-16 sm:h-16 object-contain">
+                        <img data-emblem alt="ЄІС ДМВВТ" onerror="this.style.display='none'" class="w-14 h-14 sm:w-16 sm:h-16 object-contain">
                     </div>
                     <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-2">
@@ -839,7 +838,6 @@
             weatherNote: 'Дані з Open-Meteo (повітря). Температура води — оціночна.'
         };
 
-        // Безпечне екранування без сутностей у літералах
         function escapeHtml(str) {
             const amp = String.fromCharCode(38);
             const apos = String.fromCharCode(39);
@@ -854,7 +852,6 @@
             return String(str ?? '').replace(rx, ch => table[ch] || ch);
         }
 
-        // IndexedDB шар поверх localStorage
         const idbStore = {
             dbPromise: null,
             open() {
@@ -900,7 +897,6 @@
             }
         };
 
-        // Web Worker для фільтрації та обчислення Merkle-хешу
         let computeWorker = null;
         function getComputeWorker() {
             if (computeWorker || typeof Worker === 'undefined') return computeWorker;
@@ -951,7 +947,6 @@
             return computeWorker;
         }
 
-        // JSON Patch (RFC 6902) генератор дифу
         function computeJsonPatch(prevArr, nextArr) {
             const ops = [];
             const prevMap = new Map((prevArr || []).map((item, idx) => [String(item.id), { item, idx }]));
@@ -992,7 +987,7 @@
 
         function normalizeCategories(list) {
             return (Array.isArray(list) ? list : DEFAULT_CATEGORIES).map((c, i) => ({
-                id: c.id,
+                id: String(c.id),
                 name: c.name,
                 icon: c.icon || 'fa-folder',
                 visible: c.visible !== false,
@@ -1003,7 +998,7 @@
         let categories = normalizeCategories(loadJson(STORAGE_KEYS.categories, DEFAULT_CATEGORIES));
         let projects = loadJson(STORAGE_KEYS.projects, []);
         let baselineProjects = JSON.parse(JSON.stringify(projects));
-        let pinnedIds = new Set(loadJson(STORAGE_KEYS.pinned, []));
+        let pinnedIds = new Set((loadJson(STORAGE_KEYS.pinned, []) || []).map(String));
         let logs = loadJson(STORAGE_KEYS.logs, []);
         let moduleConfig = Object.assign({}, DEFAULT_MODULE_CONFIG, loadJson(STORAGE_KEYS.moduleConfig, {}));
         let aisPorts = loadJson(STORAGE_KEYS.aisPorts, []);
@@ -1058,12 +1053,12 @@
         }
 
         function togglePinProject(id) {
-            const numId = Number(id);
-            if (pinnedIds.has(numId)) pinnedIds.delete(numId);
-            else pinnedIds.add(numId);
+            const key = String(id);
+            if (pinnedIds.has(key)) pinnedIds.delete(key);
+            else pinnedIds.add(key);
             idbStore.set(STORAGE_KEYS.pinned, [...pinnedIds]);
             renderCards(); renderPinnedDropdown();
-            showToast(pinnedIds.has(numId) ? 'Ресурс закріплено у списку' : 'Ресурс відкріплено');
+            showToast(pinnedIds.has(key) ? 'Ресурс закріплено у списку' : 'Ресурс відкріплено');
         }
 
         function renderPinnedDropdown() {
@@ -1072,7 +1067,7 @@
             const hint = document.getElementById('pinnedMenuHint');
             if (!list) return;
             const visibleProjects = projects.filter(p => p.visible !== false);
-            const pinnedOnly = visibleProjects.filter(p => pinnedIds.has(Number(p.id)));
+            const pinnedOnly = visibleProjects.filter(p => pinnedIds.has(String(p.id)));
             const displayList = pinnedOnly.length > 0 ? pinnedOnly : visibleProjects;
             if (badge) badge.textContent = String(pinnedOnly.length > 0 ? pinnedOnly.length : visibleProjects.length);
             if (hint) hint.textContent = pinnedOnly.length > 0 ? 'Закріплені (' + pinnedOnly.length + ')' : 'Усі видимі (' + visibleProjects.length + ')';
@@ -1082,14 +1077,14 @@
             }
             const frag = document.createDocumentFragment();
             displayList.forEach(p => {
-                const isPinned = pinnedIds.has(Number(p.id));
+                const isPinned = pinnedIds.has(String(p.id));
                 const row = document.createElement('div');
                 row.className = 'flex items-center justify-between gap-2 px-2.5 py-2 rounded-md hover:bg-[#f2f6fa] text-xs';
                 row.innerHTML =
                     '<a href="' + escapeHtml(p.url) + '" target="_blank" rel="noopener" data-log-title="' + escapeHtml(p.title) + '" data-log-url="' + escapeHtml(p.url) + '" class="flex items-center gap-2 min-w-0 flex-1 ps-text-primary hover:text-[#0b7a75]">' +
                     '<i class="' + escapeHtml(normalizeFaClass(p.icon)) + ' text-[#0b7a75] shrink-0"></i>' +
                     '<span class="truncate font-medium">' + escapeHtml(p.title) + '</span></a>' +
-                    '<button type="button" data-pin-id="' + Number(p.id) + '" title="' + (isPinned ? 'Відкріпити' : 'Закріпити') + '" class="p-1 rounded ' + (isPinned ? 'text-[#0b7a75]' : 'ps-text-secondary hover:text-[#0b7a75]') + '">' +
+                    '<button type="button" data-pin-id="' + escapeHtml(String(p.id)) + '" title="' + (isPinned ? 'Відкріпити' : 'Закріпити') + '" class="p-1 rounded ' + (isPinned ? 'text-[#0b7a75]' : 'ps-text-secondary hover:text-[#0b7a75]') + '">' +
                     '<i class="fa-solid fa-thumbtack text-[11px]"></i></button>';
                 frag.appendChild(row);
             });
@@ -1242,9 +1237,10 @@
         }
 
         function initUI() {
+            applyRoleBadgesAndButtons();
             renderTabs(); renderSiteTypeFilter(); updateViewSwitcherUI();
             renderCards(); renderPinnedDropdown(); updateModulesVisibility();
-            updateRoleUI(); renderTicker(); renderAnnouncement();
+            renderTicker(); renderAnnouncement();
         }
 
         function handleSearch() { clearTimeout(searchDebounceTimer); searchDebounceTimer = setTimeout(() => renderCards(), 120); }
@@ -1263,41 +1259,47 @@
         function renderSiteTypeFilter() {
             const bar = document.getElementById('siteTypeFilterBar');
             if (!bar) return;
-        
+
             let pool = projects.slice();
             if (!isAdmin) pool = pool.filter(p => p.visible !== false);
             if (currentCategory !== 'all') pool = pool.filter(p => p.category === currentCategory);
-        
+
             const types = new Set(pool.map(p => p.siteType).filter(Boolean));
             const ordered = ['all', ...Object.keys(SITE_TYPE_LABELS).filter(k => k !== 'all' && types.has(k))];
-        
+
             if (ordered.length <= 2) {
                 currentSiteType = 'all';
                 bar.innerHTML = '';
                 bar.classList.add('hidden');
                 return;
             }
-        
+
             if (!ordered.includes(currentSiteType)) {
                 currentSiteType = 'all';
             }
-        
+
             bar.classList.remove('hidden');
             bar.innerHTML = ordered.map(t => {
                 const active = currentSiteType === t;
                 const cls = active
                     ? 'bg-[#0b7a75] text-white border-[#06524e] font-medium'
                     : 'bg-[#f2f6fa] border-[#d6e2ee] ps-text-secondary hover:text-[#0b7a75]';
-                return '<button type="button" onclick="setSiteTypeFilter(\'' + escapeHtml(t) + '\')" class="px-2.5 py-1 rounded border text-xs ' + cls + '">' + escapeHtml(SITE_TYPE_LABELS[t] || t) + '</button>';
+                return `<button type="button" data-site-type="${escapeHtml(t)}" class="site-type-btn px-2.5 py-1 rounded border text-xs ${cls}">${escapeHtml(SITE_TYPE_LABELS[t] || t)}</button>`;
             }).join('');
+
+            bar.onclick = (e) => {
+                const btn = e.target.closest('.site-type-btn[data-site-type]');
+                if (!btn) return;
+                setSiteTypeFilter(btn.dataset.siteType);
+            };
         }
 
-        function updateRoleUI() {
+        function applyRoleBadgesAndButtons() {
             const authBtn = document.getElementById('authBtn');
             const adminBadge = document.getElementById('adminBadge');
             const adminFooterAction = document.getElementById('adminFooterAction');
             const adminToolbar = document.getElementById('adminToolbar');
-        
+
             if (authBtn) {
                 if (isAdmin) {
                     authBtn.innerHTML = '<i class="fa-solid fa-right-from-bracket"></i> <span>Вийти (Адмін)</span>';
@@ -1307,15 +1309,18 @@
                     authBtn.onclick = openLoginModal;
                 }
             }
-        
+
             if (adminBadge) {
                 adminBadge.classList.toggle('hidden', !isAdmin);
                 adminBadge.classList.toggle('flex', isAdmin);
             }
-        
+
             adminFooterAction?.classList.toggle('hidden', !isAdmin);
             adminToolbar?.classList.toggle('hidden', !isAdmin);
-        
+        }
+
+        function updateRoleUI() {
+            applyRoleBadgesAndButtons();
             renderTabs();
             renderSiteTypeFilter();
             renderCards();
@@ -1330,17 +1335,17 @@
         function renderTabs() {
             const container = document.getElementById('categoryTabs');
             if (!container) return;
-        
+
             const visibleCats = normalizeCategories(categories).filter(c => {
                 if (!isAdmin && c.visible === false) return false;
                 if (c.id === 'all' || isAdmin) return true;
                 return projects.some(p => p.category === c.id && p.visible !== false);
             });
-        
+
             if (!visibleCats.some(c => c.id === currentCategory) && visibleCats.length) {
                 currentCategory = visibleCats[0].id;
             }
-        
+
             container.innerHTML = visibleCats.map(c => {
                 const active = currentCategory === c.id;
                 const hiddenCls = c.visible === false ? 'opacity-55 italic' : '';
@@ -1350,10 +1355,10 @@
                 const safeIdAttr = escapeHtml(String(c.id));
                 const safeIcon = escapeHtml(String(c.icon || 'fa-folder'));
                 const safeName = escapeHtml(String(c.name || c.id));
-        
+
                 return `<button type="button" data-category="${safeIdAttr}" class="category-tab pb-1.5 transition border-b-2 flex items-center gap-1.5 shrink-0 ${hiddenCls} ${activeCls}"><i class="fa-solid ${safeIcon}"></i> <span>${safeName}</span></button>`;
             }).join('');
-        
+
             container.onclick = (e) => {
                 const btn = e.target.closest('.category-tab[data-category]');
                 if (!btn) return;
@@ -1364,7 +1369,7 @@
 
         function buildCardElement(p) {
             const visible = p.visible !== false;
-            const isPinned = pinnedIds.has(Number(p.id));
+            const isPinned = pinnedIds.has(String(p.id));
             const typeLabel = SITE_TYPE_LABELS[p.siteType] || '';
             const cardAccent = /^#[0-9a-fA-F]{6}$/.test(p.color || '') ? p.color : '#0b7a75';
             const card = document.createElement('div');
@@ -1374,11 +1379,11 @@
             const adminBar = isAdmin
                 ? '<div class="flex items-center justify-between gap-1 mt-2.5 pt-2 border-t border-dashed border-[#d6e2ee] text-xs"><span class="text-[11px] ps-text-secondary">Керування:</span>' +
                   '<div class="flex items-center gap-0.5 text-xs shrink-0">' +
-                  '<button type="button" data-action="move-up" data-id="' + p.id + '" class="p-1.5 rounded hover:bg-[#d6e2ee]"><i class="fa-solid fa-arrow-up"></i></button>' +
-                  '<button type="button" data-action="move-down" data-id="' + p.id + '" class="p-1.5 rounded hover:bg-[#d6e2ee]"><i class="fa-solid fa-arrow-down"></i></button>' +
-                  '<button type="button" data-action="toggle-vis" data-id="' + p.id + '" class="p-1.5 rounded hover:bg-[#d6e2ee]"><i class="fa-solid ' + (visible ? 'fa-eye text-[#0b7a75]' : 'fa-eye-slash ps-text-secondary') + '"></i></button>' +
-                  '<button type="button" data-action="edit" data-id="' + p.id + '" class="p-1.5 rounded hover:bg-[#d6e2ee] text-[#1d5fa7]"><i class="fa-solid fa-pen"></i></button>' +
-                  '<button type="button" data-action="delete" data-id="' + p.id + '" class="p-1.5 rounded hover:bg-[#d6e2ee] text-[#be123c]"><i class="fa-solid fa-trash"></i></button>' +
+                  '<button type="button" data-action="move-up" data-id="' + escapeHtml(String(p.id)) + '" class="p-1.5 rounded hover:bg-[#d6e2ee]"><i class="fa-solid fa-arrow-up"></i></button>' +
+                  '<button type="button" data-action="move-down" data-id="' + escapeHtml(String(p.id)) + '" class="p-1.5 rounded hover:bg-[#d6e2ee]"><i class="fa-solid fa-arrow-down"></i></button>' +
+                  '<button type="button" data-action="toggle-vis" data-id="' + escapeHtml(String(p.id)) + '" class="p-1.5 rounded hover:bg-[#d6e2ee]"><i class="fa-solid ' + (visible ? 'fa-eye text-[#0b7a75]' : 'fa-eye-slash ps-text-secondary') + '"></i></button>' +
+                  '<button type="button" data-action="edit" data-id="' + escapeHtml(String(p.id)) + '" class="p-1.5 rounded hover:bg-[#d6e2ee] text-[#1d5fa7]"><i class="fa-solid fa-pen"></i></button>' +
+                  '<button type="button" data-action="delete" data-id="' + escapeHtml(String(p.id)) + '" class="p-1.5 rounded hover:bg-[#d6e2ee] text-[#be123c]"><i class="fa-solid fa-trash"></i></button>' +
                   '</div></div>'
                 : '';
 
@@ -1388,7 +1393,7 @@
                 '<div class="min-w-0 flex-1">' +
                 '<div class="flex items-start justify-between gap-1.5">' +
                 '<a href="' + escapeHtml(p.url) + '" target="_blank" rel="noopener" data-log-title="' + escapeHtml(p.title) + '" data-log-url="' + escapeHtml(p.url) + '" class="text-sm font-medium ps-text-primary hover:text-[#0b7a75] leading-snug line-clamp-1 min-w-0" title="' + escapeHtml(p.title) + '">' + escapeHtml(p.title) + '</a>' +
-                '<button type="button" data-action="pin" data-id="' + p.id + '" title="' + (isPinned ? 'Відкріпити' : 'Закріпити') + '" class="p-1 rounded ' + (isPinned ? 'text-[#0b7a75]' : 'ps-text-secondary hover:text-[#0b7a75]') + ' shrink-0"><i class="fa-solid fa-thumbtack text-xs"></i></button>' +
+                '<button type="button" data-action="pin" data-id="' + escapeHtml(String(p.id)) + '" title="' + (isPinned ? 'Відкріпити' : 'Закріпити') + '" class="p-1 rounded ' + (isPinned ? 'text-[#0b7a75]' : 'ps-text-secondary hover:text-[#0b7a75]') + ' shrink-0"><i class="fa-solid fa-thumbtack text-xs"></i></button>' +
                 '</div>' +
                 '<div class="ps-card-meta flex items-center gap-2 mt-0.5 flex-wrap">' +
                 '<span class="text-[11px] px-1.5 py-0.2 rounded border border-[#d6e2ee] bg-white text-[#0b7a75] font-medium">' + escapeHtml(p.status || 'Працює') + '</span>' +
@@ -1398,7 +1403,7 @@
                 '</div></div>' +
                 '<div class="mt-3.5 pt-2.5 border-t border-[#d6e2ee]">' +
                 '<div class="flex items-center justify-between gap-2 text-xs">' +
-                '<button type="button" data-action="contact" data-id="' + p.id + '" class="ps-text-secondary hover:text-[#0b7a75] font-medium flex items-center gap-1 whitespace-nowrap shrink-0"><i class="fa-solid fa-headset"></i> Підтримка</button>' +
+                '<button type="button" data-action="contact" data-id="' + escapeHtml(String(p.id)) + '" class="ps-text-secondary hover:text-[#0b7a75] font-medium flex items-center gap-1 whitespace-nowrap shrink-0"><i class="fa-solid fa-headset"></i> Підтримка</button>' +
                 '<a href="' + escapeHtml(p.url) + '" target="_blank" rel="noopener" data-log-title="' + escapeHtml(p.title) + '" data-log-url="' + escapeHtml(p.url) + '" class="ps-btn-vivid btn-c-teal px-3 py-1 text-xs whitespace-nowrap shrink-0">Відкрити <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i></a>' +
                 '</div>' + adminBar + '</div>';
             return card;
@@ -1412,8 +1417,8 @@
 
             const finishRender = (orderedIds, rootHash) => {
                 if (rootHash) localStorage.setItem(STORAGE_KEYS.merkleRoot, rootHash);
-                const byId = new Map(projects.map(p => [p.id, p]));
-                const items = orderedIds.map(id => byId.get(id)).filter(Boolean);
+                const byId = new Map(projects.map(p => [String(p.id), p]));
+                const items = orderedIds.map(id => byId.get(String(id))).filter(Boolean);
                 const countEl = document.getElementById('cardsCount');
                 if (countEl) countEl.innerText = 'Відображено: ' + items.length;
                 if (!items.length) {
@@ -1454,13 +1459,13 @@
             finishRender(items.map(p => p.id), null);
         }
 
-        // Делегування подій на сітці карток
         document.getElementById('cardsGrid')?.addEventListener('click', (e) => {
             const logLink = e.target.closest('[data-log-url]');
             if (logLink) logVisit(logLink.getAttribute('data-log-title'), logLink.getAttribute('data-log-url'));
             const actBtn = e.target.closest('[data-action]');
             if (!actBtn) return;
-            const id = Number(actBtn.getAttribute('data-id'));
+            const rawId = actBtn.getAttribute('data-id');
+            const id = Number.isFinite(Number(rawId)) && String(Number(rawId)) === rawId ? Number(rawId) : rawId;
             const act = actBtn.getAttribute('data-action');
             if (act === 'pin') togglePinProject(id);
             else if (act === 'contact') openContactModal(id);
@@ -1474,21 +1479,21 @@
         function renderAdminCategoriesList() {
             const container = document.getElementById('adminCategoriesList');
             if (!container) return;
-        
+
             categories = normalizeCategories(categories);
-        
+
             container.innerHTML = categories.map((c, idx) => {
                 const isVis = c.visible !== false;
                 const safeId = escapeHtml(String(c.id));
                 const safeIcon = escapeHtml(String(c.icon || 'fa-folder'));
                 const safeName = escapeHtml(String(c.name || c.id));
                 const eyeCls = isVis ? 'fa-eye text-[#0b7a75]' : 'fa-eye-slash ps-text-secondary';
-        
+
                 const extraBtns = c.id !== 'all'
                     ? `<button type="button" data-cat-action="edit" data-cat-id="${safeId}" class="p-1.5 rounded hover:bg-[#d6e2ee] text-[#1d5fa7]" title="Перейменувати"><i class="fa-solid fa-pen"></i></button>` +
                       `<button type="button" data-cat-action="delete" data-cat-id="${safeId}" class="p-1.5 rounded hover:bg-[#d6e2ee] text-[#be123c]" title="Видалити"><i class="fa-solid fa-trash"></i></button>`
                     : '';
-        
+
                 return (
                     `<div class="p-2.5 border border-[#d6e2ee] rounded-lg flex justify-between items-center gap-2 text-xs bg-[#f2f6fa] ${!isVis ? 'opacity-65' : ''}">` +
                     `<span class="font-medium flex items-center gap-2 min-w-0">` +
@@ -1505,13 +1510,13 @@
                     `</div></div>`
                 );
             }).join('');
-        
+
             container.onclick = (e) => {
                 const btn = e.target.closest('[data-cat-action][data-cat-id]');
                 if (!btn) return;
                 const id = btn.dataset.catId;
                 const action = btn.dataset.catAction;
-        
+
                 if (action === 'move-up') moveCategoryOrder(id, -1);
                 else if (action === 'move-down') moveCategoryOrder(id, 1);
                 else if (action === 'toggle-vis') toggleCategoryVisibility(id);
@@ -1554,7 +1559,7 @@
         }
 
         function deleteCategory(id) {
-            if (confirm("Видалити розділ? Проєкти буде перенесено до 'dept'.")) {
+            if (confirm('Видалити розділ? Проєкти буде перенесено до "dept".')) {
                 categories = categories.filter(c => c.id !== id);
                 projects.forEach(p => { if (p.category === id) p.category = 'dept'; });
                 saveCategories(); saveProjects(); renderTabs(); renderAdminCategoriesList(); renderCards();
@@ -1562,7 +1567,7 @@
         }
 
         function openContactModal(id) {
-            const p = projects.find(item => item.id === id); if (!p) return;
+            const p = projects.find(item => String(item.id) === String(id)); if (!p) return;
             document.getElementById('contactModalTitle').innerText = 'Підтримка: ' + p.title;
             document.getElementById('cModalDept').innerText = p.contactDept || 'Міністерство з відновлення, інфраструктури та транспорту України · ДМВВТ';
             document.getElementById('cModalPerson').innerText = p.contactPerson || 'Черговий адміністратор';
@@ -1574,6 +1579,8 @@
 
         function updateModulesVisibility() {
             const a = document.getElementById('aisMapSection'), w = document.getElementById('weatherSection'), an = document.getElementById('analyticsSection'), l = document.getElementById('logsSection');
+            const navEl = document.getElementById('weatherNavStatus');
+            if (navEl && moduleConfig.weatherNavStatus) navEl.textContent = moduleConfig.weatherNavStatus;
             if (isAdmin || moduleConfig.showAis) { a.classList.remove('hidden'); initAisMap(); } else a.classList.add('hidden');
             if (isAdmin || moduleConfig.showWeather) { w.classList.remove('hidden'); refreshWeatherData(); } else w.classList.add('hidden');
             if (isAdmin || moduleConfig.showAnalytics) { an.classList.remove('hidden'); initChart(); } else an.classList.add('hidden');
@@ -1582,7 +1589,7 @@
 
         function initAisMap() {
             const el = document.getElementById('aisMap');
-            if (!el || mapInited || mapInitializing || el._leaflet_id) return;
+            if (!el || mapInited || mapInitializing || el._leaflet_id || typeof L === 'undefined') return;
             mapInitializing = true;
             setTimeout(() => {
                 try {
@@ -1597,6 +1604,10 @@
         function renderAisMarkers() {
             const sum = document.getElementById('aisPortsSummary');
             if (sum) {
+                if (!aisPorts.length) {
+                    sum.innerHTML = '<div class="p-3 rounded-lg border border-[#d6e2ee] bg-white ps-text-secondary text-center">Список портів AIS порожній</div>';
+                    return;
+                }
                 sum.innerHTML = aisPorts.map(p => '<div class="flex items-center justify-between gap-2 p-2.5 rounded-lg border border-[#d6e2ee] bg-white"><div class="min-w-0"><div class="font-medium truncate">' + escapeHtml(p.name) + '</div><div class="text-xs ps-text-secondary">' + escapeHtml(p.status || '—') + '</div></div><div class="font-mono font-semibold text-sm">' + escapeHtml(p.ships) + '</div></div>').join('');
             }
         }
@@ -1604,13 +1615,17 @@
 
         async function refreshWeatherData(force = false) {
             const listEl = document.getElementById('weatherPortsList');
-            if (!listEl || !weatherPorts.length) return;
+            if (!listEl) return;
+            if (!weatherPorts.length) {
+                listEl.innerHTML = '<div class="col-span-full p-3 rounded-lg border border-[#d6e2ee] bg-white ps-text-secondary">Порти для гідрометеомоніторингу не налаштовано.</div>';
+                return;
+            }
             const now = Date.now();
             if (!force && weatherLastFetch && (now - Number(weatherLastFetch) < 15 * 60 * 1000) && Object.keys(weatherCache).length) { renderWeatherUI(); return; }
             const results = {};
             for (const p of weatherPorts) {
                 try {
-                    const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + p.lat + '&longitude=' + p.lng + '&current=temperature_2m,wind_speed_10m&timezone=Europe/Kyiv&wind_speed_unit=ms');
+                    const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + p.lat + '&longitude=' + p.lng + '¤t=temperature_2m,wind_speed_10m&timezone=Europe/Kyiv&wind_speed_unit=ms');
                     if (res.ok) { const d = await res.json(); results[p.id] = { temp: d.current?.temperature_2m, wind: d.current?.wind_speed_10m }; }
                 } catch (_) {}
             }
@@ -1622,6 +1637,10 @@
 
         function renderWeatherUI() {
             const listEl = document.getElementById('weatherPortsList');
+            const updEl = document.getElementById('weatherUpdatedAt');
+            if (updEl && weatherLastFetch) {
+                updEl.textContent = 'Оновлено: ' + new Date(Number(weatherLastFetch)).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+            }
             if (!listEl) return;
             listEl.innerHTML = weatherPorts.map(p => {
                 const d = weatherCache[p.id];
@@ -1697,13 +1716,13 @@
         function renderAdminProjectsList() {
             const c = document.getElementById('adminProjectsList'); if (!c) return;
             const sorted = projects.slice().sort((a, b) => (a.order || 0) - (b.order || 0));
-            c.innerHTML = sorted.map((p, i) => '<div class="p-3 border border-[#d6e2ee] rounded-lg flex items-center justify-between gap-3 text-xs bg-[#f2f6fa]"><div class="min-w-0"><span class="font-mono text-[#0b7a75] mr-1.5">#' + (i + 1) + '</span><span class="font-medium">' + escapeHtml(p.title) + '</span></div><div class="flex items-center gap-1.5 shrink-0"><button type="button" onclick="moveProjectOrder(' + p.id + ',-1)" class="p-1"><i class="fa-solid fa-arrow-up"></i></button><button type="button" onclick="moveProjectOrder(' + p.id + ',1)" class="p-1"><i class="fa-solid fa-arrow-down"></i></button><button type="button" onclick="toggleVisibility(' + p.id + ')" class="p-1">' + (p.visible !== false ? '👁️' : '🙈') + '</button><button type="button" onclick="openProjectEditModal(' + p.id + ')" class="p-1 text-[#1d5fa7]"><i class="fa-solid fa-pen"></i></button><button type="button" onclick="deleteProject(' + p.id + ')" class="p-1 text-[#be123c]"><i class="fa-solid fa-trash"></i></button></div></div>').join('');
+            c.innerHTML = sorted.map((p, i) => '<div class="p-3 border border-[#d6e2ee] rounded-lg flex items-center justify-between gap-3 text-xs bg-[#f2f6fa]"><div class="min-w-0"><span class="font-mono text-[#0b7a75] mr-1.5">#' + (i + 1) + '</span><span class="font-medium">' + escapeHtml(p.title) + '</span></div><div class="flex items-center gap-1.5 shrink-0"><button type="button" onclick="moveProjectOrder(' + JSON.stringify(p.id) + ',-1)" class="p-1"><i class="fa-solid fa-arrow-up"></i></button><button type="button" onclick="moveProjectOrder(' + JSON.stringify(p.id) + ',1)" class="p-1"><i class="fa-solid fa-arrow-down"></i></button><button type="button" onclick="toggleVisibility(' + JSON.stringify(p.id) + ')" class="p-1">' + (p.visible !== false ? '👁️' : '🙈') + '</button><button type="button" onclick="openProjectEditModal(' + JSON.stringify(p.id) + ')" class="p-1 text-[#1d5fa7]"><i class="fa-solid fa-pen"></i></button><button type="button" onclick="deleteProject(' + JSON.stringify(p.id) + ')" class="p-1 text-[#be123c]"><i class="fa-solid fa-trash"></i></button></div></div>').join('');
         }
 
         function moveProjectOrder(id, delta) {
             projects.sort((a, b) => (a.order || 0) - (b.order || 0));
             const scope = currentCategory === 'all' ? projects : projects.filter(p => p.category === currentCategory);
-            const pos = scope.findIndex(p => p.id === id);
+            const pos = scope.findIndex(p => String(p.id) === String(id));
             const target = pos + delta;
             if (pos === -1 || target < 0 || target >= scope.length) return;
             const a = projects.indexOf(scope[pos]), b = projects.indexOf(scope[target]);
@@ -1712,7 +1731,7 @@
             saveProjects(); renderAdminProjectsList(); renderCards();
         }
 
-        function toggleVisibility(id) { const p = projects.find(x => x.id === id); if (!p) return; p.visible = !(p.visible !== false); saveProjects(); renderAdminProjectsList(); renderCards(); renderPinnedDropdown(); }
+        function toggleVisibility(id) { const p = projects.find(x => String(x.id) === String(id)); if (!p) return; p.visible = !(p.visible !== false); saveProjects(); renderAdminProjectsList(); renderCards(); renderPinnedDropdown(); }
         function updateModuleConfigState() { moduleConfig.showAis = document.getElementById('modShowAis').checked; moduleConfig.showWeather = document.getElementById('modShowWeather').checked; moduleConfig.showAnalytics = document.getElementById('modShowAnalytics').checked; moduleConfig.showLogs = document.getElementById('modShowLogs').checked; idbStore.set(STORAGE_KEYS.moduleConfig, moduleConfig); updateModulesVisibility(); }
         function saveTickerText() { moduleConfig.tickerText = document.getElementById('adminTickerInput').value; idbStore.set(STORAGE_KEYS.moduleConfig, moduleConfig); renderTicker(); showToast('Новину збережено'); }
         function updateAnnState() { moduleConfig.annActive = document.getElementById('annActiveToggle').checked; idbStore.set(STORAGE_KEYS.moduleConfig, moduleConfig); renderAnnouncement(); }
@@ -1758,8 +1777,8 @@
         function openProjectEditModal(id) {
             document.getElementById('editProjCategory').innerHTML = categories.filter(c => c.id !== 'all').map(c => '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.name) + '</option>').join('');
             document.getElementById('editProjSiteType').innerHTML = Object.entries(SITE_TYPE_LABELS).filter(([k]) => k !== 'all').map(([k, v]) => '<option value="' + k + '">' + escapeHtml(v) + '</option>').join('');
-            if (id) {
-                const p = projects.find(x => x.id === id); if (!p) return;
+            if (id !== null && id !== undefined) {
+                const p = projects.find(x => String(x.id) === String(id)); if (!p) return;
                 document.getElementById('editProjId').value = p.id;
                 document.getElementById('editProjTitle').value = p.title || '';
                 document.getElementById('editProjUrl').value = p.url || '';
@@ -1810,12 +1829,12 @@
             saveProjects(); closeProjectEditModal(); renderAdminProjectsList(); renderCards(); renderPinnedDropdown(); showToast('Збережено');
         }
 
-        function deleteProject(id) { if (confirm('Видалити проєкт?')) { projects = projects.filter(p => p.id !== id); saveProjects(); renderAdminProjectsList(); renderCards(); renderPinnedDropdown(); } }
+        function deleteProject(id) { if (confirm('Видалити проєкт?')) { projects = projects.filter(p => String(p.id) !== String(id)); saveProjects(); renderAdminProjectsList(); renderCards(); renderPinnedDropdown(); } }
         function logVisit(title, url) { logs.unshift({ time: new Date().toLocaleTimeString('uk-UA'), title, url, status: 'OK' }); if (logs.length > 30) logs.pop(); idbStore.set(STORAGE_KEYS.logs, logs); renderLogs(); }
         function renderLogs() { const b = document.getElementById('logsTableBody'); if (!b) return; b.innerHTML = logs.length ? logs.slice(0, 8).map(l => '<tr><td class="p-2.5">' + escapeHtml(l.time) + '</td><td class="p-2.5">' + escapeHtml(l.title) + '</td><td class="p-2.5 text-[#0b7a75] truncate max-w-xs">' + escapeHtml(l.url) + '</td><td class="p-2.5">' + escapeHtml(l.status) + '</td></tr>').join('') : '<tr><td colspan="4" class="p-3 text-center ps-text-secondary">Журнал порожній</td></tr>'; }
         function clearLogs() { logs = []; localStorage.removeItem(STORAGE_KEYS.logs); renderLogs(); }
         function initChart() {
-            const c = document.getElementById('analyticsChart'); if (!c) return;
+            const c = document.getElementById('analyticsChart'); if (!c || typeof Chart === 'undefined') return;
             if (analyticsChartInstance) analyticsChartInstance.destroy();
             analyticsChartInstance = new Chart(c.getContext('2d'), {
                 type: 'line',
