@@ -1003,7 +1003,7 @@
       "tags": [],
       "title": "Enterprise Q-Metrics",
       "url": "https://blank.page/welcome",
-      "visible": true
+      "visible": false
     },
     {
       "badge": "Нове",
@@ -1022,7 +1022,7 @@
       "tags": [],
       "title": "Sanctions Evasion Monitor",
       "url": "https://blank.page/welcome",
-      "visible": true
+      "visible": false
     },
     {
       "badge": "Нове",
