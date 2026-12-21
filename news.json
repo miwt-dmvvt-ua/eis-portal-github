@@ -1,22 +1,17 @@
 {
-  "updated_at": "2026-12-21T01:53:37.899863+00:00",
+  "updated_at": "2026-12-21T08:11:32.805542+00:00",
   "window_days": 14,
-  "count": 3,
+  "count": 2,
   "items": [
+    {
+      "title": "Порт Курик збільшив перевалку вантажів до 1,7 млн тонн за",
+      "url": "https://cfts.org.ua/news/2026/12/17/port_kurik_zbilshiv_perevalku_vantazhiv_do_17_mln_tonn_za_11_misyatsiv_2026_roku_89186",
+      "published_at": "2026-12-21T00:00:00+00:00"
+    },
     {
       "title": "Понад 30 танкерів VLCC виведено з експлуатації під час конфлікту на Близькому Сході",
       "url": "https://cfts.org.ua/news/2026/12/17/ponad_30_tankeriv_vlcc_vivedeno_z_ekspluatatsi_pid_chas_konfliktu_na_blizkomu_skhodi_89179",
       "published_at": "2026-12-18T00:00:00+00:00"
-    },
-    {
-      "title": "Порт Курик збільшив перевалку вантажів до 1,7 млн тонн за",
-      "url": "https://cfts.org.ua/news/2026/12/17/port_kurik_zbilshiv_perevalku_vantazhiv_do_17_mln_tonn_za_11_misyatsiv_2026_roku_89186",
-      "published_at": "2026-12-18T00:00:00+00:00"
-    },
-    {
-      "title": "ЄС посилює боротьбу з тіньовим флотом рф: під санкціями страховики, оператори і порти",
-      "url": "https://cfts.org.ua/news/2026/12/17/es_posilyue_borotbu_z_tinovim_flotom_rf_pid_sanktsiyami_strakhoviki_operatori_i_porti_89188",
-      "published_at": "2026-12-17T00:00:00+00:00"
     }
   ]
 }
