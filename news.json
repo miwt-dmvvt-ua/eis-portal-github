@@ -1,17 +1,22 @@
 {
-  "updated_at": "2026-12-21T08:11:32.805542+00:00",
+  "updated_at": "2026-12-21T18:28:04.401353+00:00",
   "window_days": 14,
-  "count": 2,
+  "count": 3,
   "items": [
     {
-      "title": "Порт Курик збільшив перевалку вантажів до 1,7 млн тонн за",
-      "url": "https://cfts.org.ua/news/2026/12/17/port_kurik_zbilshiv_perevalku_vantazhiv_do_17_mln_tonn_za_11_misyatsiv_2026_roku_89186",
+      "title": "\"Укрзалізниця\" повторно готує тендер на ліфти й ескалатори для Південного вокзалу в Києві",
+      "url": "https://cfts.org.ua/news/2026/12/21/ukrzaliznitsya_povtorno_gotue_tender_na_lifti_y_eskalatori_dlya_pivdennogo_vokzalu_v_kievi_89205",
       "published_at": "2026-12-21T00:00:00+00:00"
     },
     {
-      "title": "Понад 30 танкерів VLCC виведено з експлуатації під час конфлікту на Близькому Сході",
-      "url": "https://cfts.org.ua/news/2026/12/17/ponad_30_tankeriv_vlcc_vivedeno_z_ekspluatatsi_pid_chas_konfliktu_na_blizkomu_skhodi_89179",
-      "published_at": "2026-12-18T00:00:00+00:00"
+      "title": "Данська асоціація судновласників прогнозує світовий дефіцит потужностей з утилізації суден",
+      "url": "https://cfts.org.ua/news/2026/12/21/danska_asotsiatsiya_sudnovlasnikiv_prognozue_svitoviy_defitsit_potuzhnostey_z_utilizatsi_suden_89213",
+      "published_at": "2026-12-21T00:00:00+00:00"
+    },
+    {
+      "title": "Індія відкриває свій ринок морських послуг для європейських компаній",
+      "url": "https://cfts.org.ua/news/2026/12/21/indiya_vidkrivae_sviy_rinok_morskikh_poslug_dlya_evropeyskikh_kompaniy_89203",
+      "published_at": "2026-12-21T00:00:00+00:00"
     }
   ]
 }
