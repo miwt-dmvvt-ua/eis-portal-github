@@ -1,12 +1,22 @@
 {
-  "updated_at": "2026-12-22T08:17:12.442516+00:00",
+  "updated_at": "2026-12-22T16:23:12.618381+00:00",
   "window_days": 14,
-  "count": 4,
+  "count": 5,
   "items": [
     {
-      "title": "\"Укрзалізниця\" повторно готує тендер на ліфти й ескалатори для Південного вокзалу в Києві",
-      "url": "https://cfts.org.ua/news/2026/12/21/ukrzaliznitsya_povtorno_gotue_tender_na_lifti_y_eskalatori_dlya_pivdennogo_vokzalu_v_kievi_89205",
-      "published_at": "2026-12-21T00:00:00+00:00"
+      "title": "Один із найбільших операторів буксирів у світі придбав частку українського портового оператора LBSH",
+      "url": "https://cfts.org.ua/news/2026/12/22/odin_iz_naybilshikh_operatoriv_buksiriv_u_sviti_pridbav_ukranskogo_portovogo_operatora_lbsh_89218",
+      "published_at": "2026-12-22T00:00:00+00:00"
+    },
+    {
+      "title": "Уряд готує закупівлю державного флоту для експорту зерна",
+      "url": "https://cfts.org.ua/news/2026/12/22/uryad_gotue_zakupivlyu_derzhavnogo_flotu_dlya_eksportu_zerna_89223",
+      "published_at": "2026-12-22T00:00:00+00:00"
+    },
+    {
+      "title": "США зняли санкції з 9 танкерів та 6 судноплавних компаній, що перевозили іранську нафту",
+      "url": "https://cfts.org.ua/news/2026/12/22/ssha_znyali_sanktsi_z_9_tankeriv_ta_6_sudnoplavnikh_kompaniy_scho_perevozili_iransku_naftu_89219",
+      "published_at": "2026-12-22T00:00:00+00:00"
     },
     {
       "title": "Порти Казахстану на Каспії опрацюють 8 млн тонн за підсумками 2026 року",
@@ -16,11 +26,6 @@
     {
       "title": "Данська асоціація судновласників прогнозує світовий дефіцит потужностей з утилізації суден",
       "url": "https://cfts.org.ua/news/2026/12/21/danska_asotsiatsiya_sudnovlasnikiv_prognozue_svitoviy_defitsit_potuzhnostey_z_utilizatsi_suden_89213",
-      "published_at": "2026-12-21T00:00:00+00:00"
-    },
-    {
-      "title": "Індія відкриває свій ринок морських послуг для європейських компаній",
-      "url": "https://cfts.org.ua/news/2026/12/21/indiya_vidkrivae_sviy_rinok_morskikh_poslug_dlya_evropeyskikh_kompaniy_89203",
       "published_at": "2026-12-21T00:00:00+00:00"
     }
   ]
