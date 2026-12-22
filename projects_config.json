@@ -1,39 +1,39 @@
 {
   "categories": [
     {
-      "icon": "fa-layer-group",
       "id": "all",
       "name": "Усі ресурси",
-      "order": 1,
-      "visible": true
+      "icon": "fa-layer-group",
+      "visible": true,
+      "order": 1
     },
     {
-      "icon": "fa-building-columns",
       "id": "dept",
       "name": "Проєкти Департаменту",
-      "order": 2,
-      "visible": true
+      "icon": "fa-building-columns",
+      "visible": true,
+      "order": 2
     },
     {
-      "icon": "fa-globe",
       "id": "industry",
       "name": "Галузеві сайти",
-      "order": 3,
-      "visible": true
+      "icon": "fa-globe",
+      "visible": true,
+      "order": 3
     },
     {
-      "icon": "fa-code-branch",
       "id": "devtools",
       "name": "DevTools Екосистема",
-      "order": 4,
-      "visible": false
+      "icon": "fa-code-branch",
+      "visible": false,
+      "order": 4
     },
     {
-      "icon": "fa-folder",
       "id": "cat_1796636566965",
       "name": "UCC-Директор",
-      "order": 5,
-      "visible": true
+      "icon": "fa-folder",
+      "visible": true,
+      "order": 5
     }
   ],
   "projects": [
@@ -444,26 +444,26 @@
       "visible": true
     },
     {
-      "badge": "Держава",
+      "badge": "PSC",
       "category": "industry",
-      "color": "#0b7a75",
-      "contactDept": "—",
+      "color": "#0d827d",
+      "contactDept": "BS MoU",
       "contactEmail": "—",
       "contactPerson": "—",
       "contactPhone": "—",
-      "desc": "Публічні закупівлі (актуально для портів, інфраструктури, АМПУ)",
-      "icon": "fa-solid fa-file-contract",
-      "id": 115,
+      "desc": "Меморандум Чорного моря щодо контролю держави порту (PSC)",
+      "icon": "fa-solid fa-clipboard-list",
+      "id": 108,
       "order": 20,
-      "siteType": "gov",
-      "status": "Працює",
+      "siteType": "psc",
+      "status": "Технічні роботи",
       "tags": [
-        "Prozorro",
-        "Закупівлі",
-        "Держава"
+        "Black Sea MoU",
+        "Чорне море",
+        "PSC"
       ],
-      "title": "Prozorro — закупівлі",
-      "url": "https://prozorro.gov.ua/",
+      "title": "Black Sea MoU",
+      "url": "https://bsmou.org/",
       "visible": true
     },
     {
@@ -489,27 +489,29 @@
       "visible": false
     },
     {
-      "badge": "PSC",
-      "category": "industry",
-      "color": "#0d827d",
-      "contactDept": "BS MoU",
-      "contactEmail": "—",
-      "contactPerson": "—",
-      "contactPhone": "—",
-      "desc": "Меморандум Чорного моря щодо контролю держави порту (PSC)",
-      "icon": "fa-solid fa-clipboard-list",
-      "id": 108,
+      "id": 226,
+      "visible": true,
       "order": 22,
-      "siteType": "psc",
-      "status": "Технічні роботи",
+      "title": "АМЕУ — Асоціація міжнародних експедиторів України",
+      "url": "https://ameu.org.ua/",
+      "desc": "АМЕУ — національна асоціація Міжнародної федерації експедиторських асоціацій (FIATA)",
+      "category": "industry",
+      "status": "Працює",
+      "siteType": "intl",
+      "icon": "fas fa-globe",
+      "color": "#0b7a75",
       "tags": [
-        "Black Sea MoU",
-        "Чорне море",
-        "PSC"
+        "експедирування",
+        "логістика",
+        "міжнародні перевезення",
+        "FIATA",
+        "АМЕУ",
+        "фрахт"
       ],
-      "title": "Black Sea MoU",
-      "url": "https://bsmou.org/",
-      "visible": true
+      "contactDept": "Правління АМЕУ",
+      "contactPerson": "Виконавча адміністрація АМЕУ",
+      "contactPhone": "+38 (098) 043-67-02",
+      "contactEmail": "info@ameu.org.ua"
     },
     {
       "badge": "Icons",
@@ -668,26 +670,26 @@
       "visible": false
     },
     {
-      "badge": "ООН / ВВТ",
+      "badge": "Держава",
       "category": "industry",
       "color": "#0b7a75",
-      "contactDept": "UNECE",
+      "contactDept": "—",
       "contactEmail": "—",
       "contactPerson": "—",
       "contactPhone": "—",
-      "desc": "Комітет з внутрішнього транспорту ЄЕК ООН: міжнародні угоди та стандарти ВВТ і логістики",
-      "icon": "fa-solid fa-route",
-      "id": 119,
+      "desc": "Публічні закупівлі (актуально для портів, інфраструктури, АМПУ)",
+      "icon": "fa-solid fa-file-contract",
+      "id": 115,
       "order": 30,
-      "siteType": "iww",
+      "siteType": "gov",
       "status": "Працює",
       "tags": [
-        "UNECE",
-        "ВВТ",
-        "Конвенції"
+        "Prozorro",
+        "Закупівлі",
+        "Держава"
       ],
-      "title": "UNECE Inland Transport Committee",
-      "url": "https://unece.org/transport/inland-transport-committee",
+      "title": "Prozorro — закупівлі",
+      "url": "https://prozorro.gov.ua/",
       "visible": true
     },
     {
@@ -713,28 +715,26 @@
       "visible": false
     },
     {
-      "badge": "Міжнародне",
+      "badge": "ООН / ВВТ",
       "category": "industry",
       "color": "#0b7a75",
-      "contactDept": "IMO",
+      "contactDept": "UNECE",
       "contactEmail": "—",
       "contactPerson": "—",
       "contactPhone": "—",
-      "desc": "Міжнародна морська організація ООН: конвенції SOLAS, MARPOL, STCW, безпека мореплавства",
-      "icon": "fa-solid fa-globe",
-      "id": 104,
+      "desc": "Комітет з внутрішнього транспорту ЄЕК ООН: міжнародні угоди та стандарти ВВТ і логістики",
+      "icon": "fa-solid fa-route",
+      "id": 119,
       "order": 32,
-      "siteType": "intl",
+      "siteType": "iww",
       "status": "Працює",
       "tags": [
-        "IMO",
-        "Конвенції",
-        "SOLAS",
-        "MARPOL",
-        "STCW"
+        "UNECE",
+        "ВВТ",
+        "Конвенції"
       ],
-      "title": "IMO — International Maritime Organization",
-      "url": "https://www.imo.org/",
+      "title": "UNECE Inland Transport Committee",
+      "url": "https://unece.org/transport/inland-transport-committee",
       "visible": true
     },
     {
@@ -760,6 +760,31 @@
       "visible": false
     },
     {
+      "badge": "Міжнародне",
+      "category": "industry",
+      "color": "#0b7a75",
+      "contactDept": "IMO",
+      "contactEmail": "—",
+      "contactPerson": "—",
+      "contactPhone": "—",
+      "desc": "Міжнародна морська організація ООН: конвенції SOLAS, MARPOL, STCW, безпека мореплавства",
+      "icon": "fa-solid fa-globe",
+      "id": 104,
+      "order": 34,
+      "siteType": "intl",
+      "status": "Працює",
+      "tags": [
+        "IMO",
+        "Конвенції",
+        "SOLAS",
+        "MARPOL",
+        "STCW"
+      ],
+      "title": "IMO — International Maritime Organization",
+      "url": "https://www.imo.org/",
+      "visible": true
+    },
+    {
       "badge": "ЄС",
       "category": "industry",
       "color": "#0d827d",
@@ -770,7 +795,7 @@
       "desc": "Європейське агентство з морської безпеки: PSC, забруднення, LRIT, навчання, звіти",
       "icon": "fa-solid fa-shield-halved",
       "id": 105,
-      "order": 34,
+      "order": 35,
       "siteType": "intl",
       "status": "Працює",
       "tags": [
@@ -794,7 +819,7 @@
       "desc": "Міжнародна організація праці: Конвенція про працю в морському судноплавстві (MLC, 2006) та поправки",
       "icon": "fa-solid fa-briefcase",
       "id": 117,
-      "order": 35,
+      "order": 36,
       "siteType": "intl",
       "status": "Працює",
       "tags": [
@@ -818,7 +843,7 @@
       "desc": "Міжнародна гідрографічна організація: стандарти гідрографії, ENC та безпеки навігації",
       "icon": "fa-solid fa-compass",
       "id": 120,
-      "order": 36,
+      "order": 37,
       "siteType": "intl",
       "status": "Працює",
       "tags": [
@@ -842,7 +867,7 @@
       "desc": "Паризький меморандум про взаєморозуміння щодо контролю держави порту (PSC)",
       "icon": "fa-solid fa-clipboard-check",
       "id": 107,
-      "order": 37,
+      "order": 38,
       "siteType": "psc",
       "status": "Працює",
       "tags": [
@@ -865,7 +890,7 @@
       "desc": "Токійський меморандум про контроль державою порту в Азіатсько-Тихоокеанському регіоні: бюлетені та показники.",
       "icon": "fa-solid fa-ship",
       "id": 224,
-      "order": 38,
+      "order": 39,
       "siteType": "psc",
       "status": "Працює",
       "tags": [
@@ -888,7 +913,7 @@
       "desc": "Центральна комісія судноплавства по Рейну (європейські стандарти ВВТ)",
       "icon": "fa-solid fa-ship",
       "id": 114,
-      "order": 39,
+      "order": 40,
       "siteType": "iww",
       "status": "Працює",
       "tags": [
@@ -911,7 +936,7 @@
       "desc": "Міжнародна асоціація портів і гаваней",
       "icon": "fa-solid fa-building",
       "id": 112,
-      "order": 40,
+      "order": 41,
       "siteType": "port",
       "status": "Працює",
       "tags": [
@@ -921,31 +946,6 @@
       ],
       "title": "IAPH — International Association of Ports and Harbors",
       "url": "https://www.iaphworldports.org/",
-      "visible": true
-    },
-    {
-      "badge": "Рекомендовано",
-      "category": "industry",
-      "color": "#145c8a",
-      "contactDept": "Департамент морського та внутрішнього водного транспорту",
-      "contactEmail": "support@dmvvt.gov.ua",
-      "contactPerson": "Відповідальний за міжнародну взаємодію",
-      "contactPhone": "+380 (44) 351-40-00",
-      "desc": "Офіційний перелік конвенцій Міжнародної морської організації (SOLAS, MARPOL, STCW, COLREG, SAR тощо).",
-      "icon": "fa-solid fa-scale-balanced",
-      "id": 222,
-      "order": 41,
-      "siteType": "intl",
-      "status": "Працює",
-      "tags": [
-        "IMO",
-        "Конвенції",
-        "SOLAS",
-        "MARPOL",
-        "STCW"
-      ],
-      "title": "IMO Conventions & Legal Framework",
-      "url": "https://www.imo.org/en/about/conventions/pages/listofconventions.aspx",
       "visible": true
     },
     {
@@ -1082,6 +1082,31 @@
       "visible": false
     },
     {
+      "badge": "Рекомендовано",
+      "category": "industry",
+      "color": "#145c8a",
+      "contactDept": "Департамент морського та внутрішнього водного транспорту",
+      "contactEmail": "support@dmvvt.gov.ua",
+      "contactPerson": "Відповідальний за міжнародну взаємодію",
+      "contactPhone": "+380 (44) 351-40-00",
+      "desc": "Офіційний перелік конвенцій Міжнародної морської організації (SOLAS, MARPOL, STCW, COLREG, SAR тощо).",
+      "icon": "fa-solid fa-scale-balanced",
+      "id": 222,
+      "order": 49,
+      "siteType": "intl",
+      "status": "Працює",
+      "tags": [
+        "IMO",
+        "Конвенції",
+        "SOLAS",
+        "MARPOL",
+        "STCW"
+      ],
+      "title": "IMO Conventions & Legal Framework",
+      "url": "https://www.imo.org/en/about/conventions/pages/listofconventions.aspx",
+      "visible": true
+    },
+    {
       "badge": "ООН",
       "category": "industry",
       "color": "#0d827d",
@@ -1092,7 +1117,7 @@
       "desc": "Огляди морського транспорту ООН, статистика, логістика",
       "icon": "fa-solid fa-chart-line",
       "id": 111,
-      "order": 49,
+      "order": 50,
       "siteType": "intl",
       "status": "Працює",
       "tags": [
@@ -1115,7 +1140,7 @@
       "desc": "Європейська інформаційна система про якість та безпеку суден, класифікаційні товариства та PSC",
       "icon": "fa-solid fa-database",
       "id": 118,
-      "order": 50,
+      "order": 51,
       "siteType": "psc",
       "status": "Працює",
       "tags": [
@@ -1139,7 +1164,7 @@
       "desc": "Міжнародна комісія із захисту річки Дунай: басейнові дані, моніторинг водних ресурсів та екологічна координація.",
       "icon": "fa-solid fa-water",
       "id": 225,
-      "order": 51,
+      "order": 52,
       "siteType": "danube",
       "status": "Працює",
       "tags": [
