@@ -1,39 +1,39 @@
 {
   "categories": [
     {
+      "icon": "fa-layer-group",
       "id": "all",
       "name": "Усі ресурси",
-      "icon": "fa-layer-group",
-      "visible": true,
-      "order": 1
+      "order": 1,
+      "visible": true
     },
     {
+      "icon": "fa-building-columns",
       "id": "dept",
       "name": "Проєкти Департаменту",
-      "icon": "fa-building-columns",
-      "visible": true,
-      "order": 2
+      "order": 2,
+      "visible": true
     },
     {
+      "icon": "fa-globe",
       "id": "industry",
       "name": "Галузеві сайти",
-      "icon": "fa-globe",
-      "visible": true,
-      "order": 3
+      "order": 3,
+      "visible": true
     },
     {
+      "icon": "fa-code-branch",
       "id": "devtools",
       "name": "DevTools Екосистема",
-      "icon": "fa-code-branch",
-      "visible": false,
-      "order": 4
+      "order": 4,
+      "visible": false
     },
     {
+      "icon": "fa-folder",
       "id": "cat_1796636566965",
       "name": "UCC-Директор",
-      "icon": "fa-folder",
-      "visible": true,
-      "order": 5
+      "order": 5,
+      "visible": true
     }
   ],
   "projects": [
@@ -489,17 +489,18 @@
       "visible": false
     },
     {
-      "id": 226,
-      "visible": true,
-      "order": 22,
-      "title": "АМЕУ — Асоціація міжнародних експедиторів України",
-      "url": "https://ameu.org.ua/",
-      "desc": "АМЕУ — національна асоціація Міжнародної федерації експедиторських асоціацій (FIATA)",
       "category": "industry",
-      "status": "Працює",
-      "siteType": "intl",
-      "icon": "fas fa-globe",
       "color": "#0b7a75",
+      "contactDept": "Правління АМЕУ",
+      "contactEmail": "info@ameu.org.ua",
+      "contactPerson": "Виконавча адміністрація АМЕУ",
+      "contactPhone": "+38 (098) 043-67-02",
+      "desc": "АМЕУ — національна асоціація Міжнародної федерації експедиторських асоціацій (FIATA)",
+      "icon": "fas fa-globe",
+      "id": 226,
+      "order": 22,
+      "siteType": "intl",
+      "status": "Працює",
       "tags": [
         "експедирування",
         "логістика",
@@ -508,10 +509,9 @@
         "АМЕУ",
         "фрахт"
       ],
-      "contactDept": "Правління АМЕУ",
-      "contactPerson": "Виконавча адміністрація АМЕУ",
-      "contactPhone": "+38 (098) 043-67-02",
-      "contactEmail": "info@ameu.org.ua"
+      "title": "АМЕУ — Асоціація міжнародних експедиторів України",
+      "url": "https://ameu.org.ua/",
+      "visible": true
     },
     {
       "badge": "Icons",
@@ -1175,6 +1175,32 @@
       ],
       "title": "ICPDR — International Commission for the Protection of the Danube River",
       "url": "https://www.icpdr.org/",
+      "visible": true
+    },
+    {
+      "category": "industry",
+      "color": "#0b7a75",
+      "contactDept": "",
+      "contactEmail": "",
+      "contactPerson": "",
+      "contactPhone": "",
+      "desc": "Міжнародна професійна організація та розробник стандартів у галузі автомобілебудування, авіакосмічної техніки та комерційного транспорту. Надає доступ до технічної документації, наукових публікацій, галузевих стандартів та інженерних рішень для мобільності.",
+      "icon": "fas fa-cogs",
+      "id": 227,
+      "order": 53,
+      "siteType": "intl",
+      "status": "Працює",
+      "tags": [
+        "інженерія",
+        "стандарти",
+        "автомобілебудування",
+        "авіакосмічна галузь",
+        "транспорт",
+        "технічна документація",
+        "SAE"
+      ],
+      "title": "SAE International (Спільнота автомобільних інженерів)",
+      "url": "https://legacy.sae.org/",
       "visible": true
     }
   ]
