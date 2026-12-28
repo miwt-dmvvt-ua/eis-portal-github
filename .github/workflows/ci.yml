@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-json:
+    name: Validate JSON
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: projects_config.json
+        run: |
+          python -m json.tool projects_config.json > /dev/null
+          python - << 'PY'
+          import json
+          data = json.load(open("projects_config.json", encoding="utf-8"))
+          assert "categories" in data and "projects" in data
+          ids = [p.get("id") for p in data["projects"]]
+          assert len(ids) == len(set(ids)), "duplicate project ids"
+          print(f"OK: {len(data['categories'])} categories, {len(data['projects'])} projects")
+          PY
+      - name: news.json
+        run: |
+          python -m json.tool news.json > /dev/null
+          python - << 'PY'
+          import json
+          data = json.load(open("news.json", encoding="utf-8"))
+          items = data.get("items") or []
+          assert isinstance(items, list)
+          for i, it in enumerate(items):
+              assert it.get("title") and it.get("url"), f"item {i} incomplete"
+          print(f"OK: {len(items)} news items")
+          PY
+
+  sanity-html:
+    name: Portal HTML sanity
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Critical markers
+        run: |
+          set -euo pipefail
+          test -f index.html
+          test -s dist/output.css || echo "::warning::dist/output.css missing"
+          grep -q 'id="cardsGrid"' index.html
+          grep -q 'id="aisMapSection"' index.html
+          grep -q 'id="weatherSection"' index.html
+          grep -q 'id="maritimeToolsModal"' index.html
+          grep -q 'EXT_MARITIME_TOOLS\|ensureLeaflet\|marine-api' index.html
+          test -f assets/emblem.png
+          test -f assets/icons.js
+          echo "OK: structure checks passed"
+
+  news-script:
+    name: News script syntax
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: scripts/requirements.txt
+      - run: |
+          pip install -r scripts/requirements.txt
+          python -m py_compile scripts/fetch_news.py
