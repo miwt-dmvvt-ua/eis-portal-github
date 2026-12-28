@@ -58,7 +58,7 @@ jobs:
           echo "tailwind cache-hit=${{ steps.cache-tw.outputs.cache-hit }}"
 
       - name: Setup Python + restore pip cache
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: "pip"
