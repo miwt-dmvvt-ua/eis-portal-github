@@ -52,7 +52,7 @@ jobs:
       # Success: only on manual dispatch (hourly push already commits news.json)
       - name: Upload news.json (manual runs only)
         if: success() && github.event_name == 'workflow_dispatch'
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: news-json
           path: news.json
@@ -63,7 +63,7 @@ jobs:
       # Failure: minimal debug pack (no full HTML pages)
       - name: Upload news debug on failure
         if: failure()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: news-fetch-debug
           path: |

@@ -73,7 +73,7 @@ jobs:
 
       - name: Upload CSS artifact (manual runs only)
         if: github.event_name == 'workflow_dispatch'
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: dist-output-css
           path: dist/output.css
@@ -83,7 +83,7 @@ jobs:
 
       - name: Upload CSS debug on failure
         if: failure()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: css-build-debug
           path: |
