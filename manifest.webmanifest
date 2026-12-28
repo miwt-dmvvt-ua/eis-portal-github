@@ -1,0 +1,19 @@
+{
+  "name": "ЄІС ДМВВТ — Єдина Інформаційна Система",
+  "short_name": "ЄІС ДМВВТ",
+  "description": "Портал реєстрів, моніторингу та цифрових сервісів Департаменту морського та внутрішнього водного транспорту України",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#0b7a75",
+  "background_color": "#070c16",
+  "icons": [
+    {
+      "src": "./assets/icon-app.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
