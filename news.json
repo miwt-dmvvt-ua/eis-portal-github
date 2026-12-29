@@ -1,17 +1,27 @@
 {
-  "updated_at": "2026-12-29T07:57:53.422185+00:00",
+  "updated_at": "2026-12-29T16:25:22.109488+00:00",
   "window_days": 14,
-  "count": 2,
+  "count": 4,
   "items": [
     {
-      "title": "Українська компанія виграла тендер на модернізацію дорожньої інфраструктури порту Констанца",
-      "url": "https://cfts.org.ua/news/2026/12/23/ukranska_kompaniya_vigrala_tender_na_modernizatsiyu_dorozhno_infrastrukturi_portu_konstantsa_89244",
-      "published_at": "2026-12-23T00:00:00+00:00"
+      "title": "Оголошено концесійний конкурс для Мультимодального морського терміналу в порту «Чорноморськ»",
+      "url": "https://mininfra.gov.ua/news/oholosheno-kontsesiinyi-konkurs-dlia-multymodalnoho-morskoho-terminalu-v-portu-chornomorsk",
+      "published_at": "2026-12-29T00:00:00+00:00"
     },
     {
-      "title": "Китай представив безпілотне судно, здатне місяць працювати в морі без екіпажу",
-      "url": "https://cfts.org.ua/news/2026/12/23/kitay_predstaviv_bezpilotne_sudno_zdatne_misyats_pratsyuvati_v_mori_bez_ekipazhu_89245",
-      "published_at": "2026-12-23T00:00:00+00:00"
+      "title": "Оголошено конкурс на концесію Мультимодального терміналу в порту Чорноморськ",
+      "url": "https://cfts.org.ua/news/2026/12/29/ogolosheno_konkurs_na_kontsesiyu_multimodalnogo_terminalu_v_portu_chornomorsk_89275",
+      "published_at": "2026-12-29T00:00:00+00:00"
+    },
+    {
+      "title": "Частка українських вантажів у річкових перевезеннях Румунії склала 50% в ІІІ кварталі 2026 року",
+      "url": "https://cfts.org.ua/news/2026/12/29/chastka_ukranskikh_vantazhiv_u_richkovikh_perevezennyakh_rumuni_sklala_50_v_iii_kvartali_2026_roku_89271",
+      "published_at": "2026-12-29T00:00:00+00:00"
+    },
+    {
+      "title": "Румунія дозволила збільшити кількість барж у караванах на 50-кілометровій ділянці Дунаю",
+      "url": "https://cfts.org.ua/news/2026/12/29/rumuniya_dozvolila_zbilshiti_kilkist_barzh_u_karavanakh_na_50_kilometroviy_dilyantsi_duna_89278",
+      "published_at": "2026-12-29T00:00:00+00:00"
     }
   ]
 }
