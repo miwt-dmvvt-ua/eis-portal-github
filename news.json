@@ -1,8 +1,13 @@
 {
-  "updated_at": "2026-12-30T03:20:08.245172+00:00",
+  "updated_at": "2026-12-30T11:39:05.335685+00:00",
   "window_days": 14,
-  "count": 4,
+  "count": 5,
   "items": [
+    {
+      "title": "Південна Корея інвестує рекордні 172 млрд доларів у розвиток залізничної мережі",
+      "url": "https://cfts.org.ua/news/2026/12/30/pivdenna_koreya_investue_rekordni_172_mlrd_dolariv_u_rozvitok_zaliznichno_merezhi_89282",
+      "published_at": "2026-12-30T00:00:00+00:00"
+    },
     {
       "title": "Оголошено концесійний конкурс для Мультимодального морського терміналу в порту «Чорноморськ»",
       "url": "https://mininfra.gov.ua/news/oholosheno-kontsesiinyi-konkurs-dlia-multymodalnoho-morskoho-terminalu-v-portu-chornomorsk",
@@ -19,9 +24,9 @@
       "published_at": "2026-12-29T00:00:00+00:00"
     },
     {
-      "title": "Румунія дозволила збільшити кількість барж у караванах на 50-кілометровій ділянці Дунаю",
-      "url": "https://cfts.org.ua/news/2026/12/29/rumuniya_dozvolila_zbilshiti_kilkist_barzh_u_karavanakh_na_50_kilometroviy_dilyantsi_duna_89278",
-      "published_at": "2026-12-29T00:00:00+00:00"
+      "title": "Прибуток найбільших танкерних компаній цього року вдвічі перевищить минулорічний, - Financial Times",
+      "url": "https://cfts.org.ua/news/2026/12/30/pributok_naybilshikh_tankernikh_kompaniy_tsogo_roku_vdvichi_perevischit_minulorichniy_financial_times_89283",
+      "published_at": "2026-12-30T00:00:00+00:00"
     }
   ]
 }
