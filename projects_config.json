@@ -987,6 +987,24 @@
       "visible": true
     },
     {
+      "category": "dept",
+      "color": "#610b79",
+      "contactDept": "",
+      "contactEmail": "",
+      "contactPerson": "",
+      "contactPhone": "",
+      "desc": "Інженерно-морський веб-додаток із 8 повними модулями, нативними математичними формулами та модульною архітектурою",
+      "icon": "fa-solid fa-code-branch",
+      "id": 229,
+      "order": 44,
+      "siteType": "dept",
+      "status": "Працює",
+      "tags": [],
+      "title": "EcoShip Calc",
+      "url": "https://miwt-dmvvt-ua.github.io/ecoship-calc/",
+      "visible": true
+    },
+    {
       "badge": "Нове",
       "category": "dept",
       "color": "#0055a5",
@@ -997,7 +1015,7 @@
       "desc": "Інформація про фінансові результати підприємств щоквартально",
       "icon": "fas fa-calculator",
       "id": 216,
-      "order": 44,
+      "order": 45,
       "siteType": "dept",
       "status": "У розробці",
       "tags": [],
@@ -1016,31 +1034,12 @@
       "desc": "Інформація про реалізацію санкцій, виявлені спроби обходу санкцій",
       "icon": "fas fa-bug",
       "id": 215,
-      "order": 45,
+      "order": 46,
       "siteType": "dept",
       "status": "У розробці",
       "tags": [],
       "title": "Sanctions Evasion Monitor",
       "url": "https://blank.page/welcome",
-      "visible": false
-    },
-    {
-      "badge": "Нове",
-      "category": "dept",
-      "color": "#004687",
-      "contactDept": "Департамент морського та внутрішнього водного транспорту",
-      "contactEmail": "miwt-dmvvt-ua@proton.me",
-      "contactPerson": "Відповідальний за реєстр",
-      "contactPhone": "+380 (44) ___-__-__",
-      "desc": "Автоматизований комплекс перекладу",
-      "icon": "fas fa-address-card",
-      "id": 219,
-      "order": 46,
-      "siteType": "dept",
-      "status": "У розробці",
-      "tags": [],
-      "title": "AutoTranslate",
-      "url": "https://script.google.com/macros/s/AKfycbwh4LF5wy5iY0JtCNK_49NSo3FdWMyqyrjcCTpOJbHwpNgqDpbccvfk6EfxYo-r-37B/exec",
       "visible": false
     },
     {
@@ -1223,6 +1222,25 @@
       "title": "Review of Maritime Transport",
       "url": "https://unctad.org/publications-search?f%5B0%5D=product%3A393",
       "visible": true
+    },
+    {
+      "badge": "Нове",
+      "category": "dept",
+      "color": "#004687",
+      "contactDept": "Департамент морського та внутрішнього водного транспорту",
+      "contactEmail": "miwt-dmvvt-ua@proton.me",
+      "contactPerson": "Відповідальний за реєстр",
+      "contactPhone": "+380 (44) ___-__-__",
+      "desc": "Автоматизований комплекс перекладу",
+      "icon": "fas fa-address-card",
+      "id": 219,
+      "order": 55,
+      "siteType": "dept",
+      "status": "У розробці",
+      "tags": [],
+      "title": "AutoTranslate",
+      "url": "https://script.google.com/macros/s/AKfycbwh4LF5wy5iY0JtCNK_49NSo3FdWMyqyrjcCTpOJbHwpNgqDpbccvfk6EfxYo-r-37B/exec",
+      "visible": false
     }
   ]
 }
